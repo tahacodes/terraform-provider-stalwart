@@ -34999,8 +34999,6 @@ var generatedResources = []resourceDescriptor{
 							"hostname": schema.StringAttribute{
 								MarkdownDescription: "The hostname of the service, or null to use the server's default hostname",
 								Optional:            true,
-								Computed:            true,
-								PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 							},
 						},
 					},

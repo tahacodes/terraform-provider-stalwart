@@ -483,6 +483,8 @@ func (e *emitter) render(node *attrNode, indent string) string {
 		if node.Immutable {
 			e.writeModifiers(&b, kind, "RequiresReplace()", inner)
 		}
+	case node.OptionalOnly:
+		fmt.Fprintf(&b, "%sOptional: true,\n", inner)
 	default:
 		fmt.Fprintf(&b, "%sOptional: true,\n%sComputed: true,\n", inner, inner)
 		if node.Immutable {

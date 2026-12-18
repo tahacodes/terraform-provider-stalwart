@@ -7,16 +7,17 @@ import (
 )
 
 type attrNode struct {
-	Kind        string
-	Description string
-	Sensitive   bool
-	Required    bool
-	ServerSet   bool
-	Immutable   bool
-	ElemKind    string
-	EnumValues  []string
-	TypeValues  []string
-	Children    map[string]*attrNode
+	Kind         string
+	Description  string
+	Sensitive    bool
+	Required     bool
+	ServerSet    bool
+	OptionalOnly bool
+	Immutable    bool
+	ElemKind     string
+	EnumValues   []string
+	TypeValues   []string
+	Children     map[string]*attrNode
 }
 
 type resolver struct {
@@ -71,6 +72,10 @@ func (r *resolver) resolveProperty(context string, p property) *attrNode {
 	}
 	node.ServerSet = p.Update == "serverSet"
 	node.Immutable = p.Update == "immutable"
+
+	// A null service hostname means inherit the server hostname. Marking it
+	// computed would keep the previous override when configuration clears it.
+	node.OptionalOnly = context == "x:Service.hostname" && p.Type.Nullable
 
 	return node
 }

@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -67,6 +68,43 @@ resource "stalwart_system_settings" "test" {
 			},
 			{
 				ResourceName:      "stalwart_system_settings.test",
+				ImportState:       true,
+				ImportStateId:     "singleton",
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccSystemSettingsResetServiceHostname(t *testing.T) {
+	const config = `
+data "stalwart_system_settings" "current" {}
+
+resource "stalwart_system_settings" "test" {
+  services = merge(data.stalwart_system_settings.current.services, {
+    carddav = merge(data.stalwart_system_settings.current.services["carddav"], {
+      hostname = %s
+    })
+  })
+}
+`
+	const addr = "stalwart_system_settings.test"
+	const hostname = "services.carddav.hostname"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(config, `"contacts.example.com"`),
+				Check:  resource.TestCheckResourceAttr(addr, hostname, "contacts.example.com"),
+			},
+			{
+				Config: fmt.Sprintf(config, "null"),
+				Check:  resource.TestCheckNoResourceAttr(addr, hostname),
+			},
+			{
+				ResourceName:      addr,
 				ImportState:       true,
 				ImportStateId:     "singleton",
 				ImportStateVerify: true,
