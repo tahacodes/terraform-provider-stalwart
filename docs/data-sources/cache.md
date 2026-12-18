@@ -20,13 +20,14 @@ Configures in-memory cache sizes for data, DNS records, and authorization tokens
 - `access_tokens` (Number) Maximum size of the access tokens cache
 - `accounts` (Number) Maximum size of the accounts cache
 - `contacts` (Number) Maximum size of the address books and contacts cache
+- `directory_recipients` (Number) Maximum size of the cache that records which recipients were recently resolved against an external directory
+- `directory_recipients_ttl` (Number) How long a recipient resolved against an external directory is trusted before the directory is queried again
 - `dkim_signatures` (Number) Maximum size of the DKIM signatures cache
 - `dns_ipv4` (Number) Maximum size of the IPv4 record cache
 - `dns_ipv6` (Number) Maximum size of the IPv6 record cache
 - `dns_mta_sts` (Number) Maximum size of the MTA-STS record cache
 - `dns_mx` (Number) Maximum size of the MX record cache
 - `dns_ptr` (Number) Maximum size of the PTR record cache
-- `dns_rbl` (Number) Maximum size of the DNSBl record cache
 - `dns_tlsa` (Number) Maximum size of the TLSA record cache
 - `dns_txt` (Number) Maximum size of the TXT record cache
 - `domain_names` (Number) Maximum size of the domain name lookup cache
@@ -35,12 +36,378 @@ Configures in-memory cache sizes for data, DNS records, and authorization tokens
 - `email_addresses` (Number) Maximum size of the email addresses lookup cache
 - `email_addresses_negative` (Number) Maximum size of the email addresses lookup negative cache
 - `events` (Number) Maximum size of the calendar and events cache
+- `exchange` (Number) Maximum size of the Exchange account cache, which holds for each account the identifiers that Exchange clients use for messages, calendar and contact items and folders and their mapping to the stored items, along with the account's replica GUIDs, named properties, categories, ActiveSync devices and folder change numbers
+- `external_public_keys` (Number) Maximum size of the cache of parsed recipient keys used by the encryption gateway
 - `files` (Number) Maximum size of the file storage data cache
+- `groupware_large` (Number) Maximum size of the calendar, contact, file and scheduling caches for accounts too large for their main cache. Set it to zero to disable it, so that these accounts are only shared between the requests using them at the same time
+- `groupware_large_ttl` (Number) Minimum time the calendar, contact, file or scheduling cache of a large account is kept in memory after it was last used. Once it has passed, the cache is released the next time one of these caches is updated. Set it to zero to keep these caches until the space is needed for another large account
 - `http_auth` (Number) Maximum size of the HTTP authorization headers cache
 - `id` (String) Always `singleton`.
 - `mailing_lists` (Number) Maximum size of the mailing lists cache
 - `messages` (Number) Maximum size of the e-mail data cache
-- `negative_ttl` (Number) Time-to-live for domain and account name lookup negative cache entries
+- `messages_large` (Number) Maximum size of the e-mail data cache for accounts too large for the main e-mail data cache. Set it to zero to disable it, so that these accounts are only shared between the requests using them at the same time
+- `messages_large_ttl` (Number) Minimum time the e-mail data cache of a large account is kept in memory after it was last used. Once it has passed, the cache is released the next time an e-mail data cache is updated. Set it to zero to keep these caches until the space is needed for another large account
+- `negative_ttl` (Number) Time-to-live for negative cache entries of domain and account name lookups, and the maximum time a negative DNS answer is cached
 - `roles` (Number) Maximum size of the roles cache
 - `scheduling` (Number) Maximum size of the scheduling cache
-- `tenants` (Number) Maximum size of the tenants cache
+- `spam_lookup` (Number) Maximum size of the spam filter lookup cache, which holds DNSBL results and resolved URL redirects
+- `swap` (Attributes) Where account cache snapshots are persisted, so a cache miss reloads a snapshot and catches it up from the change log instead of rebuilding the whole cache from the data store (see [below for nested schema](#nestedatt--swap))
+- `tenants` (Number) Maximum size of the tenants cache Requires an Enterprise license.
+
+<a id="nestedatt--swap"></a>
+### Nested Schema for `swap`
+
+Read-Only:
+
+- `chunk_size` (Number) Size of each snapshot chunk, stored as one value. Smaller chunks hold up other requests to the store for less time
+- `flush_changes` (Number) Minimum number of changes accumulated against an account cache before its snapshot is rewritten. Large accounts need proportionally more: one sixteenth of the messages or resources in the cache
+- `flush_interval` (Number) Shortest interval between two snapshot writes for the same account
+- `max_account_size` (Number) Largest snapshot that will be persisted. Accounts whose snapshot would exceed this are skipped
+- `min_account_size` (Number) Smallest snapshot worth persisting. Below this the rebuild costs less than the write, so the account is skipped. This is the uncompressed snapshot size, which is close to the account's in-memory cache size and much smaller than its compressed size in the database
+- `path` (String) Directory in which cache snapshots are stored
+- `retention` (Number) How long a snapshot survives in Stalwart Keep or Redis without being rewritten before it expires. Loading a snapshot does not extend it, so the deployment holds the snapshots of every account written within this period, which can need far more memory than the rest of the in-memory data
+- `store` (Attributes) Stalwart Keep or Redis deployment in which cache snapshots are stored (see [below for nested schema](#nestedatt--swap--store))
+- `type` (String) Variant discriminator.
+
+<a id="nestedatt--swap--store"></a>
+### Nested Schema for `swap.store`
+
+Read-Only:
+
+- `access_key_id` (Attributes) Access key ID that identifies the S3 account (see [below for nested schema](#nestedatt--swap--store--access_key_id))
+- `allow_invalid_certs` (Boolean) Allow invalid TLS certificates when connecting to the Redis server
+- `attempt_timeout` (Number) Maximum time to wait for the reply to one attempt of a request
+- `auth` (Attributes) Authentication method used to access the Storage Account (see [below for nested schema](#nestedatt--swap--store--auth))
+- `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--swap--store--auth_secret))
+- `auth_username` (String) Username to connect to the store
+- `bucket` (String) The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored
+- `cluster` (Attributes) How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually (see [below for nested schema](#nestedatt--swap--store--cluster))
+- `cluster_discovery` (Boolean) Learn the members of a Stalwart Keep cluster from the servers listed and place each key on the member that owns it. Requires the cluster secret
+- `connect_timeout` (Number) Maximum time to wait for a new connection to the Redis server to be established
+- `connections` (Number) Number of connections per server when no cluster secret is set
+- `container` (String) The name of the container in the Storage Account
+- `database` (String) Name of the database
+- `datacenter_id` (String) Data center ID (optional)
+- `deadline` (Number) Maximum time a request may take over all its attempts. Must not be shorter than the attempt timeout
+- `environment` (String) Azure cloud environment, used to derive the default blob service URL and the Microsoft Entra ID authority
+- `host` (String) Hostname of the database server
+- `hosts` (Set of String) Stalwart Keep servers to connect to, as host:port pairs. With cluster discovery these are the seeds from which the members are learned; without it only the first one is used
+- `idle_timeout` (Number) Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)
+- `key_prefix` (String) A prefix that will be added to the keys of all objects stored in the blob store
+- `machine_id` (String) Machine ID in the FoundationDB cluster (optional)
+- `max_allowed_packet` (Number) Maximum size of a packet in bytes
+- `max_retries` (Number) Number of retries to connect to the Redis cluster
+- `max_retry_wait` (Number) Maximum time to wait between retries
+- `min_retry_wait` (Number) Minimum time to wait between retries
+- `options` (String) Additional connection options
+- `pool_max_connections` (Number) Maximum number of connections to the store
+- `pool_min_connections` (Number) Minimum number of connections to the store
+- `pool_recycling_method` (String) Method to use when recycling connections in the pool
+- `pool_timeout_create` (Number) Timeout for creating a new connection
+- `pool_timeout_recycle` (Number) Timeout for recycling a connection
+- `pool_timeout_wait` (Number) Timeout for waiting for a connection from the pool
+- `port` (Number) Port of the database server
+- `profile` (String) Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile
+- `protocol` (String) FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other
+- `protocol_version` (String) Protocol Version
+- `read_from_replicas` (Boolean) Whether to read from replicas
+- `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--swap--store--read_replicas))
+- `region` (Attributes) The S3 region where the bucket resides (see [below for nested schema](#nestedatt--swap--store--region))
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
+- `secret` (Attributes) Cluster secret, as 32 hexadecimal digits. Required for cluster discovery and for connections without TLS. When set, each request is sent directly to the shard that owns its key (see [below for nested schema](#nestedatt--swap--store--secret))
+- `secret_key` (Attributes) The secret access key for the S3 account (see [below for nested schema](#nestedatt--swap--store--secret_key))
+- `sentinel_secret` (Attributes) Password to connect to the Sentinel nodes (see [below for nested schema](#nestedatt--swap--store--sentinel_secret))
+- `sentinel_username` (String) Username to connect to the Sentinel nodes
+- `service_name` (String) Name of the monitored master (service) to query via the Sentinels
+- `session_token` (Attributes) Session token for temporary credentials, sent as the x-amz-security-token header (see [below for nested schema](#nestedatt--swap--store--session_token))
+- `shard_connections` (Number) Number of connections per server shard when the cluster secret is set
+- `storage_account` (String) The Azure Storage Account where blobs (e-mail messages, Sieve scripts, etc.) will be stored
+- `stream_mode` (String) Which servers carry cluster events when this store is the cluster coordinator
+- `timeout` (Number) Request timeout for S3 operations
+- `tls` (Attributes) How connections to Stalwart Keep are protected and authenticated (see [below for nested schema](#nestedatt--swap--store--tls))
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--swap--store--tls_settings))
+- `transaction_retry_delay` (Number) Transaction maximum retry delay
+- `transaction_retry_limit` (Number) Transaction retry limit
+- `transaction_timeout` (Number) Transaction timeout
+- `type` (String) Variant discriminator.
+- `url` (String) URL of the Redis server
+- `urls` (Set of String) URL(s) of the Redis server(s)
+- `use_tls` (Boolean) Use TLS to connect to the store
+- `verify_after_write` (Boolean) After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.
+
+<a id="nestedatt--swap--store--access_key_id"></a>
+### Nested Schema for `swap.store.access_key_id`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--auth"></a>
+### Nested Schema for `swap.store.auth`
+
+Read-Only:
+
+- `account_key` (Attributes) The shared key of the Azure Storage Account (see [below for nested schema](#nestedatt--swap--store--auth--account_key))
+- `client_id` (String) Application (client) ID of the service principal
+- `client_secret` (Attributes) Application client secret (see [below for nested schema](#nestedatt--swap--store--auth--client_secret))
+- `sas_token` (Attributes) SAS token granting read, write and delete permissions on the container. The leading '?' is optional (see [below for nested schema](#nestedatt--swap--store--auth--sas_token))
+- `tenant_id` (String) Microsoft Entra ID tenant ID
+- `token_file` (String) Path to the federated token file. When empty, the AZURE_FEDERATED_TOKEN_FILE environment variable is used
+- `type` (String) Variant discriminator.
+
+<a id="nestedatt--swap--store--auth--account_key"></a>
+### Nested Schema for `swap.store.auth.account_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--auth--client_secret"></a>
+### Nested Schema for `swap.store.auth.client_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--auth--sas_token"></a>
+### Nested Schema for `swap.store.auth.sas_token`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--swap--store--auth_secret"></a>
+### Nested Schema for `swap.store.auth_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--cluster"></a>
+### Nested Schema for `swap.store.cluster`
+
+Read-Only:
+
+- `coordinators` (Set of String) Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS
+- `description` (String) Cluster description, the part of the connection string before ':' (letters, digits and underscores)
+- `id` (String) Cluster ID, the part of the connection string between ':' and '@' (letters and digits)
+- `path` (String) Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\ProgramData\foundationdb\fdb.cluster on Windows)
+- `type` (String) Variant discriminator.
+
+
+<a id="nestedatt--swap--store--read_replicas"></a>
+### Nested Schema for `swap.store.read_replicas`
+
+Read-Only:
+
+- `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--swap--store--read_replicas--auth_secret))
+- `auth_username` (String) Username to connect to the store
+- `database` (String) Name of the database
+- `host` (String) Hostname of the database server
+- `options` (String) Additional connection options
+- `port` (Number) Port of the database server
+
+<a id="nestedatt--swap--store--read_replicas--auth_secret"></a>
+### Nested Schema for `swap.store.read_replicas.auth_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--swap--store--region"></a>
+### Nested Schema for `swap.store.region`
+
+Read-Only:
+
+- `region` (String) Region name
+- `type` (String) Variant discriminator.
+- `url` (String) Endpoint URL
+
+
+<a id="nestedatt--swap--store--secret"></a>
+### Nested Schema for `swap.store.secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--secret_key"></a>
+### Nested Schema for `swap.store.secret_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--sentinel_secret"></a>
+### Nested Schema for `swap.store.sentinel_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--session_token"></a>
+### Nested Schema for `swap.store.session_token`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--tls"></a>
+### Nested Schema for `swap.store.tls`
+
+Read-Only:
+
+- `ca_certificate` (Attributes) Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate (see [below for nested schema](#nestedatt--swap--store--tls--ca_certificate))
+- `ca_path` (String) Path of the cluster CA certificate file
+- `cert_path` (String) Path of this node's certificate chain file
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--swap--store--tls--certificate))
+- `disable_plaintext_connection` (Boolean) Refuse coordinators and servers that do not use TLS
+- `key_path` (String) Path of this node's private key file, in PEM or DER format
+- `private_key` (Attributes) Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--swap--store--tls--private_key))
+- `private_key_password` (Attributes) Passphrase of an encrypted private key (see [below for nested schema](#nestedatt--swap--store--tls--private_key_password))
+- `server_keys_path` (String) Path of the PEM file listing the public keys of the Stalwart Keep servers to accept
+- `server_name` (String) Name the server certificates must carry. Leave empty to use the host of each server
+- `type` (String) Variant discriminator.
+- `verify_peers` (Set of String) Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1
+
+<a id="nestedatt--swap--store--tls--ca_certificate"></a>
+### Nested Schema for `swap.store.tls.ca_certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--tls--certificate"></a>
+### Nested Schema for `swap.store.tls.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--tls--private_key"></a>
+### Nested Schema for `swap.store.tls.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--tls--private_key_password"></a>
+### Nested Schema for `swap.store.tls.private_key_password`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--swap--store--tls_settings"></a>
+### Nested Schema for `swap.store.tls_settings`
+
+Read-Only:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--swap--store--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--swap--store--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--swap--store--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--swap--store--tls_settings--revocation_lists))
+- `type` (String) Variant discriminator.
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--swap--store--tls_settings--ca_certificates"></a>
+### Nested Schema for `swap.store.tls_settings.ca_certificates`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--tls_settings--certificate"></a>
+### Nested Schema for `swap.store.tls_settings.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--tls_settings--private_key"></a>
+### Nested Schema for `swap.store.tls_settings.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--swap--store--tls_settings--revocation_lists"></a>
+### Nested Schema for `swap.store.tls_settings.revocation_lists`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from

@@ -108,6 +108,9 @@ func (r *resolver) resolveType(context string, t propertyType) *attrNode {
 	case "map":
 		elem := "string"
 		if t.ValueClass != nil {
+			if t.ValueClass.Type == "object" {
+				return r.resolveObjectCollection(context, t.ValueClass.ObjectName, "objectMap")
+			}
 			if !scalar(t.ValueClass.Type) {
 				r.note(context, "map of non-scalar values")
 				return nil
@@ -120,7 +123,7 @@ func (r *resolver) resolveType(context string, t propertyType) *attrNode {
 		return r.resolveObject(context, t.ObjectName)
 
 	case "objectList":
-		return r.resolveObjectList(context, t.ObjectName)
+		return r.resolveObjectCollection(context, t.ObjectName, "list")
 	}
 
 	r.note(context, "unsupported type "+t.Type)
@@ -152,7 +155,7 @@ func (r *resolver) resolveObject(context, objectName string) *attrNode {
 	return nil
 }
 
-func (r *resolver) resolveObjectList(context, objectName string) *attrNode {
+func (r *resolver) resolveObjectCollection(context, objectName, kind string) *attrNode {
 	var element *attrNode
 
 	if _, ok := r.file.Fields[objectName]; ok {
@@ -169,7 +172,7 @@ func (r *resolver) resolveObjectList(context, objectName string) *attrNode {
 		return nil
 	}
 
-	return &attrNode{Kind: "list", Children: element.Children, TypeValues: element.TypeValues}
+	return &attrNode{Kind: kind, Children: element.Children, TypeValues: element.TypeValues}
 }
 
 func (r *resolver) resolveUnion(context string, variants []variant) *attrNode {

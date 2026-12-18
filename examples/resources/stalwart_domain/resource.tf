@@ -1,7 +1,7 @@
 resource "stalwart_domain" "example" {
   name        = "example.com"
   description = "Primary mail domain"
-  is_enabled  = true
+  enable      = true
 
   dkim_management = {
     type = "Automatic"

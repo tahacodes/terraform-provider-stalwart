@@ -28,12 +28,16 @@ var excludedObjects = map[string]string{
 	"x:ArchivedItem":        "runtime data",
 	"x:ArfExternalReport":   "runtime data",
 	"x:AccountPassword":     "self-service credential change",
+	"x:BookingSlot":         "computed availability, creation not supported by the server",
 	"x:Bootstrap":           "one-time setup wizard",
 	"x:ClusterNode":         "runtime data, creation forbidden by the server",
 	"x:DmarcExternalReport": "runtime data",
 	"x:DmarcInternalReport": "runtime data",
+	"x:IndexQueueStatus":    "runtime data",
 	"x:Log":                 "runtime data",
 	"x:Metric":              "runtime data",
+	"x:OAuthGrant":          "issued by the authorization server",
+	"x:Passkey":             "requires an interactive WebAuthn registration",
 	"x:QueuedMessage":       "runtime data",
 	"x:SpamTrainingSample":  "runtime data",
 	"x:Task":                "runtime data",
@@ -45,15 +49,20 @@ var excludedObjects = map[string]string{
 var resourceNameOverrides = map[string]string{
 	"x:Account/User":  "user",
 	"x:Account/Group": "group",
-	"x:OAuthClient":   "oauth_client",
 }
 
 var requiredOverrides = map[string][]string{
-	"acme_provider":                       {"contact"},
-	"ai_model":                            {"model", "name", "url"},
+	"account_resource":                    {"domainId", "name"},
+	"acme_provider":                       {"contact", "description"},
+	"ai_model_anthropic":                  {"model", "name"},
+	"ai_model_gemini":                     {"model", "name"},
+	"ai_model_ollama":                     {"model", "name"},
+	"ai_model_open_ai":                    {"model", "name"},
+	"ai_model_type_safe":                  {"model", "name"},
 	"allowed_ip":                          {"address"},
 	"application":                         {"description", "resourceUrl", "urlPrefix"},
 	"blocked_ip":                          {"address"},
+	"blocked_sender":                      {"address"},
 	"certificate":                         {"certificate", "privateKey"},
 	"directory_ldap":                      {"baseDn", "description"},
 	"directory_oidc":                      {"description", "issuerUrl"},
@@ -61,43 +70,45 @@ var requiredOverrides = map[string][]string{
 	"dkim_signature_dkim1_ed25519_sha256": {"privateKey"},
 	"dkim_signature_dkim1_rsa_sha256":     {"privateKey"},
 	"dkim_signature_dkim2_ed25519_sha256": {"privateKey"},
+	"dkim_signature_dkim2_ml_dsa44":       {"privateKey"},
 	"dkim_signature_dkim2_rsa_sha256":     {"privateKey"},
-	"dns_server_alidns":                   {"accessKey", "description", "secretKey"},
+	"dns_server_alidns":                   {"accessKeyId", "description", "secretKey"},
 	"dns_server_arvan_cloud":              {"description", "secret"},
 	"dns_server_azure_dns":                {"clientId", "clientSecret", "description", "resourceGroup", "subscriptionId", "tenantId"},
 	"dns_server_bunny":                    {"description", "secret"},
 	"dns_server_cloudflare":               {"description", "secret"},
-	"dns_server_cpanel":                   {"baseUrl", "description", "token", "username"},
+	"dns_server_cpanel":                   {"description", "token", "url", "username"},
 	"dns_server_de_sec":                   {"description", "secret"},
 	"dns_server_digital_ocean":            {"description", "secret"},
-	"dns_server_dnsimple":                 {"accountIdentifier", "description", "secret"},
-	"dns_server_domeneshop":               {"authToken", "description", "secret"},
+	"dns_server_dnsimple":                 {"accountIdentifier", "description", "token"},
+	"dns_server_domeneshop":               {"description", "secret", "token"},
 	"dns_server_dreamhost":                {"description", "secret"},
 	"dns_server_gcore":                    {"description", "secret"},
-	"dns_server_glesys":                   {"apiKey", "apiUser", "description"},
+	"dns_server_glesys":                   {"apiKey", "description", "username"},
 	"dns_server_google_cloud_dns":         {"description", "projectId", "serviceAccountJson"},
 	"dns_server_hosting_de":               {"description", "secret"},
 	"dns_server_ibm_cloud":                {"apiKey", "description", "username"},
 	"dns_server_infomaniak":               {"description", "secret"},
 	"dns_server_inwx":                     {"description", "password", "username"},
 	"dns_server_ionos":                    {"description", "secret"},
-	"dns_server_lightsail":                {"accessKeyId", "description", "secretAccessKey"},
+	"dns_server_lightsail":                {"accessKeyId", "description", "secretKey"},
 	"dns_server_linode":                   {"description", "secret"},
-	"dns_server_lua_dns":                  {"authToken", "description", "username"},
-	"dns_server_netcup":                   {"apiKey", "customerNumber", "description", "password"},
+	"dns_server_lua_dns":                  {"description", "token", "username"},
+	"dns_server_netcup":                   {"apiKey", "description"},
 	"dns_server_netlify":                  {"description", "secret"},
 	"dns_server_ns1":                      {"description", "secret"},
 	"dns_server_ovh":                      {"applicationKey", "applicationSecret", "description"},
-	"dns_server_plesk":                    {"apiKey", "baseUrl", "description"},
-	"dns_server_porkbun":                  {"apiKey", "description", "secret"},
-	"dns_server_route53":                  {"accessKeyId", "description", "secretAccessKey"},
+	"dns_server_plesk":                    {"apiKey", "description", "url"},
+	"dns_server_porkbun":                  {"apiKeyId", "description", "secret"},
+	"dns_server_power_dns":                {"apiKey", "description"},
+	"dns_server_route53":                  {"accessKeyId", "description", "secretKey"},
 	"dns_server_safedns":                  {"description", "secret"},
 	"dns_server_scaleway":                 {"description", "secret"},
-	"dns_server_spaceship":                {"apiKey", "description", "secret"},
-	"dns_server_tencent_cloud":            {"description", "secretId", "secretKey"},
+	"dns_server_spaceship":                {"apiKeyId", "description", "secret"},
+	"dns_server_tencent_cloud":            {"accessKeyId", "description", "secretKey"},
 	"dns_server_tsig":                     {"description", "host", "key", "keyName"},
 	"dns_server_ultra_dns":                {"description", "password", "username"},
-	"dns_server_vercel":                   {"authToken", "description"},
+	"dns_server_vercel":                   {"description", "token"},
 	"dns_server_vultr":                    {"description", "secret"},
 	"group":                               {"domainId", "name"},
 	"http_lookup":                         {"namespace", "url"},
@@ -107,16 +118,18 @@ var requiredOverrides = map[string][]string{
 	"mta_delivery_schedule":               {"name", "queueId"},
 	"mta_hook":                            {"url"},
 	"mta_inbound_throttle":                {"description", "rate"},
-	"mta_milter":                          {"hostname"},
+	"mta_milter":                          {"host"},
 	"mta_outbound_throttle":               {"description", "rate"},
 	"mta_queue_quota":                     {"key"},
-	"mta_route_relay":                     {"address", "name"},
+	"mta_route_relay":                     {"host", "name"},
 	"network_listener":                    {"bind", "name"},
 	"oauth_client":                        {"clientId"},
 	"public_key":                          {"key"},
 	"role":                                {"description"},
+	"safe_sender":                         {"address"},
 	"sieve_system_script":                 {"contents", "name"},
 	"sieve_user_script":                   {"contents", "name"},
+	"smime_trust_anchor":                  {"certificate", "description"},
 	"spam_dnsbl_server_any":               {"name", "zone"},
 	"spam_dnsbl_server_body":              {"name", "zone"},
 	"spam_dnsbl_server_domain":            {"name", "zone"},
@@ -136,8 +149,9 @@ var requiredOverrides = map[string][]string{
 	"spam_tag_reject":                     {"tag"},
 	"spam_tag_score":                      {"tag"},
 	"store_lookup":                        {"namespace", "store"},
+	"symmetric_key":                       {"description", "key"},
 	"tracer_log":                          {"path"},
-	"tracer_otel_http":                    {"endpoint"},
+	"tracer_otel_http":                    {"url"},
 	"user":                                {"domainId", "name"},
 	"web_hook":                            {"url"},
 }
@@ -497,7 +511,7 @@ func (e *emitter) render(node *attrNode, indent string) string {
 		}
 		fmt.Fprintf(&b, "%s},\n", inner)
 
-	case "list":
+	case "list", "objectMap":
 		fmt.Fprintf(&b, "%sNestedObject: schema.NestedAttributeObject{\n", inner)
 		fmt.Fprintf(&b, "%s\tAttributes: map[string]schema.Attribute{\n", inner)
 		if len(node.TypeValues) > 0 {
@@ -532,7 +546,7 @@ func (e *emitter) writeModifiers(b *strings.Builder, kind string, parts ...strin
 		planType, pkg = "Float64", "float64planmodifier"
 	case "Set":
 		planType, pkg = "Set", "setplanmodifier"
-	case "Map":
+	case "Map", "MapNested":
 		planType, pkg = "Map", "mapplanmodifier"
 	case "SingleNested":
 		planType, pkg = "Object", "objectplanmodifier"
@@ -568,6 +582,8 @@ func attributeKind(node *attrNode) string {
 		return "schema.SingleNestedAttribute"
 	case "list":
 		return "schema.ListNestedAttribute"
+	case "objectMap":
+		return "schema.MapNestedAttribute"
 	}
 
 	panic("unknown attribute kind " + node.Kind)

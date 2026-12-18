@@ -44,7 +44,7 @@ func pluralName(singular string) string {
 }
 
 func resourceName(camel string) string {
-	runes := []rune(camel)
+	runes := []rune(strings.ReplaceAll(camel, "OAuth", "Oauth"))
 
 	var b strings.Builder
 	for i, r := range runes {

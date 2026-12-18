@@ -14,10 +14,9 @@ Defines a user or group account for authentication and email access. Manages the
 
 ```terraform
 resource "stalwart_group" "admins" {
-  name          = "admins"
-  description   = "Platform administrators"
-  email_address = "admins@example.com"
-  domain_id     = stalwart_domain.example.id
+  name        = "admins"
+  description = "Platform administrators"
+  domain_id   = stalwart_domain.example.id
 }
 ```
 
@@ -33,8 +32,9 @@ resource "stalwart_group" "admins" {
 
 - `aliases` (Attributes List) List of email aliases for the group (see [below for nested schema](#nestedatt--aliases))
 - `description` (String) Description of the group
+- `external_id` (String) Identifier assigned by an external provisioning client such as a SCIM identity provider Requires an Enterprise license.
 - `locale` (String) Preferred locale for the group
-- `member_tenant_id` (String) Identifier for the tenant this group belongs to
+- `member_tenant_id` (String) Identifier for the tenant this group belongs to Requires an Enterprise license.
 - `permissions` (Attributes) Permissions assigned to this group (see [below for nested schema](#nestedatt--permissions))
 - `quotas` (Map of Number) Quotas for different object types within this group
 - `roles` (Attributes) Roles assigned to this group (see [below for nested schema](#nestedatt--roles))
@@ -54,7 +54,7 @@ Optional:
 
 - `description` (String) Description of the email alias
 - `domain_id` (String) Identifier for the domain of the email alias (the part after the @ symbol).
-- `enabled` (Boolean) Whether this email alias is enabled
+- `enable` (Boolean) Whether this email alias is enabled
 - `name` (String) The local part of the email alias (the part before the @ symbol)
 
 

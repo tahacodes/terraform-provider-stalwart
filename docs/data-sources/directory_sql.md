@@ -23,7 +23,7 @@ Defines an external directory for account authentication and lookups. Reads the 
 
 - `column_class` (String) Column name for account type
 - `column_description` (String) Column name for account full name or description
-- `column_email` (String) Column name for e-mail address. Optional, you can use instead a query to obtain the account's addresses.
+- `column_email` (String) Column holding the account's primary e-mail address. When the column is missing from the result or does not hold an address, the login name is used as the address at sign-in, and recipient lookups find no aliases or groups.
 - `column_secret` (String) Column name for the account password.
 - `description` (String) Short description of this directory
 - `member_tenant_id` (String) Identifier for the tenant this directory belongs to Requires an Enterprise license.
@@ -41,18 +41,21 @@ Read-Only:
 - `allow_invalid_certs` (Boolean) Allow invalid TLS certificates when connecting to the store
 - `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--store--auth_secret))
 - `auth_username` (String) Username to connect to the store
+- `connect_timeout` (Number) Maximum time to wait for a connection to the database server to be established
 - `database` (String) Name of the database
 - `host` (String) Hostname of the database server
+- `idle_timeout` (Number) Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)
 - `max_allowed_packet` (Number) Maximum size of a packet in bytes
 - `options` (String) Additional connection options
-- `path` (String) Path to the SQLite data directory
-- `pool_max_connections` (Number) Maximum number of connections to the store
+- `path` (String) Path to the SQLite database file, created if missing. When a directory is given, the database is stored in it as stalwart.db
+- `pool_max_connections` (Number) Maximum number of connections to the store. When unset, 4 per CPU core, between 16 and 32.
 - `pool_min_connections` (Number) Minimum number of connections to the store
 - `pool_recycling_method` (String) Method to use when recycling connections in the pool
 - `pool_workers` (Number) Number of worker threads to use for the store, defaults to the number of cores
 - `port` (Number) Port of the database server
 - `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--store--read_replicas))
-- `timeout` (Number) Connection timeout to the database
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--store--tls_settings))
 - `type` (String) Variant discriminator.
 - `use_tls` (Boolean) Use TLS to connect to the store
 
@@ -87,4 +90,61 @@ Read-Only:
 - `file_path` (String) File path to read the secret from
 - `secret` (String, Sensitive) Password or secret value
 - `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--store--tls_settings"></a>
+### Nested Schema for `store.tls_settings`
+
+Read-Only:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--store--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--store--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--store--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--store--tls_settings--revocation_lists))
+- `type` (String) Variant discriminator.
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--store--tls_settings--ca_certificates"></a>
+### Nested Schema for `store.tls_settings.ca_certificates`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--certificate"></a>
+### Nested Schema for `store.tls_settings.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--private_key"></a>
+### Nested Schema for `store.tls_settings.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--revocation_lists"></a>
+### Nested Schema for `store.tls_settings.revocation_lists`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
 - `variable_name` (String) Environment variable name to read the secret from

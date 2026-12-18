@@ -21,10 +21,107 @@ Defines an alert rule triggered by metric conditions. Requires an Enterprise lic
 
 ### Read-Only
 
+- `channel` (Attributes) Where the alert notification is sent. Create several alerts with the same condition to notify more than one channel. (see [below for nested schema](#nestedatt--channel))
 - `condition` (Attributes) The condition that triggers the alert. (see [below for nested schema](#nestedatt--condition))
-- `email_alert` (Attributes) Email notification settings (see [below for nested schema](#nestedatt--email_alert))
 - `enable` (Boolean) Enable or disable the alert
 - `event_alert` (Attributes) Event notification settings (see [below for nested schema](#nestedatt--event_alert))
+
+<a id="nestedatt--channel"></a>
+### Nested Schema for `channel`
+
+Read-Only:
+
+- `allow_invalid_certs` (Boolean) Whether to allow invalid SSL certificates
+- `app_token` (Attributes) Token of the Gotify application that posts the message (see [below for nested schema](#nestedatt--channel--app_token))
+- `body` (String) The body of the email
+- `channel_ids` (Set of String) IDs of the channels the bot was invited to, such as C0123456789
+- `chat_ids` (Set of String) Chat IDs, or @username of public channels, the bot posts to
+- `format` (String) Payload format expected by the receiving service
+- `from_address` (String) The email address of the sender
+- `from_name` (String) The name of the sender
+- `gateway_id` (String) Gateway that sends the message; a Twilio gateway with an SMS sender, or an HTTP SMS gateway
+- `http_auth` (Attributes) The type of HTTP authentication to use (see [below for nested schema](#nestedatt--channel--http_auth))
+- `http_headers` (Map of String) Additional headers to include in HTTP requests
+- `message` (String) Text of the message
+- `region` (String) Region of the PagerDuty account
+- `room_ids` (Set of String) Room IDs or aliases the account has joined
+- `routing_key` (Attributes) Integration key of an Events API v2 integration (see [below for nested schema](#nestedatt--channel--routing_key))
+- `severity` (String) Severity, mapped to the ntfy priority
+- `signature_key` (Attributes) Key that signs the request body with HMAC-SHA256 in the X-Signature header. When empty, requests are not signed. (see [below for nested schema](#nestedatt--channel--signature_key))
+- `subject` (String) The subject of the email
+- `timeout` (Number) Timeout for HTTP requests
+- `title` (String) Title of the notification
+- `to` (Set of String) The email address of the recipient(s)
+- `topic` (String) Topic the notification is published to
+- `type` (String) Variant discriminator.
+- `url` (String) Incoming webhook address
+
+<a id="nestedatt--channel--app_token"></a>
+### Nested Schema for `channel.app_token`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--channel--http_auth"></a>
+### Nested Schema for `channel.http_auth`
+
+Read-Only:
+
+- `bearer_token` (Attributes) Bearer token for HTTP Bearer Authentication (see [below for nested schema](#nestedatt--channel--http_auth--bearer_token))
+- `secret` (Attributes) Password for HTTP Basic Authentication (see [below for nested schema](#nestedatt--channel--http_auth--secret))
+- `type` (String) Variant discriminator.
+- `username` (String) Username for HTTP Basic Authentication
+
+<a id="nestedatt--channel--http_auth--bearer_token"></a>
+### Nested Schema for `channel.http_auth.bearer_token`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--channel--http_auth--secret"></a>
+### Nested Schema for `channel.http_auth.secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--channel--routing_key"></a>
+### Nested Schema for `channel.routing_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--channel--signature_key"></a>
+### Nested Schema for `channel.signature_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
 
 <a id="nestedatt--condition"></a>
 ### Nested Schema for `condition`
@@ -42,19 +139,6 @@ Read-Only:
 - `if` (String) If condition
 - `then` (String) Then clause
 
-
-
-<a id="nestedatt--email_alert"></a>
-### Nested Schema for `email_alert`
-
-Read-Only:
-
-- `body` (String) The body of the email
-- `from_address` (String) The email address of the sender
-- `from_name` (String) The name of the sender
-- `subject` (String) The subject of the email
-- `to` (Set of String) The email address of the recipient(s)
-- `type` (String) Variant discriminator.
 
 
 <a id="nestedatt--event_alert"></a>

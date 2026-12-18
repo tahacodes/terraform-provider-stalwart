@@ -24,27 +24,33 @@ Configures the full-text search backend. This singleton object always exists: cr
 - `allow_invalid_certs` (Boolean) Whether to allow invalid SSL certificates
 - `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--auth_secret))
 - `auth_username` (String) Username to connect to the store
-- `cluster_file` (String) Path to the cluster file for the FoundationDB cluster
+- `cluster` (Attributes) How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually (see [below for nested schema](#nestedatt--cluster))
+- `connect_timeout` (Number) Maximum time to wait for a connection to the database server to be established
 - `database` (String) Name of the database
 - `datacenter_id` (String) Data center ID (optional)
-- `fail_on_timeout` (Boolean) Whether to fail the operation if the task does not complete within the polling retries
+- `fail_on_timeout` (Boolean) Whether to fail the operation if the task does not complete within the maximum number of polls
 - `host` (String) Hostname of the database server
 - `http_auth` (Attributes) The type of HTTP authentication to use (see [below for nested schema](#nestedatt--http_auth))
 - `http_headers` (Map of String) Additional headers to include in HTTP requests
+- `idle_timeout` (Number) Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)
 - `include_source` (Boolean) Whether to index the full source document
 - `machine_id` (String) Machine ID in the FoundationDB cluster (optional)
 - `max_allowed_packet` (Number) Maximum size of a packet in bytes
-- `max_retries` (Number) Number of times to poll for task status before giving up
+- `max_polls` (Number) Maximum number of task status polls before giving up
 - `num_replicas` (Number) Number of replicas for the index
 - `num_shards` (Number) Number of shards for the index
 - `options` (String) Additional connection options
 - `poll_interval` (Number) Interval between polling for task status
-- `pool_max_connections` (Number) Maximum number of connections to the store
+- `pool_max_connections` (Number) Maximum number of connections to the store. When unset, 4 per CPU core, between 16 and 32.
 - `pool_min_connections` (Number) Minimum number of connections to the store
 - `pool_recycling_method` (String) Method to use when recycling connections in the pool
 - `port` (Number) Port of the database server
+- `protocol` (String) FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other
 - `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--read_replicas))
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
 - `timeout` (Number) Timeout for HTTP requests
+- `tls` (Attributes) TLS certificates and policy used for coordinators and servers with a ':tls' address (see [below for nested schema](#nestedatt--tls))
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--tls_settings))
 - `transaction_retry_delay` (Number) Transaction maximum retry delay
 - `transaction_retry_limit` (Number) Transaction retry limit
 - `transaction_timeout` (Number) Transaction timeout
@@ -67,6 +73,21 @@ Optional:
 - `file_path` (String) File path to read the secret from
 - `secret` (String, Sensitive) Password or secret value
 - `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--cluster"></a>
+### Nested Schema for `cluster`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `coordinators` (Set of String) Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS
+- `description` (String) Cluster description, the part of the connection string before ':' (letters, digits and underscores)
+- `id` (String) Cluster ID, the part of the connection string between ':' and '@' (letters and digits)
+- `path` (String) Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\ProgramData\foundationdb\fdb.cluster on Windows)
 
 
 <a id="nestedatt--http_auth"></a>
@@ -134,4 +155,149 @@ Optional:
 
 - `file_path` (String) File path to read the secret from
 - `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--tls"></a>
+### Nested Schema for `tls`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `ca_certificate` (Attributes) Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate (see [below for nested schema](#nestedatt--tls--ca_certificate))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--tls--certificate))
+- `disable_plaintext_connection` (Boolean) Refuse coordinators and servers that do not use TLS
+- `private_key` (Attributes) Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--tls--private_key))
+- `private_key_password` (Attributes) Passphrase of an encrypted private key (see [below for nested schema](#nestedatt--tls--private_key_password))
+- `verify_peers` (Set of String) Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1
+
+<a id="nestedatt--tls--ca_certificate"></a>
+### Nested Schema for `tls.ca_certificate`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls--certificate"></a>
+### Nested Schema for `tls.certificate`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls--private_key"></a>
+### Nested Schema for `tls.private_key`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls--private_key_password"></a>
+### Nested Schema for `tls.private_key_password`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--tls_settings"></a>
+### Nested Schema for `tls_settings`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--tls_settings--revocation_lists))
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--tls_settings--ca_certificates"></a>
+### Nested Schema for `tls_settings.ca_certificates`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--certificate"></a>
+### Nested Schema for `tls_settings.certificate`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--private_key"></a>
+### Nested Schema for `tls_settings.private_key`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--revocation_lists"></a>
+### Nested Schema for `tls_settings.revocation_lists`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
 - `variable_name` (String) Environment variable name to read the secret from

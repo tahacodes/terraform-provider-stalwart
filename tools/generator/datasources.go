@@ -28,8 +28,11 @@ var runtimeDataSources = []string{
 	"x:ClusterNode",
 	"x:DmarcExternalReport",
 	"x:DmarcInternalReport",
+	"x:IndexQueueStatus",
 	"x:Log",
 	"x:Metric",
+	"x:OAuthGrant",
+	"x:Passkey",
 	"x:QueuedMessage",
 	"x:SpamTrainingSample",
 	"x:Task",
@@ -38,8 +41,8 @@ var runtimeDataSources = []string{
 }
 
 var pluralNameOverrides = map[string]string{
-	"x:Metric":      "metric_data_points",
-	"x:OAuthClient": "oauth_clients",
+	"x:IndexQueueStatus": "index_queue_statuses",
+	"x:Metric":           "metric_data_points",
 }
 
 func buildDataSourceTargets(r *resolver, resources []resourceTarget) []dataSourceTarget {
@@ -264,7 +267,7 @@ func (e *dataSourceEmitter) render(node *attrNode, lookup bool, indent string) s
 		}
 		fmt.Fprintf(&b, "%s},\n", inner)
 
-	case "list":
+	case "list", "objectMap":
 		fmt.Fprintf(&b, "%sNestedObject: schema.NestedAttributeObject{\n", inner)
 		fmt.Fprintf(&b, "%s\tAttributes: map[string]schema.Attribute{\n", inner)
 		if len(node.TypeValues) > 0 {

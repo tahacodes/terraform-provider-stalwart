@@ -2,7 +2,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "~> 0.1"
+      version = "~> 0.3.0"
     }
   }
 }

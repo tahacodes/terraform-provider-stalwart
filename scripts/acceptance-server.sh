@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE="${STALWART_IMAGE:-stalwartlabs/stalwart:v0.16.17}"
+STALWART_VERSION="${STALWART_VERSION:-v1.3.1}"
+IMAGE="${STALWART_IMAGE:-stalwartlabs/stalwart:${STALWART_VERSION}}"
 NAME="${STALWART_CONTAINER:-stalwart-acc}"
 PORT="${STALWART_PORT:-18080}"
 ADMIN_USER="admin"
@@ -9,7 +10,7 @@ ADMIN_PASSWORD="acctest123"
 URL="http://127.0.0.1:${PORT}"
 
 docker rm -f "${NAME}" >/dev/null 2>&1 || true
-docker run -d --name "${NAME}" -p "${PORT}:8080" \
+docker run -d --name "${NAME}" -p "127.0.0.1:${PORT}:8080" \
 	-e "STALWART_RECOVERY_ADMIN=${ADMIN_USER}:${ADMIN_PASSWORD}" \
 	"${IMAGE}" >/dev/null
 
@@ -28,7 +29,7 @@ wait_ready
 
 curl -sf --max-time 60 -u "${ADMIN_USER}:${ADMIN_PASSWORD}" -X POST \
 	-H "Content-Type: application/json" \
-	-d '{"using":["urn:ietf:params:jmap:core"],"methodCalls":[["x:Bootstrap/set",{"accountId":"d333333","update":{"singleton":{"defaultDomain":"example.com","serverHostname":"mail.example.com","generateDkimKeys":false,"requestTlsCertificate":false,"blobStore":{"@type":"Default"},"dataStore":{"@type":"RocksDb","path":"/var/lib/stalwart/"},"directory":{"@type":"Internal"},"dnsServer":{"@type":"Manual"},"inMemoryStore":{"@type":"Default"},"searchStore":{"@type":"Default"},"tracer":{"@type":"Log","path":"/var/log/stalwart/"}}}},"c0"]]}' \
+	-d '{"using":["urn:ietf:params:jmap:core"],"methodCalls":[["x:Bootstrap/set",{"accountId":"d333333","update":{"singleton":{"defaultDomain":"example.com","defaultHostname":"mail.example.com","generateDkimKeys":false,"requestTlsCertificate":false,"blobStore":{"@type":"Default"},"dataStore":{"@type":"RocksDb","path":"/var/lib/stalwart/"},"directory":{"@type":"Internal"},"dnsServer":{"@type":"Manual"},"inMemoryStore":{"@type":"Default"},"searchStore":{"@type":"Default"},"tracer":{"@type":"Log","path":"/var/log/stalwart/"}}}},"c0"]]}' \
 	"${URL}/jmap" >/dev/null
 
 docker restart "${NAME}" >/dev/null

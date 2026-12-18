@@ -14,8 +14,7 @@ Defines a tenant for multi-tenant environments with isolated resources and quota
 
 ```terraform
 resource "stalwart_tenant" "acme" {
-  name        = "acme"
-  description = "Acme Corporation"
+  name = "acme"
 }
 ```
 
@@ -24,11 +23,12 @@ resource "stalwart_tenant" "acme" {
 
 ### Required
 
-- `name` (String) Name of the tenant
+- `name` (String) Name of the tenant, unique across the server
 
 ### Optional
 
-- `logo` (String) URL or base64-encoded image representing the tenant
+- `branding` (Attributes) Branding of the tenant's login and public pages and of its emails; empty fields use the server branding (see [below for nested schema](#nestedatt--branding))
+- `default_video_provider_id` (String) Video provider used when a booking page or poll of the tenant's accounts asks for the default video room and the account sets no usable one. When empty or disabled, the server's default provider is used.
 - `permissions` (Attributes) Permissions assigned to this tenant (see [below for nested schema](#nestedatt--permissions))
 - `quotas` (Map of Number) Quotas for different object types within this tenant
 - `roles` (Attributes) Roles assigned to this tenant (see [below for nested schema](#nestedatt--roles))
@@ -38,6 +38,60 @@ resource "stalwart_tenant" "acme" {
 - `created_at` (String) Creation date of the tenant
 - `id` (String) Server-assigned identifier.
 - `used_disk_quota` (Number) Amount of disk space currently used by this tenant (bytes)
+
+<a id="nestedatt--branding"></a>
+### Nested Schema for `branding`
+
+Optional:
+
+- `accent_color` (String) Accent colour of buttons, links and highlights in light mode and in emails. Text on it is black or white, whichever has the higher contrast. Requires an Enterprise license.
+- `accent_color_dark` (String) Accent colour in dark mode. When empty, a lighter shade of the light accent is used. Requires an Enterprise license.
+- `color_scheme` (String) Colour scheme of the public pages before the visitor picks one Requires an Enterprise license.
+- `cookie_notice` (String) Cookie notice shown on the first visit to a public page
+- `corners` (String) Corner style of buttons, inputs and cards Requires an Enterprise license.
+- `display_name` (String) Name shown in the brand bar, page titles and as the sender name of system emails Requires an Enterprise license.
+- `field_access` (Map of String) Who below this level may change each field. A field without an entry keeps the access set above, or at server level can be changed by tenant and domain administrators. A level cannot change the access of a field locked above it. Requires an Enterprise license.
+- `font` (String) Typeface of the public pages. Emails always use the system typeface. Requires an Enterprise license.
+- `footer_text` (String) Short text shown in the footer of public pages and emails, such as the company name and registration number
+- `hide_powered_by` (Boolean) Hide the Powered by Stalwart footer Requires an Enterprise license.
+- `icon` (String) URL or base64-encoded square PNG used as the favicon and as the logo in emails, at least 128x128 pixels and up to 64 KB. When empty, it is derived from the logo on pages and the built-in icon is used in emails. Requires an Enterprise license.
+- `links` (Attributes List) Links shown in the footer and about page of public pages and in email footers, such as the privacy notice, imprint, terms or support. When empty, the links of the level above are used. (see [below for nested schema](#nestedatt--branding--links))
+- `logo` (String) URL or base64-encoded logo for light backgrounds (PNG, JPEG, WebP or SVG, up to 256 KB) Requires an Enterprise license.
+- `logo_dark` (String) URL or base64-encoded logo for dark backgrounds. When empty, the light logo is used. Requires an Enterprise license.
+- `translations` (Attributes Map) Display name, footer text and cookie notice in other languages. Visitors and email recipients get the translation of their language, then of another region of it, then the fields above. Each translated field follows the access of its field. (see [below for nested schema](#nestedatt--branding--translations))
+
+<a id="nestedatt--branding--links"></a>
+### Nested Schema for `branding.links`
+
+Optional:
+
+- `kind` (String) What the link points to; decides its default label and where it is shown
+- `label` (String) Label shown to visitors. When empty, the default label of the kind is used.
+- `text` (String) Text shown on the public about page instead of, or in addition to, the link
+- `translations` (Attributes Map) Label, address and text in other languages, chosen like the brand translations; empty fields use the values above (see [below for nested schema](#nestedatt--branding--links--translations))
+- `url` (String) Address of the page. Use mailto: for contact addresses. A link needs an address, a text or both.
+
+<a id="nestedatt--branding--links--translations"></a>
+### Nested Schema for `branding.links.translations`
+
+Optional:
+
+- `label` (String) Label shown to visitors
+- `text` (String) Text shown on the public about page
+- `url` (String) Address of the page in this language
+
+
+
+<a id="nestedatt--branding--translations"></a>
+### Nested Schema for `branding.translations`
+
+Optional:
+
+- `cookie_notice` (String) Cookie notice
+- `display_name` (String) Display name Requires an Enterprise license.
+- `footer_text` (String) Footer text
+
+
 
 <a id="nestedatt--permissions"></a>
 ### Nested Schema for `permissions`
