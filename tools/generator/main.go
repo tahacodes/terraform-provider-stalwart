@@ -157,6 +157,9 @@ var reloadActionOverrides = map[string]string{
 	"x:AllowedIp":   "ReloadBlockedIps",
 	"x:BlockedIp":   "ReloadBlockedIps",
 	"x:Certificate": "ReloadTlsCertificates",
+
+	// List updates must leave unrelated pending settings alone.
+	"x:MemoryLookupKey": "ReloadLookupStores",
 }
 
 func reloadAction(objectName string) string {

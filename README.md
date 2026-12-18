@@ -21,13 +21,25 @@ The provider reads and writes Stalwart's `x:` objects through `POST /jmap`. Terr
 
 Browse the generated [resources](docs/resources/) and [data sources](docs/data-sources/) for accounts, directories, storage, security, mail delivery, spam filtering, DNS automation, telemetry and server settings. For the published provider, use the [v0.2.4 reference](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.4/docs).
 
+### Spam filter lists
+
+Use one [`stalwart_memory_lookup_key`](docs/resources/memory_lookup_key.md#example-usage) per entry under **Settings → Spam Filter → Lists**. The namespace selects the list.
+
+| List | `namespace` | Example `key` |
+| --- | --- | --- |
+| Spam Traps | `spam-traps` | `trap@example.com` |
+| Trusted Domains | `trusted-domains` | `example.org` |
+| Blocked Domains | `blocked-domains` | `unwanted.example.net` |
+
+Use an existing deliverable address for a spam trap. Adding the entry does not create a mailbox. If you set `auto_reload = false`, run Stalwart's `ReloadLookupStores` action after changing the lists.
+
 ## Resource semantics
 
 - Server settings such as `stalwart_http` or `stalwart_imap` are singletons: they always exist on the server, so creating the resource adopts the current settings, and destroying it only removes the resource from state.
 - Creating a non-singleton resource whose primary key (for example a user email or a domain name) already exists on the server adopts that object instead of failing: it is updated to match the configuration and its id is recorded in state, with a warning. This covers accounts that Stalwart creates by itself when a directory user logs in before Terraform manages them.
 - Backend choices are variant unions. Singleton unions such as `stalwart_data_store` take a `type` attribute (for example `PostgreSql`), while multi-instance unions map to one resource per variant, such as `stalwart_directory_ldap` or `stalwart_dns_server_cloudflare`.
 - Secret values are marked sensitive. The server returns them masked (`****`) on reads, and the provider keeps the configured value in state instead of the mask.
-- Stalwart persists settings changes without applying them to the running server. The provider therefore triggers the matching reload action (`ReloadSettings`, `ReloadTlsCertificates` or `ReloadBlockedIps`) after each apply, with coalescing so parallel applies do not cause redundant reloads. Directory-backed resources such as users, domains and roles take effect immediately and never trigger a reload. Set `auto_reload = false` on the provider to manage reloads yourself.
+- Stalwart persists settings changes without applying them to the running server. The provider therefore triggers the matching reload action (`ReloadSettings`, `ReloadTlsCertificates`, `ReloadBlockedIps` or `ReloadLookupStores`) after each apply, with coalescing so parallel applies do not cause redundant reloads. Directory-backed resources such as users, domains and roles take effect immediately and never trigger a reload. Set `auto_reload = false` on the provider to manage reloads yourself.
 - Every resource has a matching data source with the same name, looked up by `id` or, where the object has one, by `name`. Plural data sources such as `stalwart_domains` list all identifiers of a type. Read-only runtime objects that are deliberately not resources are also available as data sources: `stalwart_queued_message`, `stalwart_task`, `stalwart_log`, `stalwart_metric`, `stalwart_archived_item`, `stalwart_cluster_node`, `stalwart_api_key`, `stalwart_app_password`, the DMARC/TLS/ARF report objects and their plural forms. Secrets read through data sources stay masked as `****`.
 - The provider checks required attributes at plan time. Stalwart validates additional constraints when you apply.
 
