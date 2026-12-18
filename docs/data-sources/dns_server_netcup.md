@@ -21,19 +21,17 @@ Defines a DNS server for automatic record management. Reads the Netcup variant.
 
 ### Read-Only
 
-- `api_key_id` (String) Netcup API key identifier
-- `customer_number` (String) Netcup customer number
+- `api_key` (Attributes) Netcup API key used to authenticate with the netcup REST API (see [below for nested schema](#nestedatt--api_key))
 - `description` (String) Short description of this DNS server
 - `member_tenant_id` (String) Identifier for the tenant this DNS server belongs to Requires an Enterprise license.
-- `password` (Attributes) Netcup API password (see [below for nested schema](#nestedatt--password))
 - `poll_interval` (Number) How often to check for DNS records to propagate
 - `propagation_delay` (Number) Initial delay before first propagation check (useful for slow providers)
 - `propagation_timeout` (Number) How long to wait for DNS records to propagate
 - `timeout` (Number) Request timeout for the DNS server
 - `ttl` (Number) The TTL for new DNS record
 
-<a id="nestedatt--password"></a>
-### Nested Schema for `password`
+<a id="nestedatt--api_key"></a>
+### Nested Schema for `api_key`
 
 Read-Only:
 

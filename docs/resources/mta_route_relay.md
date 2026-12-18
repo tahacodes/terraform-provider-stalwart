@@ -23,19 +23,37 @@ Defines a routing rule for outbound message delivery. Manages the Relay Host var
 ### Optional
 
 - `allow_invalid_certs` (Boolean) Whether to allow connections to servers with invalid TLS certificates
-- `auth_secret` (Attributes) The secret to use when authenticating with the remote server (see [below for nested schema](#nestedatt--auth_secret))
-- `auth_username` (String) The username to use when authenticating with the remote server
+- `auth` (Attributes) How to authenticate with the remote server (see [below for nested schema](#nestedatt--auth))
 - `description` (String) A short description of the route, which can be used to identify it in the list of routes
 - `implicit_tls` (Boolean) Whether to use TLS encryption for all connections to the remote server
 - `port` (Number) The port number of the remote server, which is typically 25 for SMTP and 11200 for LMTP
 - `protocol` (String) The protocol to use when delivering messages to the remote server, which can be either SMTP or LMTP
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used for TLS connections (see [below for nested schema](#nestedatt--tls_settings))
 
 ### Read-Only
 
 - `id` (String) Server-assigned identifier.
 
-<a id="nestedatt--auth_secret"></a>
-### Nested Schema for `auth_secret`
+<a id="nestedatt--auth"></a>
+### Nested Schema for `auth`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `client_id` (String) The OAuth 2.0 client identifier
+- `client_secret` (Attributes) The OAuth 2.0 client secret (see [below for nested schema](#nestedatt--auth--client_secret))
+- `refresh_token` (Attributes) Refresh token used with the refresh_token grant; when none is set, the client_credentials grant is used (see [below for nested schema](#nestedatt--auth--refresh_token))
+- `scope` (String) Space separated scopes to request, for example https://outlook.office365.com/.default
+- `secret` (Attributes) The password to use when authenticating with the remote server (see [below for nested schema](#nestedatt--auth--secret))
+- `token` (Attributes) The OAuth 2.0 access token (see [below for nested schema](#nestedatt--auth--token))
+- `token_url` (String) The token endpoint of the authorization server
+- `username` (String) The username to use when authenticating with the remote server
+
+<a id="nestedatt--auth--client_secret"></a>
+### Nested Schema for `auth.client_secret`
 
 Required:
 
@@ -45,4 +63,118 @@ Optional:
 
 - `file_path` (String) File path to read the secret from
 - `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--auth--refresh_token"></a>
+### Nested Schema for `auth.refresh_token`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--auth--secret"></a>
+### Nested Schema for `auth.secret`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--auth--token"></a>
+### Nested Schema for `auth.token`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--tls_settings"></a>
+### Nested Schema for `tls_settings`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--tls_settings--revocation_lists))
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--tls_settings--ca_certificates"></a>
+### Nested Schema for `tls_settings.ca_certificates`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--certificate"></a>
+### Nested Schema for `tls_settings.certificate`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--private_key"></a>
+### Nested Schema for `tls_settings.private_key`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--revocation_lists"></a>
+### Nested Schema for `tls_settings.revocation_lists`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
 - `variable_name` (String) Environment variable name to read the secret from

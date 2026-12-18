@@ -20,6 +20,8 @@ Configures IMAP protocol settings including authentication, timeouts, and rate l
 - `allow_plain_text_auth` (Boolean) Whether to allow plain text authentication on unencrypted connections
 - `anonymous_timeout` (Number) Time an unauthenticated session can stay inactive before being ended by the server
 - `authenticated_timeout` (Number) Time an authenticated session can remain idle before the server terminates it
+- `compression_level` (Number) DEFLATE compression level used for server responses on compressed sessions, from 1 (fastest) to 9 (smallest)
+- `enable_compression` (Boolean) Whether to offer the COMPRESS=DEFLATE extension (RFC 4978) to authenticated clients. Each compressed session holds about 450 KB of compression state
 - `idle_timeout` (Number) Time a connection can stay idle in the IMAP IDLE state before the server breaks the connection
 - `max_auth_failures` (Number) Number of authentication attempts a user can make before being disconnected by the server
 - `max_concurrent_connections` (Number) Maximum number of concurrent authenticated IMAP connections per account

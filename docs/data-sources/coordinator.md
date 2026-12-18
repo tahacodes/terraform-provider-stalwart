@@ -18,12 +18,16 @@ Configures the cluster coordinator for inter-node communication. This singleton 
 ### Read-Only
 
 - `allow_invalid_certs` (Boolean) Allow invalid TLS certificates when connecting to the Kafka brokers
+- `attempt_timeout` (Number) Maximum time to wait for the reply to one attempt of a request
 - `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--auth_secret))
 - `auth_username` (String) Username to connect to the store
 - `client_capacity` (Number) By default, Client dispatches op's to the Client onto the channel with capacity of 2048. This option enables overriding it
+- `cluster_discovery` (Boolean) Learn the members of a Stalwart Keep cluster from the servers listed and place each key on the member that owns it. Requires the cluster secret
 - `config` (String) Zenoh configuration string
 - `connect_timeout` (Number) Timeout for establishing a connection to the server
+- `connections` (Number) Number of connections per server when no cluster secret is set
 - `credentials` (Attributes) String containing the JWT credentials (see [below for nested schema](#nestedatt--credentials))
+- `deadline` (Number) Maximum time a request may take over all its attempts. Must not be shorter than the attempt timeout
 - `group_id` (String) Consumer group ID prefix. Each node joins its own consumer group, named after this prefix followed by a dash and the node ID, so that every node receives every notification
 - `hosts` (Set of String) Kafka bootstrap brokers, as host:port pairs
 - `id` (String) Always `singleton`.
@@ -42,11 +46,15 @@ Configures the cluster coordinator for inter-node communication. This singleton 
 - `read_buffer_capacity` (Number) Sets the initial capacity of the read buffer. Which is a buffer used to gather partial protocol messages.
 - `read_from_replicas` (Boolean) Whether to read from replicas
 - `request_timeout` (Number) Timeout for requests to the server
+- `secret` (Attributes) Cluster secret, as 32 hexadecimal digits. Required for cluster discovery and for connections without TLS. When set, each request is sent directly to the shard that owns its key (see [below for nested schema](#nestedatt--secret))
 - `sentinel_secret` (Attributes) Password to connect to the Sentinel nodes (see [below for nested schema](#nestedatt--sentinel_secret))
 - `sentinel_username` (String) Username to connect to the Sentinel nodes
 - `service_name` (String) Name of the monitored master (service) to query via the Sentinels
 - `session_timeout` (Number) Timeout for session
+- `shard_connections` (Number) Number of connections per server shard when the cluster secret is set
+- `stream_mode` (String) Which servers carry cluster events when this store is the cluster coordinator
 - `subscription_capacity` (Number) Sets the capacity for Subscribers. Exceeding it will trigger slow consumer error callback and drop messages.
+- `tls` (Attributes) How connections to Stalwart Keep are protected and authenticated (see [below for nested schema](#nestedatt--tls))
 - `type` (String) Variant discriminator.
 - `url` (String) URL of the Redis server
 - `urls` (Set of String) URL(s) of the Redis server(s)
@@ -74,6 +82,17 @@ Read-Only:
 - `variable_name` (String) Environment variable name to read the secret from
 
 
+<a id="nestedatt--secret"></a>
+### Nested Schema for `secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
 <a id="nestedatt--sentinel_secret"></a>
 ### Nested Schema for `sentinel_secret`
 
@@ -83,3 +102,16 @@ Read-Only:
 - `secret` (String, Sensitive) Password or secret value
 - `type` (String) Variant discriminator.
 - `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls"></a>
+### Nested Schema for `tls`
+
+Read-Only:
+
+- `ca_path` (String) Path of the cluster CA certificate file
+- `cert_path` (String) Path of this node's certificate chain file
+- `key_path` (String) Path of this node's private key file, in PEM or DER format
+- `server_keys_path` (String) Path of the PEM file listing the public keys of the Stalwart Keep servers to accept
+- `server_name` (String) Name the server certificates must carry. Leave empty to use the host of each server
+- `type` (String) Variant discriminator.

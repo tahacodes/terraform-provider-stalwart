@@ -3,12 +3,12 @@
 page_title: "stalwart_masked_email Resource - stalwart"
 subcategory: ""
 description: |-
-  Defines a masked email address for privacy protection. Requires an Enterprise license.
+  Defines a masked email address for privacy protection.
 ---
 
 # stalwart_masked_email (Resource)
 
-Defines a masked email address for privacy protection. Requires an Enterprise license.
+Defines a masked email address for privacy protection.
 
 
 

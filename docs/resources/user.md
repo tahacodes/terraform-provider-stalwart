@@ -14,10 +14,9 @@ Defines a user or group account for authentication and email access. Manages the
 
 ```terraform
 resource "stalwart_user" "alice" {
-  name          = "alice"
-  description   = "Alice Example"
-  email_address = "alice@example.com"
-  domain_id     = stalwart_domain.example.id
+  name        = "alice"
+  description = "Alice Example"
+  domain_id   = stalwart_domain.example.id
 }
 ```
 
@@ -80,8 +79,11 @@ Optional:
 
 Read-Only:
 
+- `algorithm` (String) Signature algorithm of the credential public key
 - `created_at` (String) Creation date of the credential
 - `credential_id` (String) Unique identifier for the credential
+- `key_id` (String) WebAuthn credential identifier, base64url encoded
+- `public_key` (String) Credential public key, base64url encoded: an uncompressed P-256 point, an Ed25519 key, or an RSA exponent length byte followed by the exponent and modulus
 
 <a id="nestedatt--credentials--permissions"></a>
 ### Nested Schema for `credentials.permissions`

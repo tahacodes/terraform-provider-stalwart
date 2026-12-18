@@ -34,18 +34,23 @@ Required:
 Optional:
 
 - `allow_invalid_certs` (Boolean) Allow invalid TLS certificates when connecting to the store
+- `attempt_timeout` (Number) Maximum time to wait for the reply to one attempt of a request
 - `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--store--auth_secret))
 - `auth_username` (String) Username to connect to the store
+- `cluster_discovery` (Boolean) Learn the members of a Stalwart Keep cluster from the servers listed and place each key on the member that owns it. Requires the cluster secret
 - `connect_timeout` (Number) Maximum time to wait for a connection to the database server to be established
+- `connections` (Number) Number of connections per server when no cluster secret is set
 - `database` (String) Name of the database
+- `deadline` (Number) Maximum time a request may take over all its attempts. Must not be shorter than the attempt timeout
 - `host` (String) Hostname of the database server
+- `hosts` (Set of String) Stalwart Keep servers to connect to, as host:port pairs. With cluster discovery these are the seeds from which the members are learned; without it only the first one is used
 - `idle_timeout` (Number) Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)
 - `max_allowed_packet` (Number) Maximum size of a packet in bytes
 - `max_retries` (Number) Number of retries to connect to the Redis cluster
 - `max_retry_wait` (Number) Maximum time to wait between retries
 - `min_retry_wait` (Number) Minimum time to wait between retries
 - `options` (String) Additional connection options
-- `path` (String) Path to the SQLite data directory
+- `path` (String) Path to the SQLite database file, created if missing. When a directory is given, the database is stored in it as stalwart.db
 - `pool_max_connections` (Number) Maximum number of connections to the store. When unset, 4 per CPU core, between 16 and 32.
 - `pool_min_connections` (Number) Minimum number of connections to the store
 - `pool_recycling_method` (String) Method to use when recycling connections in the pool
@@ -57,10 +62,16 @@ Optional:
 - `protocol_version` (String) Protocol Version
 - `read_from_replicas` (Boolean) Whether to read from replicas
 - `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--store--read_replicas))
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
+- `secret` (Attributes) Cluster secret, as 32 hexadecimal digits. Required for cluster discovery and for connections without TLS. When set, each request is sent directly to the shard that owns its key (see [below for nested schema](#nestedatt--store--secret))
 - `sentinel_secret` (Attributes) Password to connect to the Sentinel nodes (see [below for nested schema](#nestedatt--store--sentinel_secret))
 - `sentinel_username` (String) Username to connect to the Sentinel nodes
 - `service_name` (String) Name of the monitored master (service) to query via the Sentinels
+- `shard_connections` (Number) Number of connections per server shard when the cluster secret is set
 - `stores` (Attributes List) Stores to use for sharding (see [below for nested schema](#nestedatt--store--stores))
+- `stream_mode` (String) Which servers carry cluster events when this store is the cluster coordinator
+- `tls` (Attributes) How connections to Stalwart Keep are protected and authenticated (see [below for nested schema](#nestedatt--store--tls))
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--store--tls_settings))
 - `url` (String) URL of the Redis server
 - `urls` (Set of String) URL(s) of the Redis server(s)
 - `use_tls` (Boolean) Use TLS to connect to the store
@@ -104,6 +115,20 @@ Optional:
 - `secret` (String, Sensitive) Password or secret value
 - `variable_name` (String) Environment variable name to read the secret from
 
+
+
+<a id="nestedatt--store--secret"></a>
+### Nested Schema for `store.secret`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
 
 
 <a id="nestedatt--store--sentinel_secret"></a>
@@ -173,4 +198,92 @@ Optional:
 
 - `file_path` (String) File path to read the secret from
 - `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--store--tls"></a>
+### Nested Schema for `store.tls`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `ca_path` (String) Path of the cluster CA certificate file
+- `cert_path` (String) Path of this node's certificate chain file
+- `key_path` (String) Path of this node's private key file, in PEM or DER format
+- `server_keys_path` (String) Path of the PEM file listing the public keys of the Stalwart Keep servers to accept
+- `server_name` (String) Name the server certificates must carry. Leave empty to use the host of each server
+
+
+<a id="nestedatt--store--tls_settings"></a>
+### Nested Schema for `store.tls_settings`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--store--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--store--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--store--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--store--tls_settings--revocation_lists))
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--store--tls_settings--ca_certificates"></a>
+### Nested Schema for `store.tls_settings.ca_certificates`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--certificate"></a>
+### Nested Schema for `store.tls_settings.certificate`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--private_key"></a>
+### Nested Schema for `store.tls_settings.private_key`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--revocation_lists"></a>
+### Nested Schema for `store.tls_settings.revocation_lists`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
 - `variable_name` (String) Environment variable name to read the secret from

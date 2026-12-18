@@ -9,6 +9,6 @@ resource "stalwart_directory_ldap" "corporate" {
     secret = var.ldap_bind_password
   }
 
-  filter_login   = "(&(objectClass=posixAccount)(uid=?))"
-  filter_mailbox = "(&(objectClass=posixAccount)(mail=?))"
+  filter_login     = "(&(objectClass=posixAccount)(uid=?))"
+  filter_recipient = "(&(objectClass=posixAccount)(mail=?))"
 }

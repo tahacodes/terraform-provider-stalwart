@@ -29,7 +29,7 @@ Configures email message limits, compression, and default folder settings. This 
 - `max_mailbox_name_length` (Number) Establishes the maximum length of a mailbox name
 - `max_mailboxes` (Number) The default maximum number of mailboxes a user can create
 - `max_mailboxes_per_email` (Number) Maximum number of mailboxes a single email can belong to
-- `max_masked_addresses` (Number) The default maximum number of masked email addresses a user can create Requires an Enterprise license.
+- `max_masked_addresses` (Number) The default maximum number of masked email addresses a user can create
 - `max_message_size` (Number) Determines the maximum size for an email message
 - `max_messages` (Number) The default maximum number of emails a user can create
 - `max_public_keys` (Number) The default maximum number of encryption-at-rest public keys a user can create

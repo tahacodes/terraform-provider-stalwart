@@ -35,8 +35,39 @@ Defines a network listener for accepting incoming connections.
 - `socket_send_buffer_size` (Number) The size of the buffer used for sending data
 - `socket_tos_v4` (Number) The type of service (TOS) value for the socket, which determines the priority of the traffic sent through the socket
 - `socket_ttl` (Number) Time-to-live (TTL) value for the socket, which determines how many hops a packet can make before it is discarded
+- `tls_client_auth` (Attributes) Whether clients must present a TLS certificate issued by a trusted certificate authority before the connection is accepted (see [below for nested schema](#nestedatt--tls_client_auth))
 - `tls_disable_cipher_suites` (Set of String) Which cipher suites to disable
 - `tls_disable_protocols` (Set of String) Which TLS protocols to disable
 - `tls_ignore_client_order` (Boolean) Whether to ignore the client's cipher order
 - `tls_timeout` (Number) TLS handshake timeout
 - `use_tls` (Boolean) Whether to enable TLS for this listener
+
+<a id="nestedatt--tls_client_auth"></a>
+### Nested Schema for `tls_client_auth`
+
+Read-Only:
+
+- `ca_certificates` (Attributes) Certificate authorities in PEM format that issue the client certificates accepted by the listener (see [below for nested schema](#nestedatt--tls_client_auth--ca_certificates))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format; client certificates revoked by any of them are rejected. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--tls_client_auth--revocation_lists))
+- `type` (String) Variant discriminator.
+
+<a id="nestedatt--tls_client_auth--ca_certificates"></a>
+### Nested Schema for `tls_client_auth.ca_certificates`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_client_auth--revocation_lists"></a>
+### Nested Schema for `tls_client_auth.revocation_lists`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from

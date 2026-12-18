@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-IMAGE="${STALWART_IMAGE:-stalwartlabs/stalwart:v1.0.3}"
+STALWART_VERSION="${STALWART_VERSION:-$(cat "$(dirname "$0")/../schema/version")}"
+IMAGE="${STALWART_IMAGE:-stalwartlabs/stalwart:${STALWART_VERSION}}"
 NAME="${STALWART_CONTAINER:-stalwart-acc}"
 PORT="${STALWART_PORT:-18080}"
 ADMIN_USER="admin"
@@ -9,7 +10,7 @@ ADMIN_PASSWORD="acctest123"
 URL="http://127.0.0.1:${PORT}"
 
 docker rm -f "${NAME}" >/dev/null 2>&1 || true
-docker run -d --name "${NAME}" -p "${PORT}:8080" \
+docker run -d --name "${NAME}" -p "127.0.0.1:${PORT}:8080" \
 	-e "STALWART_RECOVERY_ADMIN=${ADMIN_USER}:${ADMIN_PASSWORD}" \
 	"${IMAGE}" >/dev/null
 

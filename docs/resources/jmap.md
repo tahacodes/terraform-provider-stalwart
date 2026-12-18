@@ -19,7 +19,7 @@ Configures JMAP protocol limits for requests, uploads, and push notifications. T
 
 - `event_source_throttle` (Number) Specifies the minimum time between two event source notifications
 - `max_changes_results` (Number) Determines the maximum number of change objects that a Changes method can return
-- `max_concurrent_requests` (Number) Restricts the number of concurrent requests a user can make to the JMAP server
+- `max_concurrent_requests` (Number) Maximum number of authenticated HTTP requests an account can have in progress at the same time, counted together across JMAP (including WebSocket and EventSource), WebDAV, CalDAV, CardDAV, Exchange, SCIM, OAuth and the management API. Accounts with the unlimitedRequests permission are exempt. The value is also advertised to JMAP clients in the session capabilities
 - `max_concurrent_uploads` (Number) Restricts the number of concurrent file uploads a user can perform
 - `max_get_results` (Number) Determines the maximum number of objects that can be fetched in a single method call
 - `max_method_calls` (Number) Limits the maximum number of method calls that can be included in a single request
@@ -28,6 +28,7 @@ Configures JMAP protocol limits for requests, uploads, and push notifications. T
 - `max_query_results` (Number) Sets the maximum number of results that a Query method can return
 - `max_request_size` (Number) Defines the maximum size of a single request, in bytes, that the server will accept
 - `max_set_objects` (Number) Establishes the maximum number of objects that can be modified in a single method call
+- `max_signature_size` (Number) Maximum size in bytes of the text and HTML signatures of a JMAP Identity
 - `max_snippet_results` (Number) Maximum number of search snippets to return in a single request
 - `max_subscriptions` (Number) The default maximum number of push subscriptions a user can create
 - `max_upload_count` (Number) Specifies the maximum number of files that a user can upload within a certain period

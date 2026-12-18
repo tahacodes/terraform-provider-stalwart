@@ -18,7 +18,7 @@ Defines a tenant for multi-tenant environments with isolated resources and quota
 ### Optional
 
 - `id` (String) Identifier of the object. Set either `id` or `name`.
-- `name` (String) Name of the tenant
+- `name` (String) Name of the tenant, unique across the server
 
 ### Read-Only
 
