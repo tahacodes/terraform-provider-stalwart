@@ -44,6 +44,7 @@ Defines an external directory for account authentication and lookups. Reads the 
 - `pool_timeout_recycle` (Number) Maximum amount of time that the connection pool manager will wait for a connection to be recycled
 - `pool_timeout_wait` (Number) Maximum amount of time that the connection pool will wait for a connection to become available
 - `timeout` (Number) Timeout for establishing a connection to the LDAP server and for each LDAP operation
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--tls_settings))
 - `url` (String) URL of the LDAP server
 - `url_failover` (Set of String) URLs of backup LDAP servers, tried in order when the primary server is unreachable Requires an Enterprise license.
 - `use_tls` (Boolean) Use TLS to connect to the remote server
@@ -56,4 +57,60 @@ Read-Only:
 - `file_path` (String) File path to read the secret from
 - `secret` (String, Sensitive) Password or secret value
 - `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings"></a>
+### Nested Schema for `tls_settings`
+
+Read-Only:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--tls_settings--revocation_lists))
+- `type` (String) Variant discriminator.
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--tls_settings--ca_certificates"></a>
+### Nested Schema for `tls_settings.ca_certificates`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--certificate"></a>
+### Nested Schema for `tls_settings.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--private_key"></a>
+### Nested Schema for `tls_settings.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--revocation_lists"></a>
+### Nested Schema for `tls_settings.revocation_lists`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
 - `variable_name` (String) Environment variable name to read the secret from

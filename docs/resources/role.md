@@ -14,12 +14,11 @@ Defines a named set of permissions that can be assigned to accounts and groups.
 
 ```terraform
 resource "stalwart_role" "auditor" {
-  name        = "auditor"
   description = "Read-only access for auditing"
 
   enabled_permissions = [
-    "messageQueueList",
-    "reportList",
+    "sysQueuedMessageQuery",
+    "sysDmarcExternalReportQuery",
   ]
 }
 ```

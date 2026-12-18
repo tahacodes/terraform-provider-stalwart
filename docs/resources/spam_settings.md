@@ -23,6 +23,10 @@ Configures global spam filter thresholds, greylisting, and trust settings. This 
 - `max_body_text` (Number) Maximum amount of text analysed from each body text part, the rest is ignored
 - `max_message_text` (Number) Maximum amount of text analysed per message across all parts
 - `max_redirect_urls` (Number) Maximum number of URL redirector requests sent per message; cached results do not count towards this limit
+- `qr_code_fetch_remote` (Boolean) Whether to download remote images referenced by HTML messages when looking for QR codes. Downloading an image can confirm to the sender that the address is valid
+- `qr_code_max_image_size` (Number) Images larger than this size are not decoded when looking for QR codes
+- `qr_code_max_images` (Number) Maximum number of images decoded per message when looking for QR codes
+- `qr_code_scan` (Boolean) Whether to decode QR codes found in message images and in codes drawn with HTML tables or block characters, and check the URLs they contain
 - `redirect_cache_ttl` (Number) Time to cache the destination of a resolved URL redirect
 - `redirect_timeout` (Number) Time after which a URL redirector request is considered failed
 - `score_discard` (Number) Discard messages with a score at or above this threshold. Set to 0 or below to disable; rejection takes precedence

@@ -1,5 +1,5 @@
 OWNER ?=
-STALWART_VERSION ?= v1.0.3
+STALWART_VERSION ?= $(shell cat schema/version)
 BINARY := terraform-provider-stalwart
 
 default: build
@@ -14,7 +14,7 @@ test:
 	go test -v -cover -timeout=120s ./...
 
 acceptance-server:
-	./scripts/acceptance-server.sh
+	STALWART_VERSION="$(STALWART_VERSION)" ./scripts/acceptance-server.sh
 
 testacc:
 	TF_ACC=1 go test -v -cover -timeout=120m ./...

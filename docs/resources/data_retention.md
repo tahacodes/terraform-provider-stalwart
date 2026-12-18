@@ -18,7 +18,16 @@ Configures data retention policies, expunge schedules, and archival settings. Th
 ### Optional
 
 - `archive_deleted_accounts_for` (Number) How long to keep deleted accounts in the archive before they are permanently deleted. If null, deleted accounts will be permanently deleted immediately. Requires an Enterprise license.
-- `archive_deleted_items_for` (Number) How long to keep deleted items in the archive before they are permanently deleted. If null, deleted items will not be archived and will be permanently deleted immediately. Requires an Enterprise license.
+- `archive_deleted_contacts_for` (Number) How long to keep deleted contact cards in the archive before they are permanently deleted. If null, deleted contact cards will not be archived and will be permanently deleted immediately. Requires an Enterprise license.
+- `archive_deleted_emails_for` (Number) How long to keep deleted email messages in the archive before they are permanently deleted. If null, deleted messages will not be archived and will be permanently deleted immediately. Requires an Enterprise license.
+- `archive_deleted_events_for` (Number) How long to keep deleted calendar events in the archive before they are permanently deleted. If null, deleted events will not be archived and will be permanently deleted immediately. Requires an Enterprise license.
+- `archive_deleted_files_for` (Number) How long to keep deleted files in the archive before they are permanently deleted. If null, deleted files will not be archived and will be permanently deleted immediately. Requires an Enterprise license.
+- `archive_deleted_scripts_for` (Number) How long to keep deleted Sieve scripts in the archive before they are permanently deleted. If null, deleted Sieve scripts will not be archived and will be permanently deleted immediately. Requires an Enterprise license.
+- `backup_compression` (String) Compression applied to backup files
+- `backup_encryption_key` (String) Key used to encrypt backup files. If empty, backups are not encrypted.
+- `backup_schedule` (Attributes) When to back up the data store. Ignored when backups are disabled. (see [below for nested schema](#nestedatt--backup_schedule))
+- `backup_target` (Attributes) Where data store backups are written. Backups are supported for RocksDB and SQLite data stores only. (see [below for nested schema](#nestedatt--backup_target))
+- `backup_verify` (String) How to verify each backup after it is written. For S3 destinations, the backup is first written and verified in a temporary directory next to the data store.
 - `blob_cleanup_schedule` (Attributes) When to delete blobs that are no longer referenced, such as expired uploads and the contents of deleted messages. Expects a cron expression. (see [below for nested schema](#nestedatt--blob_cleanup_schedule))
 - `data_cleanup_schedule` (Attributes) How often to purge the data store. Expects a cron expression. (see [below for nested schema](#nestedatt--data_cleanup_schedule))
 - `expunge_schedule` (Attributes) Specifies when to run the auto-expunge process (see [below for nested schema](#nestedatt--expunge_schedule))
@@ -35,6 +44,98 @@ Configures data retention policies, expunge schedules, and archival settings. Th
 ### Read-Only
 
 - `id` (String) Server-assigned identifier.
+
+<a id="nestedatt--backup_schedule"></a>
+### Nested Schema for `backup_schedule`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `day` (Number) Day
+- `hour` (Number) Hour
+- `minute` (Number) Minute
+
+
+<a id="nestedatt--backup_target"></a>
+### Nested Schema for `backup_target`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `access_key_id` (Attributes) Access key ID that identifies the S3 account (see [below for nested schema](#nestedatt--backup_target--access_key_id))
+- `allow_invalid_certs` (Boolean) Allow invalid TLS certificates when connecting to the S3 service
+- `bucket` (String) The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored
+- `key_prefix` (String) A prefix that will be added to the keys of all objects stored in the blob store
+- `max_retries` (Number) The maximum number of times to retry failed requests. Set to 0 to disable retries
+- `path` (String) Directory where backups are written; it should be on a different disk from the data store
+- `profile` (String) Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile
+- `region` (Attributes) The S3 region where the bucket resides (see [below for nested schema](#nestedatt--backup_target--region))
+- `secret_key` (Attributes) The secret access key for the S3 account (see [below for nested schema](#nestedatt--backup_target--secret_key))
+- `session_token` (Attributes) Session token for temporary credentials, sent as the x-amz-security-token header (see [below for nested schema](#nestedatt--backup_target--session_token))
+- `timeout` (Number) Request timeout for S3 operations
+- `verify_after_write` (Boolean) After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.
+
+<a id="nestedatt--backup_target--access_key_id"></a>
+### Nested Schema for `backup_target.access_key_id`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--backup_target--region"></a>
+### Nested Schema for `backup_target.region`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `region` (String) Region name
+- `url` (String) Endpoint URL
+
+
+<a id="nestedatt--backup_target--secret_key"></a>
+### Nested Schema for `backup_target.secret_key`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--backup_target--session_token"></a>
+### Nested Schema for `backup_target.session_token`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
 
 <a id="nestedatt--blob_cleanup_schedule"></a>
 ### Nested Schema for `blob_cleanup_schedule`

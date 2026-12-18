@@ -23,13 +23,15 @@ Configures the blob storage backend for messages and files. This singleton objec
 - `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--auth_secret))
 - `auth_username` (String) Username to connect to the store
 - `bucket` (String) The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored
-- `cluster_file` (String) Path to the cluster file for the FoundationDB cluster
+- `cluster` (Attributes) How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually (see [below for nested schema](#nestedatt--cluster))
 - `connect_timeout` (Number) Maximum time to wait for a connection to the database server to be established
 - `container` (String) The name of the container in the Storage Account
 - `database` (String) Name of the database
 - `datacenter_id` (String) Data center ID (optional)
 - `depth` (Number) Maximum depth of nested directories
+- `down_duration` (Number) Time a side is skipped after reaching the failure threshold before it is tried again
 - `environment` (String) Azure cloud environment, used to derive the default blob service URL and the Microsoft Entra ID authority
+- `failure_threshold` (Number) Number of consecutive failures after which a side is considered down and skipped
 - `host` (String) Hostname of the database server
 - `id` (String) Always `singleton`.
 - `idle_timeout` (Number) Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)
@@ -43,14 +45,22 @@ Configures the blob storage backend for messages and files. This singleton objec
 - `pool_min_connections` (Number) Minimum number of connections to the store
 - `pool_recycling_method` (String) Method to use when recycling connections in the pool
 - `port` (Number) Port of the database server
+- `primary` (Attributes) Store that receives every blob and serves reads while it is healthy (see [below for nested schema](#nestedatt--primary))
 - `profile` (String) Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile
+- `protocol` (String) FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other
 - `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--read_replicas))
+- `read_timeout` (Number) Maximum time to wait for one side to return a whole blob before reading from the other side. It covers the full transfer, so set it above the time needed to read the largest blob from the slower store
 - `region` (Attributes) The S3 region where the bucket resides (see [below for nested schema](#nestedatt--region))
+- `repair_interval` (Number) How often blobs missed by one side are copied to it or removed from it
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
+- `secondary` (Attributes) Store that holds a copy of every blob and serves reads when the primary is down or misses a blob (see [below for nested schema](#nestedatt--secondary))
 - `secret_key` (Attributes) The secret access key for the S3 account (see [below for nested schema](#nestedatt--secret_key))
 - `session_token` (Attributes) Session token for temporary credentials, sent as the x-amz-security-token header (see [below for nested schema](#nestedatt--session_token))
 - `storage_account` (String) The Azure Storage Account where blobs (e-mail messages, Sieve scripts, etc.) will be stored
 - `stores` (Attributes List) Stores to use for sharding (see [below for nested schema](#nestedatt--stores))
 - `timeout` (Number) Request timeout for S3 operations
+- `tls` (Attributes) TLS certificates and policy used for coordinators and servers with a ':tls' address (see [below for nested schema](#nestedatt--tls))
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--tls_settings))
 - `transaction_retry_delay` (Number) Transaction maximum retry delay
 - `transaction_retry_limit` (Number) Transaction retry limit
 - `transaction_timeout` (Number) Transaction timeout
@@ -58,6 +68,7 @@ Configures the blob storage backend for messages and files. This singleton objec
 - `url` (String) Custom blob service URL, for private endpoints or the Azurite emulator. When empty, it is derived from the storage account and the cloud environment
 - `use_tls` (Boolean) Use TLS to connect to the store
 - `verify_after_write` (Boolean) After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.
+- `write_timeout` (Number) Base time to wait for one side to store or delete a blob before recording it for repair. One second is added for every megabyte written, so large blobs are not cut off on slow links
 
 <a id="nestedatt--access_key_id"></a>
 ### Nested Schema for `access_key_id`
@@ -128,6 +139,320 @@ Read-Only:
 - `variable_name` (String) Environment variable name to read the secret from
 
 
+<a id="nestedatt--cluster"></a>
+### Nested Schema for `cluster`
+
+Read-Only:
+
+- `coordinators` (Set of String) Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS
+- `description` (String) Cluster description, the part of the connection string before ':' (letters, digits and underscores)
+- `id` (String) Cluster ID, the part of the connection string between ':' and '@' (letters and digits)
+- `path` (String) Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\ProgramData\foundationdb\fdb.cluster on Windows)
+- `type` (String) Variant discriminator.
+
+
+<a id="nestedatt--primary"></a>
+### Nested Schema for `primary`
+
+Read-Only:
+
+- `access_key_id` (Attributes) Access key ID that identifies the S3 account (see [below for nested schema](#nestedatt--primary--access_key_id))
+- `allow_invalid_certs` (Boolean) Allow invalid TLS certificates when connecting to the S3 service
+- `auth` (Attributes) Authentication method used to access the Storage Account (see [below for nested schema](#nestedatt--primary--auth))
+- `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--primary--auth_secret))
+- `auth_username` (String) Username to connect to the store
+- `bucket` (String) The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored
+- `cluster` (Attributes) How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually (see [below for nested schema](#nestedatt--primary--cluster))
+- `connect_timeout` (Number) Maximum time to wait for a connection to the database server to be established
+- `container` (String) The name of the container in the Storage Account
+- `database` (String) Name of the database
+- `datacenter_id` (String) Data center ID (optional)
+- `depth` (Number) Maximum depth of nested directories
+- `environment` (String) Azure cloud environment, used to derive the default blob service URL and the Microsoft Entra ID authority
+- `host` (String) Hostname of the database server
+- `idle_timeout` (Number) Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)
+- `key_prefix` (String) A prefix that will be added to the keys of all objects stored in the blob store
+- `machine_id` (String) Machine ID in the FoundationDB cluster (optional)
+- `max_allowed_packet` (Number) Maximum size of a packet in bytes
+- `max_retries` (Number) The maximum number of times to retry failed requests. Set to 0 to disable retries
+- `options` (String) Additional connection options
+- `path` (String) Where to store the data in the server's filesystem
+- `pool_max_connections` (Number) Maximum number of connections to the store. When unset, 4 per CPU core, between 16 and 32.
+- `pool_min_connections` (Number) Minimum number of connections to the store
+- `pool_recycling_method` (String) Method to use when recycling connections in the pool
+- `port` (Number) Port of the database server
+- `profile` (String) Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile
+- `protocol` (String) FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other
+- `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--primary--read_replicas))
+- `region` (Attributes) The S3 region where the bucket resides (see [below for nested schema](#nestedatt--primary--region))
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
+- `secret_key` (Attributes) The secret access key for the S3 account (see [below for nested schema](#nestedatt--primary--secret_key))
+- `session_token` (Attributes) Session token for temporary credentials, sent as the x-amz-security-token header (see [below for nested schema](#nestedatt--primary--session_token))
+- `storage_account` (String) The Azure Storage Account where blobs (e-mail messages, Sieve scripts, etc.) will be stored
+- `timeout` (Number) Request timeout for S3 operations
+- `tls` (Attributes) TLS certificates and policy used for coordinators and servers with a ':tls' address (see [below for nested schema](#nestedatt--primary--tls))
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--primary--tls_settings))
+- `transaction_retry_delay` (Number) Transaction maximum retry delay
+- `transaction_retry_limit` (Number) Transaction retry limit
+- `transaction_timeout` (Number) Transaction timeout
+- `type` (String) Variant discriminator.
+- `url` (String) Custom blob service URL, for private endpoints or the Azurite emulator. When empty, it is derived from the storage account and the cloud environment
+- `use_tls` (Boolean) Use TLS to connect to the store
+- `verify_after_write` (Boolean) After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.
+
+<a id="nestedatt--primary--access_key_id"></a>
+### Nested Schema for `primary.access_key_id`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--auth"></a>
+### Nested Schema for `primary.auth`
+
+Read-Only:
+
+- `account_key` (Attributes) The shared key of the Azure Storage Account (see [below for nested schema](#nestedatt--primary--auth--account_key))
+- `client_id` (String) Application (client) ID of the service principal
+- `client_secret` (Attributes) Application client secret (see [below for nested schema](#nestedatt--primary--auth--client_secret))
+- `sas_token` (Attributes) SAS token granting read, write and delete permissions on the container. The leading '?' is optional (see [below for nested schema](#nestedatt--primary--auth--sas_token))
+- `tenant_id` (String) Microsoft Entra ID tenant ID
+- `token_file` (String) Path to the federated token file. When empty, the AZURE_FEDERATED_TOKEN_FILE environment variable is used
+- `type` (String) Variant discriminator.
+
+<a id="nestedatt--primary--auth--account_key"></a>
+### Nested Schema for `primary.auth.account_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--auth--client_secret"></a>
+### Nested Schema for `primary.auth.client_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--auth--sas_token"></a>
+### Nested Schema for `primary.auth.sas_token`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--primary--auth_secret"></a>
+### Nested Schema for `primary.auth_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--cluster"></a>
+### Nested Schema for `primary.cluster`
+
+Read-Only:
+
+- `coordinators` (Set of String) Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS
+- `description` (String) Cluster description, the part of the connection string before ':' (letters, digits and underscores)
+- `id` (String) Cluster ID, the part of the connection string between ':' and '@' (letters and digits)
+- `path` (String) Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\ProgramData\foundationdb\fdb.cluster on Windows)
+- `type` (String) Variant discriminator.
+
+
+<a id="nestedatt--primary--read_replicas"></a>
+### Nested Schema for `primary.read_replicas`
+
+Read-Only:
+
+- `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--primary--read_replicas--auth_secret))
+- `auth_username` (String) Username to connect to the store
+- `database` (String) Name of the database
+- `host` (String) Hostname of the database server
+- `options` (String) Additional connection options
+- `port` (Number) Port of the database server
+
+<a id="nestedatt--primary--read_replicas--auth_secret"></a>
+### Nested Schema for `primary.read_replicas.auth_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--primary--region"></a>
+### Nested Schema for `primary.region`
+
+Read-Only:
+
+- `region` (String) Region name
+- `type` (String) Variant discriminator.
+- `url` (String) Endpoint URL
+
+
+<a id="nestedatt--primary--secret_key"></a>
+### Nested Schema for `primary.secret_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--session_token"></a>
+### Nested Schema for `primary.session_token`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--tls"></a>
+### Nested Schema for `primary.tls`
+
+Read-Only:
+
+- `ca_certificate` (Attributes) Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate (see [below for nested schema](#nestedatt--primary--tls--ca_certificate))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--primary--tls--certificate))
+- `disable_plaintext_connection` (Boolean) Refuse coordinators and servers that do not use TLS
+- `private_key` (Attributes) Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--primary--tls--private_key))
+- `private_key_password` (Attributes) Passphrase of an encrypted private key (see [below for nested schema](#nestedatt--primary--tls--private_key_password))
+- `type` (String) Variant discriminator.
+- `verify_peers` (Set of String) Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1
+
+<a id="nestedatt--primary--tls--ca_certificate"></a>
+### Nested Schema for `primary.tls.ca_certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--tls--certificate"></a>
+### Nested Schema for `primary.tls.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--tls--private_key"></a>
+### Nested Schema for `primary.tls.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--tls--private_key_password"></a>
+### Nested Schema for `primary.tls.private_key_password`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--primary--tls_settings"></a>
+### Nested Schema for `primary.tls_settings`
+
+Read-Only:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--primary--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--primary--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--primary--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--primary--tls_settings--revocation_lists))
+- `type` (String) Variant discriminator.
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--primary--tls_settings--ca_certificates"></a>
+### Nested Schema for `primary.tls_settings.ca_certificates`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--tls_settings--certificate"></a>
+### Nested Schema for `primary.tls_settings.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--tls_settings--private_key"></a>
+### Nested Schema for `primary.tls_settings.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--primary--tls_settings--revocation_lists"></a>
+### Nested Schema for `primary.tls_settings.revocation_lists`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+
 <a id="nestedatt--read_replicas"></a>
 ### Nested Schema for `read_replicas`
 
@@ -160,6 +485,308 @@ Read-Only:
 - `region` (String) Region name
 - `type` (String) Variant discriminator.
 - `url` (String) Endpoint URL
+
+
+<a id="nestedatt--secondary"></a>
+### Nested Schema for `secondary`
+
+Read-Only:
+
+- `access_key_id` (Attributes) Access key ID that identifies the S3 account (see [below for nested schema](#nestedatt--secondary--access_key_id))
+- `allow_invalid_certs` (Boolean) Allow invalid TLS certificates when connecting to the S3 service
+- `auth` (Attributes) Authentication method used to access the Storage Account (see [below for nested schema](#nestedatt--secondary--auth))
+- `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--secondary--auth_secret))
+- `auth_username` (String) Username to connect to the store
+- `bucket` (String) The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored
+- `cluster` (Attributes) How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually (see [below for nested schema](#nestedatt--secondary--cluster))
+- `connect_timeout` (Number) Maximum time to wait for a connection to the database server to be established
+- `container` (String) The name of the container in the Storage Account
+- `database` (String) Name of the database
+- `datacenter_id` (String) Data center ID (optional)
+- `depth` (Number) Maximum depth of nested directories
+- `environment` (String) Azure cloud environment, used to derive the default blob service URL and the Microsoft Entra ID authority
+- `host` (String) Hostname of the database server
+- `idle_timeout` (Number) Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)
+- `key_prefix` (String) A prefix that will be added to the keys of all objects stored in the blob store
+- `machine_id` (String) Machine ID in the FoundationDB cluster (optional)
+- `max_allowed_packet` (Number) Maximum size of a packet in bytes
+- `max_retries` (Number) The maximum number of times to retry failed requests. Set to 0 to disable retries
+- `options` (String) Additional connection options
+- `path` (String) Where to store the data in the server's filesystem
+- `pool_max_connections` (Number) Maximum number of connections to the store. When unset, 4 per CPU core, between 16 and 32.
+- `pool_min_connections` (Number) Minimum number of connections to the store
+- `pool_recycling_method` (String) Method to use when recycling connections in the pool
+- `port` (Number) Port of the database server
+- `profile` (String) Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile
+- `protocol` (String) FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other
+- `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--secondary--read_replicas))
+- `region` (Attributes) The S3 region where the bucket resides (see [below for nested schema](#nestedatt--secondary--region))
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
+- `secret_key` (Attributes) The secret access key for the S3 account (see [below for nested schema](#nestedatt--secondary--secret_key))
+- `session_token` (Attributes) Session token for temporary credentials, sent as the x-amz-security-token header (see [below for nested schema](#nestedatt--secondary--session_token))
+- `storage_account` (String) The Azure Storage Account where blobs (e-mail messages, Sieve scripts, etc.) will be stored
+- `timeout` (Number) Request timeout for S3 operations
+- `tls` (Attributes) TLS certificates and policy used for coordinators and servers with a ':tls' address (see [below for nested schema](#nestedatt--secondary--tls))
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--secondary--tls_settings))
+- `transaction_retry_delay` (Number) Transaction maximum retry delay
+- `transaction_retry_limit` (Number) Transaction retry limit
+- `transaction_timeout` (Number) Transaction timeout
+- `type` (String) Variant discriminator.
+- `url` (String) Custom blob service URL, for private endpoints or the Azurite emulator. When empty, it is derived from the storage account and the cloud environment
+- `use_tls` (Boolean) Use TLS to connect to the store
+- `verify_after_write` (Boolean) After each successful write, verify the object is readable on the backend. Defends against the rare case where an S3-compatible backend returns success but does not actually persist the data. Adds one extra request per write.
+
+<a id="nestedatt--secondary--access_key_id"></a>
+### Nested Schema for `secondary.access_key_id`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--auth"></a>
+### Nested Schema for `secondary.auth`
+
+Read-Only:
+
+- `account_key` (Attributes) The shared key of the Azure Storage Account (see [below for nested schema](#nestedatt--secondary--auth--account_key))
+- `client_id` (String) Application (client) ID of the service principal
+- `client_secret` (Attributes) Application client secret (see [below for nested schema](#nestedatt--secondary--auth--client_secret))
+- `sas_token` (Attributes) SAS token granting read, write and delete permissions on the container. The leading '?' is optional (see [below for nested schema](#nestedatt--secondary--auth--sas_token))
+- `tenant_id` (String) Microsoft Entra ID tenant ID
+- `token_file` (String) Path to the federated token file. When empty, the AZURE_FEDERATED_TOKEN_FILE environment variable is used
+- `type` (String) Variant discriminator.
+
+<a id="nestedatt--secondary--auth--account_key"></a>
+### Nested Schema for `secondary.auth.account_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--auth--client_secret"></a>
+### Nested Schema for `secondary.auth.client_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--auth--sas_token"></a>
+### Nested Schema for `secondary.auth.sas_token`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--secondary--auth_secret"></a>
+### Nested Schema for `secondary.auth_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--cluster"></a>
+### Nested Schema for `secondary.cluster`
+
+Read-Only:
+
+- `coordinators` (Set of String) Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS
+- `description` (String) Cluster description, the part of the connection string before ':' (letters, digits and underscores)
+- `id` (String) Cluster ID, the part of the connection string between ':' and '@' (letters and digits)
+- `path` (String) Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\ProgramData\foundationdb\fdb.cluster on Windows)
+- `type` (String) Variant discriminator.
+
+
+<a id="nestedatt--secondary--read_replicas"></a>
+### Nested Schema for `secondary.read_replicas`
+
+Read-Only:
+
+- `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--secondary--read_replicas--auth_secret))
+- `auth_username` (String) Username to connect to the store
+- `database` (String) Name of the database
+- `host` (String) Hostname of the database server
+- `options` (String) Additional connection options
+- `port` (Number) Port of the database server
+
+<a id="nestedatt--secondary--read_replicas--auth_secret"></a>
+### Nested Schema for `secondary.read_replicas.auth_secret`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--secondary--region"></a>
+### Nested Schema for `secondary.region`
+
+Read-Only:
+
+- `region` (String) Region name
+- `type` (String) Variant discriminator.
+- `url` (String) Endpoint URL
+
+
+<a id="nestedatt--secondary--secret_key"></a>
+### Nested Schema for `secondary.secret_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--session_token"></a>
+### Nested Schema for `secondary.session_token`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--tls"></a>
+### Nested Schema for `secondary.tls`
+
+Read-Only:
+
+- `ca_certificate` (Attributes) Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate (see [below for nested schema](#nestedatt--secondary--tls--ca_certificate))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--secondary--tls--certificate))
+- `disable_plaintext_connection` (Boolean) Refuse coordinators and servers that do not use TLS
+- `private_key` (Attributes) Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--secondary--tls--private_key))
+- `private_key_password` (Attributes) Passphrase of an encrypted private key (see [below for nested schema](#nestedatt--secondary--tls--private_key_password))
+- `type` (String) Variant discriminator.
+- `verify_peers` (Set of String) Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1
+
+<a id="nestedatt--secondary--tls--ca_certificate"></a>
+### Nested Schema for `secondary.tls.ca_certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--tls--certificate"></a>
+### Nested Schema for `secondary.tls.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--tls--private_key"></a>
+### Nested Schema for `secondary.tls.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--tls--private_key_password"></a>
+### Nested Schema for `secondary.tls.private_key_password`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--secondary--tls_settings"></a>
+### Nested Schema for `secondary.tls_settings`
+
+Read-Only:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--secondary--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--secondary--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--secondary--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--secondary--tls_settings--revocation_lists))
+- `type` (String) Variant discriminator.
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--secondary--tls_settings--ca_certificates"></a>
+### Nested Schema for `secondary.tls_settings.ca_certificates`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--tls_settings--certificate"></a>
+### Nested Schema for `secondary.tls_settings.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--tls_settings--private_key"></a>
+### Nested Schema for `secondary.tls_settings.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--secondary--tls_settings--revocation_lists"></a>
+### Nested Schema for `secondary.tls_settings.revocation_lists`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
 
 
 <a id="nestedatt--secret_key"></a>
@@ -195,7 +822,7 @@ Read-Only:
 - `auth_secret` (Attributes) Password to connect to the store (see [below for nested schema](#nestedatt--stores--auth_secret))
 - `auth_username` (String) Username to connect to the store
 - `bucket` (String) The S3 bucket where blobs (e-mail messages, Sieve scripts, etc.) will be stored
-- `cluster_file` (String) Path to the cluster file for the FoundationDB cluster
+- `cluster` (Attributes) How the FoundationDB cluster is located: from a cluster file or from coordinators entered manually (see [below for nested schema](#nestedatt--stores--cluster))
 - `connect_timeout` (Number) Maximum time to wait for a connection to the database server to be established
 - `container` (String) The name of the container in the Storage Account
 - `database` (String) Name of the database
@@ -215,12 +842,16 @@ Read-Only:
 - `pool_recycling_method` (String) Method to use when recycling connections in the pool
 - `port` (Number) Port of the database server
 - `profile` (String) Used when retrieving credentials from a shared credentials file. If specified, the server will use the access key ID, secret access key, and session token (if available) associated with the given profile
+- `protocol` (String) FoundationDB protocol version to speak. Negotiate accepts every supported version; a fixed version refuses clusters running any other
 - `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--stores--read_replicas))
 - `region` (Attributes) The S3 region where the bucket resides (see [below for nested schema](#nestedatt--stores--region))
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
 - `secret_key` (Attributes) The secret access key for the S3 account (see [below for nested schema](#nestedatt--stores--secret_key))
 - `session_token` (Attributes) Session token for temporary credentials, sent as the x-amz-security-token header (see [below for nested schema](#nestedatt--stores--session_token))
 - `storage_account` (String) The Azure Storage Account where blobs (e-mail messages, Sieve scripts, etc.) will be stored
 - `timeout` (Number) Request timeout for S3 operations
+- `tls` (Attributes) TLS certificates and policy used for coordinators and servers with a ':tls' address (see [below for nested schema](#nestedatt--stores--tls))
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--stores--tls_settings))
 - `transaction_retry_delay` (Number) Transaction maximum retry delay
 - `transaction_retry_limit` (Number) Transaction retry limit
 - `transaction_timeout` (Number) Transaction timeout
@@ -298,6 +929,18 @@ Read-Only:
 - `variable_name` (String) Environment variable name to read the secret from
 
 
+<a id="nestedatt--stores--cluster"></a>
+### Nested Schema for `stores.cluster`
+
+Read-Only:
+
+- `coordinators` (Set of String) Coordinators as ip:port or hostname:port, with a ':tls' suffix for coordinators that require TLS
+- `description` (String) Cluster description, the part of the connection string before ':' (letters, digits and underscores)
+- `id` (String) Cluster ID, the part of the connection string between ':' and '@' (letters and digits)
+- `path` (String) Path to the cluster file. When empty, the platform default (/etc/foundationdb/fdb.cluster on Linux, /usr/local/etc/foundationdb/fdb.cluster on macOS and FreeBSD, C:\ProgramData\foundationdb\fdb.cluster on Windows)
+- `type` (String) Variant discriminator.
+
+
 <a id="nestedatt--stores--read_replicas"></a>
 ### Nested Schema for `stores.read_replicas`
 
@@ -351,4 +994,234 @@ Read-Only:
 - `file_path` (String) File path to read the secret from
 - `secret` (String, Sensitive) Password or secret value
 - `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--stores--tls"></a>
+### Nested Schema for `stores.tls`
+
+Read-Only:
+
+- `ca_certificate` (Attributes) Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate (see [below for nested schema](#nestedatt--stores--tls--ca_certificate))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--stores--tls--certificate))
+- `disable_plaintext_connection` (Boolean) Refuse coordinators and servers that do not use TLS
+- `private_key` (Attributes) Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--stores--tls--private_key))
+- `private_key_password` (Attributes) Passphrase of an encrypted private key (see [below for nested schema](#nestedatt--stores--tls--private_key_password))
+- `type` (String) Variant discriminator.
+- `verify_peers` (Set of String) Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1
+
+<a id="nestedatt--stores--tls--ca_certificate"></a>
+### Nested Schema for `stores.tls.ca_certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--stores--tls--certificate"></a>
+### Nested Schema for `stores.tls.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--stores--tls--private_key"></a>
+### Nested Schema for `stores.tls.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--stores--tls--private_key_password"></a>
+### Nested Schema for `stores.tls.private_key_password`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--stores--tls_settings"></a>
+### Nested Schema for `stores.tls_settings`
+
+Read-Only:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--stores--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--stores--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--stores--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--stores--tls_settings--revocation_lists))
+- `type` (String) Variant discriminator.
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--stores--tls_settings--ca_certificates"></a>
+### Nested Schema for `stores.tls_settings.ca_certificates`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--stores--tls_settings--certificate"></a>
+### Nested Schema for `stores.tls_settings.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--stores--tls_settings--private_key"></a>
+### Nested Schema for `stores.tls_settings.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--stores--tls_settings--revocation_lists"></a>
+### Nested Schema for `stores.tls_settings.revocation_lists`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+
+<a id="nestedatt--tls"></a>
+### Nested Schema for `tls`
+
+Read-Only:
+
+- `ca_certificate` (Attributes) Trusted CA certificates in PEM format. When empty, the last certificate of the client chain is the trusted certificate (see [below for nested schema](#nestedatt--tls--ca_certificate))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first. Certificates read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--tls--certificate))
+- `disable_plaintext_connection` (Boolean) Refuse coordinators and servers that do not use TLS
+- `private_key` (Attributes) Client private key in PEM format (PKCS#8, optionally encrypted). Keys read from a file are reloaded when the file changes (see [below for nested schema](#nestedatt--tls--private_key))
+- `private_key_password` (Attributes) Passphrase of an encrypted private key (see [below for nested schema](#nestedatt--tls--private_key_password))
+- `type` (String) Variant discriminator.
+- `verify_peers` (Set of String) Peer verification rules in FoundationDB tls_verify_peers syntax; a peer is accepted when any rule matches. When empty, Check.Valid=1
+
+<a id="nestedatt--tls--ca_certificate"></a>
+### Nested Schema for `tls.ca_certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls--certificate"></a>
+### Nested Schema for `tls.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls--private_key"></a>
+### Nested Schema for `tls.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls--private_key_password"></a>
+### Nested Schema for `tls.private_key_password`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--tls_settings"></a>
+### Nested Schema for `tls_settings`
+
+Read-Only:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--tls_settings--revocation_lists))
+- `type` (String) Variant discriminator.
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--tls_settings--ca_certificates"></a>
+### Nested Schema for `tls_settings.ca_certificates`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--certificate"></a>
+### Nested Schema for `tls_settings.certificate`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--private_key"></a>
+### Nested Schema for `tls_settings.private_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_settings--revocation_lists"></a>
+### Nested Schema for `tls_settings.revocation_lists`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `type` (String) Variant discriminator.
+- `value` (String) Text value
 - `variable_name` (String) Environment variable name to read the secret from

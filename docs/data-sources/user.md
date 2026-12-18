@@ -55,13 +55,16 @@ Read-Only:
 
 Read-Only:
 
+- `algorithm` (String) Signature algorithm of the credential public key
 - `allowed_ips` (Set of String) List of allowed IP addresses or CIDR ranges for this credential
 - `created_at` (String) Creation date of the credential
 - `credential_id` (String) Unique identifier for the credential
 - `description` (String) Description of the credential
 - `expires_at` (String) Expiration date of the credential
+- `key_id` (String) WebAuthn credential identifier, base64url encoded
 - `otp_url` (String) OTP authentication URI for the account
 - `permissions` (Attributes) List of permissions assigned to this credential (see [below for nested schema](#nestedatt--credentials--permissions))
+- `public_key` (String) Credential public key, base64url encoded: an uncompressed P-256 point, an Ed25519 key, or an RSA exponent length byte followed by the exponent and modulus
 - `secret` (String, Sensitive) Secret value of the account
 - `type` (String) Variant discriminator.
 

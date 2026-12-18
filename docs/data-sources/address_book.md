@@ -17,7 +17,7 @@ Configures address book and contact storage settings. This singleton object alwa
 
 ### Read-Only
 
-- `default_display_name` (String) Specifies the default display name for a contact when it is created
+- `default_display_name` (String) Specifies the display name of the default address book created for a new account; {account} is replaced with the account name
 - `default_href_name` (String) Specifies the default href name for a contact when it is created
 - `id` (String) Always `singleton`.
 - `max_address_books` (Number) The default maximum number of address books a user can create

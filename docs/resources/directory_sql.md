@@ -54,13 +54,15 @@ Optional:
 - `idle_timeout` (Number) Time an idle connection may stay open before the server closes it (sets the MySQL wait_timeout session variable)
 - `max_allowed_packet` (Number) Maximum size of a packet in bytes
 - `options` (String) Additional connection options
-- `path` (String) Path to the SQLite data directory
+- `path` (String) Path to the SQLite database file, created if missing. When a directory is given, the database is stored in it as stalwart.db
 - `pool_max_connections` (Number) Maximum number of connections to the store. When unset, 4 per CPU core, between 16 and 32.
 - `pool_min_connections` (Number) Minimum number of connections to the store
 - `pool_recycling_method` (String) Method to use when recycling connections in the pool
 - `pool_workers` (Number) Number of worker threads to use for the store, defaults to the number of cores
 - `port` (Number) Port of the database server
 - `read_replicas` (Attributes List) List of read replicas for the store Requires an Enterprise license. (see [below for nested schema](#nestedatt--store--read_replicas))
+- `response_timeout` (Number) Maximum time to wait for the database server to start answering a request before the connection is closed and the request fails. When unset, requests wait indefinitely.
+- `tls_settings` (Attributes) Trusted certificate authorities, revocation lists and client certificate used when TLS is enabled (see [below for nested schema](#nestedatt--store--tls_settings))
 - `use_tls` (Boolean) Use TLS to connect to the store
 
 <a id="nestedatt--store--auth_secret"></a>
@@ -100,4 +102,76 @@ Optional:
 
 - `file_path` (String) File path to read the secret from
 - `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+
+<a id="nestedatt--store--tls_settings"></a>
+### Nested Schema for `store.tls_settings`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `ca_certificates` (Attributes) Trusted certificate authorities in PEM format. When set, they replace the system trust store (see [below for nested schema](#nestedatt--store--tls_settings--ca_certificates))
+- `certificate` (Attributes) Client certificate chain in PEM format, leaf certificate first, presented to the remote server (see [below for nested schema](#nestedatt--store--tls_settings--certificate))
+- `private_key` (Attributes) Private key of the client certificate in PEM format (see [below for nested schema](#nestedatt--store--tls_settings--private_key))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format, checked against the trusted certificate authorities. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--store--tls_settings--revocation_lists))
+- `verify_hostname` (Boolean) Whether the server certificate must be valid for the hostname. When disabled, the certificate only needs to chain to a trusted certificate authority
+
+<a id="nestedatt--store--tls_settings--ca_certificates"></a>
+### Nested Schema for `store.tls_settings.ca_certificates`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--certificate"></a>
+### Nested Schema for `store.tls_settings.certificate`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--private_key"></a>
+### Nested Schema for `store.tls_settings.private_key`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--store--tls_settings--revocation_lists"></a>
+### Nested Schema for `store.tls_settings.revocation_lists`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
 - `variable_name` (String) Environment variable name to read the secret from

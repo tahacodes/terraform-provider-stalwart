@@ -24,6 +24,7 @@ Configures authentication settings including password policies and default roles
 - `directory_id` (String) External directory used for authentication, or null to use the internal directory
 - `max_api_keys` (Number) The default maximum number of API keys a user can create
 - `max_app_passwords` (Number) The default maximum number of app passwords a user can create
+- `max_passkeys` (Number) The default maximum number of passkeys a user can register
 - `max_password_length` (Number) Maximum length for user passwords in the internal directory.
 - `min_password_length` (Number) Minimum length for user passwords in the internal directory.
 - `min_password_strength` (String) Minimum strength for user passwords in the internal directory, calculated using the zxcvbn algorithm.

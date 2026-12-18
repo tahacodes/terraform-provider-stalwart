@@ -14,10 +14,11 @@ Defines a network listener for accepting incoming connections.
 
 ```terraform
 resource "stalwart_network_listener" "submissions" {
-  name     = "submissions"
-  protocol = "smtp"
-  bind     = ["[::]:465"]
-  use_tls  = true
+  name         = "submissions"
+  protocol     = "smtp"
+  bind         = ["[::]:465"]
+  use_tls      = true
+  implicit_tls = true
 }
 ```
 
@@ -43,6 +44,7 @@ resource "stalwart_network_listener" "submissions" {
 - `socket_send_buffer_size` (Number) The size of the buffer used for sending data
 - `socket_tos_v4` (Number) The type of service (TOS) value for the socket, which determines the priority of the traffic sent through the socket
 - `socket_ttl` (Number) Time-to-live (TTL) value for the socket, which determines how many hops a packet can make before it is discarded
+- `tls_client_auth` (Attributes) Whether clients must present a TLS certificate issued by a trusted certificate authority before the connection is accepted (see [below for nested schema](#nestedatt--tls_client_auth))
 - `tls_disable_cipher_suites` (Set of String) Which cipher suites to disable
 - `tls_disable_protocols` (Set of String) Which TLS protocols to disable
 - `tls_ignore_client_order` (Boolean) Whether to ignore the client's cipher order
@@ -52,6 +54,45 @@ resource "stalwart_network_listener" "submissions" {
 ### Read-Only
 
 - `id` (String) Server-assigned identifier.
+
+<a id="nestedatt--tls_client_auth"></a>
+### Nested Schema for `tls_client_auth`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `ca_certificates` (Attributes) Certificate authorities in PEM format that issue the client certificates accepted by the listener (see [below for nested schema](#nestedatt--tls_client_auth--ca_certificates))
+- `revocation_lists` (Attributes) Certificate revocation lists in PEM format; client certificates revoked by any of them are rejected. Certificates issued by an authority without a matching list are accepted (see [below for nested schema](#nestedatt--tls_client_auth--revocation_lists))
+
+<a id="nestedatt--tls_client_auth--ca_certificates"></a>
+### Nested Schema for `tls_client_auth.ca_certificates`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--tls_client_auth--revocation_lists"></a>
+### Nested Schema for `tls_client_auth.revocation_lists`
+
+Required:
+
+- `type` (String) Variant discriminator.
+
+Optional:
+
+- `file_path` (String) File path to read the secret from
+- `value` (String) Text value
+- `variable_name` (String) Environment variable name to read the secret from
 
 ## Import
 

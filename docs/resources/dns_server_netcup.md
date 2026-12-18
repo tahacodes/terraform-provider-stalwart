@@ -17,10 +17,8 @@ Defines a DNS server for automatic record management. Manages the Netcup variant
 
 ### Required
 
-- `api_key_id` (String) Netcup API key identifier
-- `customer_number` (String) Netcup customer number
+- `api_key` (Attributes) Netcup API key used to authenticate with the netcup REST API (see [below for nested schema](#nestedatt--api_key))
 - `description` (String) Short description of this DNS server
-- `password` (Attributes) Netcup API password (see [below for nested schema](#nestedatt--password))
 
 ### Optional
 
@@ -35,8 +33,8 @@ Defines a DNS server for automatic record management. Manages the Netcup variant
 
 - `id` (String) Server-assigned identifier.
 
-<a id="nestedatt--password"></a>
-### Nested Schema for `password`
+<a id="nestedatt--api_key"></a>
+### Nested Schema for `api_key`
 
 Required:
 

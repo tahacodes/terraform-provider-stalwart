@@ -56,10 +56,11 @@ resource "stalwart_user" "info" {
 Read-Only:
 
 - `acme_provider_id` (String) Identifier for the ACME provider managing certificates for this domain
-- `subject_alternative_names` (Set of String) Additional hostnames to include in the certificate as Subject Alternative Names (SANs).
+- `subject_alternative_names` (Set of String) Hostnames to include in the certificate as Subject Alternative Names (SANs), replacing the default names.
 Enter hostnames only (e.g. `mta-sts`, `autoconfig`), the domain is appended automatically.
+Entries containing a dot are used as written.
 To include the apex domain, enter it in full (e.g. `example.org`).
-Leave empty to request a wildcard certificate when possible, or to use the default SANs.
+Leave empty to use the default names: the domain and a wildcard with DNS-01, otherwise the names Stalwart serves under the domain.
 - `type` (String) Variant discriminator.
 
 
@@ -72,6 +73,7 @@ Read-Only:
 - `delete_after` (Number) How long to retain old DKIM keys on the server after their DNS record has been removed before deleting them permanently. Requires automatic DNS management.
 - `retire_after` (Number) How long to keep the old key's DNS record published after rotation before removing it. Requires automatic DNS management.
 - `rotate_after` (Number) How often to rotate DKIM keys. Requires automatic DNS management to be enabled for the domain.
+- `rsa_key_size` (String) Size of the RSA keys generated for the RSA signing algorithms. New sizes apply to keys created from then on, at the next rotation or when an RSA algorithm is added
 - `selector_template` (String) Template for generating DKIM selectors during key rotation. Supported variables:
 - `{algorithm}`: signing algorithm in lowercase (`rsa`, `ed25519`, `mldsa44`)
 - `{hash}`: hash algorithm (`sha256`, or `none` for ML-DSA-44)
@@ -87,6 +89,7 @@ Read-Only:
 
 Read-Only:
 
+- `allow_subdomain_signing` (Boolean) Whether DKIM2 signatures made by a subdomain of this domain may make From addresses at this domain authentic. When disabled, this server does not DKIM2-sign messages from this domain with a subdomain, and the DKIM2 domain policy record is published with the strict flag when the dkim2Policy record type is selected. With manual DNS management, the policy record found in DNS decides instead
 - `dns_server_id` (String) Identifier for the DNS server provider managing DNS records for this domain
 - `origin` (String) Origin domain used to determine the correct DNS zone for managing records. For example, if the domain is "sub.example.com" and DNS records should be managed in the "example.com" zone, set the origin to "example.com". Leave empty to use the domain name itself as the zone origin.
 - `publish_records` (Set of String) Which DNS record types should be automatically published and kept in sync

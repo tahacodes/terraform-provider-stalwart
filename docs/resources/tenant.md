@@ -14,8 +14,7 @@ Defines a tenant for multi-tenant environments with isolated resources and quota
 
 ```terraform
 resource "stalwart_tenant" "acme" {
-  name        = "acme"
-  description = "Acme Corporation"
+  name = "acme"
 }
 ```
 
@@ -24,7 +23,7 @@ resource "stalwart_tenant" "acme" {
 
 ### Required
 
-- `name` (String) Name of the tenant
+- `name` (String) Name of the tenant, unique across the server
 
 ### Optional
 
