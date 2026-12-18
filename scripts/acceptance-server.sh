@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-STALWART_VERSION="${STALWART_VERSION:-v1.3.1}"
+STALWART_VERSION="${STALWART_VERSION:-$(cat "$(dirname "$0")/../schema/version")}"
 IMAGE="${STALWART_IMAGE:-stalwartlabs/stalwart:${STALWART_VERSION}}"
 NAME="${STALWART_CONTAINER:-stalwart-acc}"
 PORT="${STALWART_PORT:-18080}"
@@ -27,10 +27,14 @@ wait_ready() {
 
 wait_ready
 
-curl -sf --max-time 60 -u "${ADMIN_USER}:${ADMIN_PASSWORD}" -X POST \
+resp=$(curl -sf --max-time 60 -u "${ADMIN_USER}:${ADMIN_PASSWORD}" -X POST \
 	-H "Content-Type: application/json" \
 	-d '{"using":["urn:ietf:params:jmap:core"],"methodCalls":[["x:Bootstrap/set",{"accountId":"d333333","update":{"singleton":{"defaultDomain":"example.com","defaultHostname":"mail.example.com","generateDkimKeys":false,"requestTlsCertificate":false,"blobStore":{"@type":"Default"},"dataStore":{"@type":"RocksDb","path":"/var/lib/stalwart/"},"directory":{"@type":"Internal"},"dnsServer":{"@type":"Manual"},"inMemoryStore":{"@type":"Default"},"searchStore":{"@type":"Default"},"tracer":{"@type":"Log","path":"/var/log/stalwart/"}}}},"c0"]]}' \
-	"${URL}/jmap" >/dev/null
+	"${URL}/jmap")
+if ! grep -q '"updated"' <<<"${resp}"; then
+	echo "bootstrap failed: ${resp}" >&2
+	exit 1
+fi
 
 docker restart "${NAME}" >/dev/null
 wait_ready

@@ -453,13 +453,20 @@ resource "stalwart_user" "test" {
   name        = "acctest-adopted"
   domain_id   = stalwart_domain.test.id
   description = "Managed by Terraform"
+  locale      = "en-US"
 }
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("stalwart_user.test", "id", &existingID),
 					resource.TestCheckResourceAttr("stalwart_user.test", "email_address", "acctest-adopted@acctest-adopt.com"),
 					resource.TestCheckResourceAttr("stalwart_user.test", "description", "Managed by Terraform"),
+					resource.TestCheckResourceAttr("stalwart_user.test", "locale", "en-US"),
 				),
+			},
+			{
+				ResourceName:      "stalwart_user.test",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

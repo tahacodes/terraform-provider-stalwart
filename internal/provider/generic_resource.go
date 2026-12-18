@@ -79,7 +79,7 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
-	object, err := r.payload(ctx, plan, config, false)
+	object, err := r.payload(ctx, plan, types.ObjectNull(plan.AttributeTypes(ctx)), config, false)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to build request", err.Error())
 		return
@@ -151,7 +151,7 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 
 	id := attributeString(current, "id")
-	patch, err := r.updatePayload(ctx, plan, config)
+	patch, err := r.updatePayload(ctx, plan, current, config)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to build request", err.Error())
 		return
@@ -226,7 +226,8 @@ func (r *genericResource) createOrAdopt(ctx context.Context, plan, config types.
 		return "", err
 	}
 
-	patch, err := r.updatePayload(ctx, plan, config)
+	// The adopted object's prior values are unknown: clear every omitted field.
+	patch, err := r.updatePayload(ctx, plan, types.ObjectNull(plan.AttributeTypes(ctx)), config)
 	if err != nil {
 		return "", err
 	}
@@ -243,8 +244,10 @@ func (r *genericResource) createOrAdopt(ctx context.Context, plan, config types.
 	return conflict.ID, nil
 }
 
-func (r *genericResource) updatePayload(ctx context.Context, plan, config types.Object) (map[string]any, error) {
-	patch, err := r.payload(ctx, plan, config, true)
+// updatePayload builds a patch. prior is the current state; when it is a null
+// object (adoption), every attribute omitted from the plan is cleared.
+func (r *genericResource) updatePayload(ctx context.Context, plan, prior, config types.Object) (map[string]any, error) {
+	patch, err := r.payload(ctx, plan, prior, config, true)
 	if err != nil {
 		return nil, err
 	}
@@ -256,8 +259,9 @@ func (r *genericResource) updatePayload(ctx context.Context, plan, config types.
 	return patch, nil
 }
 
-func (r *genericResource) payload(ctx context.Context, plan, config types.Object, clearOmitted bool) (map[string]any, error) {
+func (r *genericResource) payload(ctx context.Context, plan, prior, config types.Object, clearOmitted bool) (map[string]any, error) {
 	out := make(map[string]any)
+	priorAttrs := prior.Attributes()
 
 	for name, value := range plan.Attributes() {
 		if name == "id" || r.serverOwned(name) || writeOnlyBookkeeping(name) || value.IsUnknown() {
@@ -265,7 +269,11 @@ func (r *genericResource) payload(ctx context.Context, plan, config types.Object
 		}
 
 		if value.IsNull() {
-			if clearOmitted {
+			// Clear only what was set before. An attribute that is null in the
+			// prior state too may not exist on this variant at all (e.g.
+			// dns_resolver use_tls on type Custom), and the server rejects a
+			// patch that names it ("invalidPatch").
+			if clearOmitted && (prior.IsNull() || isSet(priorAttrs[name])) {
 				out[rootFieldName(name)] = emptyValue(value)
 			}
 			continue
@@ -397,6 +405,10 @@ func (r *genericResource) serverOwned(name string) bool {
 	}
 
 	return attribute.IsComputed() && !attribute.IsOptional()
+}
+
+func isSet(value attr.Value) bool {
+	return value != nil && !value.IsNull() && !value.IsUnknown()
 }
 
 func emptyValue(value attr.Value) any {

@@ -87,6 +87,12 @@ The tables below omit the `stalwart_` prefix. For nested stores, apply the same 
 
 For read-only data sources, replace `report.date_range_begin` with `report.date_range_start` in both DMARC report types. Remove references to `archived_item.content`, `task.document_type` and `task.trace_id`.
 
+### Upgrading from a development build with the v1.2.3 schema
+
+The v1.2.3 development build exposed index queue status, OAuth grants and passkeys as resources. The v1.3.1 generator exposes these objects through read-only data sources. Review any existing resource addresses in state before applying.
+
+Use `data.stalwart_index_queue_statuses` in place of `data.stalwart_index_queue_statuss`. Rename `data.stalwart_o_auth_grant` and `data.stalwart_o_auth_grants` to `data.stalwart_oauth_grant` and `data.stalwart_oauth_grants`. The `stalwart_directory_oidc.trusted_provider` and `stalwart_enterprise.logo` attributes have also been removed.
+
 ### DNS provider credentials
 
 All DNS variants use `poll_interval`. These additional changes use the suffix after `stalwart_dns_server_`.

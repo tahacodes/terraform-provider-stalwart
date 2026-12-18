@@ -36,7 +36,7 @@ func TestV1ResourceRoundTrip(t *testing.T) {
 				"logo": "https://example.com/logo.png",
 				"translations": map[string]any{
 					"en-US": map[string]any{"displayName": "Example"},
-					"fr-FR": map[string]any{"footerText": "Exemple"},
+					"fr-FR": map[string]any{"footerText": "Bienvenue"},
 				},
 			},
 		},
@@ -61,7 +61,7 @@ func TestV1ResourceRoundTrip(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			payload, err := r.payload(t.Context(), state, state, false)
+			payload, err := r.payload(t.Context(), state, types.ObjectNull(attrTypes), state, false)
 			if err != nil {
 				t.Fatal(err)
 			}

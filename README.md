@@ -1,16 +1,22 @@
 # Terraform Provider for Stalwart
 
-Manages configuration of a [Stalwart](https://stalw.art) 1.x mail and collaboration server through its JMAP management API.
+Manages a [Stalwart](https://stalw.art) mail and collaboration server through its JMAP management API.
 
-**Breaking change in v0.3.0.** The provider targets Stalwart v1.3.1. Review the [attribute and permission changes](CHANGELOG.md) before upgrading. Keep the provider on v0.2.x for Stalwart 0.16.
+## Compatibility
 
-Stalwart exposes its entire management surface as JMAP objects under the `x:` namespace, reached by `POST /jmap` with standard `get`, `set` and `query` methods. This provider speaks that protocol directly, so every resource supports real reads and therefore real drift detection.
+The provider and Stalwart have independent release numbers. Each provider build uses one server schema. Check the table before upgrading either component.
 
-The provider generates 230 resources and 320 data sources from the server's schema. You can manage accounts, directories, storage, security, mail delivery, spam filtering, DNS automation, telemetry and server settings. Read-only data sources expose runtime data such as queued messages, tasks and received reports.
+| Provider | Stalwart schema | Acceptance test targets | Availability |
+| --- | --- | --- | --- |
+| [v0.2.4](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.2.4) | v0.16.17 | v0.16.17 | Published. Pin `~> 0.2.4` for the 0.16 line. |
+| [`release/v0.2.x`](https://github.com/tahacodes/terraform-provider-stalwart/tree/release/v0.2.x) | v0.16.17 | v0.16.17 and v0.16.27 | Maintenance branch with the [locale fix](https://github.com/tahacodes/terraform-provider-stalwart/pull/10) for Stalwart 0.16.x |
+| `main` | v1.3.1 | v1.0.3 and the schema version | Development build for Stalwart 1.x |
+
+Test targets show which server versions CI exercises. See the [test runs](https://github.com/tahacodes/terraform-provider-stalwart/actions/workflows/test.yml) for results. Coverage is limited to the tested operations. Even patch releases can change validation rules, as happened with [account locales](https://github.com/tahacodes/terraform-provider-stalwart/issues/2) in the 0.16 line.
 
 ## Upgrading from v0.2.x
 
-Update both resource arguments and data source references. The [changelog](CHANGELOG.md) covers the other backends and lists every permission added or removed.
+**The v0.3.0 upgrade requires configuration changes.** Update both resource arguments and data source references. See the [changelog](CHANGELOG.md) for additional backend and permission changes.
 
 | Resource (without `stalwart_`) | Old attribute | v0.3.0 |
 | --- | --- | --- |
@@ -30,7 +36,25 @@ Update both resource arguments and data source references. The [changelog](CHANG
 | `sender_auth` | `dkim_sign_domain` | Move to `stalwart_mta_stage_data.dkim_sign_domain`. |
 | `system_settings` | `thread_pool_size` | Removed |
 
-Review the plan before applying. For example, an account locale of `"en_US"` now uses `"en-US"`.
+Stalwart 1.x uses locale names such as `en-US`. If you are upgrading from a server that used `en_US`, update the configured locale as well. Run `terraform plan` before applying and commit your dependency lock file. A constraint like `~> 0.1` also permits future 0.x releases that may contain breaking changes.
+
+## Provider coverage
+
+The provider reads and writes Stalwart's `x:` objects through `POST /jmap`. Terraform compares the server's current settings with your configuration to detect drift.
+
+Browse the 230 generated [resources](docs/resources/) and 320 [data sources](docs/data-sources/) for accounts, directories, storage, security, mail delivery, spam filtering, DNS automation, telemetry and server settings. For the published provider, use the [v0.2.4 reference](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.4/docs).
+
+### Spam filter lists
+
+Use one [`stalwart_memory_lookup_key`](docs/resources/memory_lookup_key.md#example-usage) per entry under **Settings → Spam Filter → Lists**. The namespace selects the list.
+
+| List | `namespace` | Example `key` |
+| --- | --- | --- |
+| Spam Traps | `spam-traps` | `trap@example.com` |
+| Trusted Domains | `trusted-domains` | `example.org` |
+| Blocked Domains | `blocked-domains` | `unwanted.example.net` |
+
+Use an existing deliverable address for a spam trap. Adding the entry does not create a mailbox. If you set `auto_reload = false`, run Stalwart's `ReloadLookupStores` action after changing the lists.
 
 ## Resource semantics
 
@@ -38,7 +62,7 @@ Review the plan before applying. For example, an account locale of `"en_US"` now
 - Creating a non-singleton resource whose primary key (for example a user email or a domain name) already exists on the server adopts that object instead of failing: it is updated to match the configuration and its id is recorded in state, with a warning. This covers accounts that Stalwart creates by itself when a directory user logs in before Terraform manages them.
 - Backend choices are variant unions. Singleton unions such as `stalwart_data_store` take a `type` attribute (for example `PostgreSql`), while multi-instance unions map to one resource per variant, such as `stalwart_directory_ldap` or `stalwart_dns_server_cloudflare`.
 - The provider preserves the configured value in state when Stalwart masks a secret as `****`. Leave `stalwart_system_settings.include_secrets` disabled to keep credentials out of management API responses.
-- Stalwart persists settings changes without applying them to the running server. The provider therefore triggers the matching reload action (`ReloadSettings`, `ReloadTlsCertificates` or `ReloadBlockedIps`) after each apply, with coalescing so parallel applies do not cause redundant reloads. Directory-backed resources such as users, domains and roles take effect immediately and never trigger a reload. Set `auto_reload = false` on the provider to manage reloads yourself.
+- Stalwart persists settings changes without applying them to the running server. The provider therefore triggers the matching reload action (`ReloadSettings`, `ReloadTlsCertificates`, `ReloadBlockedIps` or `ReloadLookupStores`) after each apply, with coalescing so parallel applies do not cause redundant reloads. Directory-backed resources such as users, domains and roles take effect immediately and never trigger a reload. Set `auto_reload = false` on the provider to manage reloads yourself.
 - Every resource has a matching data source with the same name, looked up by `id` or, where the object has one, by `name`. Plural data sources such as `stalwart_domains` list all identifiers of a type. Read-only runtime objects that are deliberately not resources are also available as data sources: `stalwart_queued_message`, `stalwart_task`, `stalwart_log`, `stalwart_metric`, `stalwart_archived_item`, `stalwart_cluster_node`, `stalwart_api_key`, `stalwart_app_password`, the DMARC/TLS/ARF report objects and their plural forms. By default Stalwart masks secrets in data source responses as `****`.
 - The provider checks required attributes at plan time. Stalwart validates additional constraints, including variant-specific fields, when you apply.
 
@@ -69,9 +93,11 @@ Two mechanisms keep secret values out of the Terraform state file:
 
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.9
 - [Go](https://go.dev/doc/install) >= 1.26.6 to build from source
-- Stalwart 1.x (schema version v1.3.1)
+- A Stalwart version from the [compatibility table](#compatibility)
 
 ## Using the provider
+
+The example below targets Stalwart 1.x with provider v0.3.0. Until the release is published, use a local development build to test 1.x. For Stalwart 0.16, use the [v0.2.4 example](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.4/examples/provider) and pin `~> 0.2.4`.
 
 ```hcl
 terraform {
@@ -106,23 +132,33 @@ Credentials may also come from the environment, using the same variables as `sta
 
 ## Schema-driven design
 
-Stalwart publishes a description of its configuration at `GET /api/schema`. The [v1.3.1 snapshot](schema/v1.3.1.json) contains 188 object types, 476 field groups and 262 enums. The generator reads this local file so it can run without a server.
+Stalwart publishes a machine-readable description of its configuration at `GET /api/schema`. [schema/version](schema/version) selects the checked-in snapshot for generation and the default Docker acceptance server. Older snapshots remain available for comparison.
 
-The [v1.3.1 release sources](https://github.com/stalwartlabs/stalwart/tree/v1.3.1/resources/schema) also provide the compressed schema in `resources/schema/schema.json.gz`. To refresh from a running server, use the matching version and regenerate the provider and docs together.
+The [Stalwart release sources](https://github.com/stalwartlabs/stalwart/tree/v1.3.1/resources/schema) include the compressed schema and its checksum. To refresh the selected snapshot from a running server, use the matching Stalwart version.
 
 ```sh
-make schema STALWART_URL=https://mail.example.com STALWART_USER=admin STALWART_PASSWORD=... STALWART_VERSION=v1.3.1
+make schema STALWART_URL=https://mail.example.com STALWART_USER=admin STALWART_PASSWORD=... STALWART_VERSION="$(cat schema/version)"
 make generate
 make docs
 ```
+
+### Automatic schema updates
+
+The [update workflow](.github/workflows/update-schema.yml) checks the latest stable Stalwart release daily at 05:23 UTC. It skips versions already covered by a maintainer PR or a previous automation PR. For a newer release it verifies the upstream compressed schema against its published checksum, updates the `main` row above, regenerates the provider and docs, and runs the Go tests before opening a PR. Merging and tagging remain manual.
+
+To try it without publishing, run **Update Stalwart schema** from the Actions tab with **Preview** selected. Preview also works when a PR already covers the new release. Download the `schema-update` artifact for the patch and full report. If generation fails, check the generator log for outdated required fields or unsupported types.
+
+GitHub requires [permission for Actions to create pull requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests). A maintainer may need to [approve CI runs on bot PRs](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs).
+
+On each code PR, the generation job compares the base and proposed Terraform schemas. Review its job summary for removed attributes, type changes, required fields and removed server enum values. Possible renames are inferred from matching types and descriptions. Check the migration manually, especially for nested fields and changes in behavior. When releasing, add a row for the provider tag and its tested Stalwart versions.
 
 ## Development
 
 ```sh
 make build      # compile
 make test       # unit tests
-make acceptance-server  # starts Stalwart v1.3.1 in Docker and prints the environment to export
-make testacc    # run after exporting the printed variables
+make acceptance-server  # start the selected Stalwart image in Docker and print the test environment
+make testacc    # acceptance tests, requires a reachable Stalwart server
 make docs       # regenerate docs/ from schema descriptions and examples
 make lint
 ```

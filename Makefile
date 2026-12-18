@@ -1,5 +1,5 @@
 OWNER ?=
-STALWART_VERSION ?= v1.3.1
+STALWART_VERSION ?= $(shell cat schema/version)
 BINARY := terraform-provider-stalwart
 
 default: build
@@ -14,7 +14,7 @@ test:
 	go test -v -cover -timeout=120s ./...
 
 acceptance-server:
-	./scripts/acceptance-server.sh
+	STALWART_VERSION="$(STALWART_VERSION)" ./scripts/acceptance-server.sh
 
 testacc:
 	TF_ACC=1 go test -v -cover -timeout=120m ./...
@@ -35,7 +35,7 @@ docs:
 schema:
 	@test -n "$(STALWART_URL)" || (echo "STALWART_URL is required"; exit 1)
 	@test -n "$(STALWART_VERSION)" || (echo "STALWART_VERSION is required"; exit 1)
-	curl -fsSL -u "$(STALWART_USER):$(STALWART_PASSWORD)" "$(STALWART_URL)/api/schema" \
+	curl -sSfL --compressed -u "$(STALWART_USER):$(STALWART_PASSWORD)" "$(STALWART_URL)/api/schema" \
 		-o schema/$(STALWART_VERSION).json
 	@echo "wrote schema/$(STALWART_VERSION).json"
 

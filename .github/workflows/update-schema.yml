@@ -1,0 +1,103 @@
+name: Update Stalwart schema
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Prepare a patch without opening a pull request
+        type: boolean
+        default: true
+
+concurrency: stalwart-schema-update
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check for an unhandled stable release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW: ${{ inputs.preview }}
+        run: |
+          if [[ "$PREVIEW" == true ]]; then
+            python3 scripts/update_schema.py check --preview
+          else
+            python3 scripts/update_schema.py check
+          fi
+      - uses: actions/setup-go@v7
+        if: steps.release.outputs.tag
+        with:
+          go-version-file: go.mod
+      - uses: hashicorp/setup-terraform@v4
+        if: steps.release.outputs.tag
+        with:
+          terraform_wrapper: false
+      - name: Regenerate and compare provider schemas
+        if: steps.release.outputs.tag
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          python3 scripts/update_schema.py prepare "$TAG" "$RUNNER_TEMP/update"
+          git add README.md schema/version "schema/$TAG.json" docs \
+            internal/provider/generated.go internal/provider/generated_datasources.go
+          git diff --cached --binary > "$RUNNER_TEMP/update/schema.patch"
+          cat "$RUNNER_TEMP/update/body.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: steps.release.outputs.tag
+        with:
+          name: schema-update
+          path: ${{ runner.temp }}/update
+          if-no-files-found: error
+      - name: Test generated provider
+        if: steps.release.outputs.tag
+        run: go test ./...
+
+  propose:
+    needs: prepare
+    if: needs.prepare.outputs.tag && !inputs.preview && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: schema-update
+          path: ${{ runner.temp }}/update
+      - name: Open a review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          branch="automation/stalwart-$TAG"
+          git apply --index --include=README.md --include=schema/version --include="schema/$TAG.json" \
+            --include='docs/*' --include=internal/provider/generated.go \
+            --include=internal/provider/generated_datasources.go "$RUNNER_TEMP/update/schema.patch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "feat(schema): update Stalwart to $TAG"
+          # A previous attempt may have pushed successfully before PR creation failed.
+          if git ls-remote --exit-code origin "refs/heads/$branch"; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            git diff --exit-code --stat FETCH_HEAD HEAD
+          else
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          gh pr create --head "$branch" --base "$GITHUB_REF_NAME" \
+            --title "Update Stalwart schema to $TAG" --body-file "$RUNNER_TEMP/update/body.md"
