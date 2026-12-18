@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - main
+      - release/v0.x
     paths-ignore:
       - "README.md"
 
@@ -37,12 +38,16 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
       - run: make generate
       - name: Fail when generated code is out of date
         run: |
           git diff --compact-summary --exit-code -- internal/provider/generated.go internal/provider/generated_datasources.go || \
             (echo "Generated code is stale. Run 'make generate' and commit the result."; exit 1)
       - run: make docs
+      - run: ./scripts/validate-examples.sh
       - name: Fail when docs are out of date
         run: |
           git diff --compact-summary --exit-code -- docs || \
@@ -54,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stalwart: ["v0.16.17", "v0.16.27"]
+        stalwart: ["v0.16.0", "v0.16.17", "v0.16.19", "v0.16.20", "v0.16.27"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7

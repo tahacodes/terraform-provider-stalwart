@@ -335,7 +335,7 @@ func TestPayloadMergesWriteOnlySecrets(t *testing.T) {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
 
-	payload, err := r.payload(context.Background(), plan, config, false)
+	payload, err := r.payload(context.Background(), plan, types.ObjectNull(plan.AttributeTypes(context.Background())), config, false)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -407,7 +407,7 @@ func TestNestedServerSetAttributesAreNotSent(t *testing.T) {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
 
-	payload, err := r.payload(context.Background(), plan, plan, true)
+	payload, err := r.payload(context.Background(), plan, plan, plan, true)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -429,5 +429,46 @@ func TestNestedServerSetAttributesAreNotSent(t *testing.T) {
 	}
 	if first["@type"] != "Password" || first["secret"] != "$6$hash" {
 		t.Fatalf("writable credential fields lost: %v", first)
+	}
+}
+
+func TestUpdatePayloadClearsOnlyPreviouslySetFields(t *testing.T) {
+	r := &genericResource{descriptor: resourceDescriptor{}}
+	attrTypes := map[string]attr.Type{
+		"id":      types.StringType,
+		"type":    types.StringType,
+		"use_tls": types.BoolType,
+		"timeout": types.Int64Type,
+	}
+	obj := func(useTLS types.Bool, timeout types.Int64) types.Object {
+		o, diags := types.ObjectValue(attrTypes, map[string]attr.Value{
+			"id": types.StringValue("singleton"), "type": types.StringValue("Custom"),
+			"use_tls": useTLS, "timeout": timeout,
+		})
+		if diags.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", diags)
+		}
+		return o
+	}
+	plan := obj(types.BoolNull(), types.Int64Null())
+	prior := obj(types.BoolNull(), types.Int64Value(5))
+
+	patch, err := r.updatePayload(context.Background(), plan, prior, plan)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, present := patch["useTls"]; present {
+		t.Fatalf("never-set field sent on update: %v", patch)
+	}
+	if v, present := patch["timeout"]; !present || v != nil {
+		t.Fatalf("previously set field not cleared: %v", patch)
+	}
+
+	adopt, err := r.updatePayload(context.Background(), plan, types.ObjectNull(attrTypes), plan)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if _, present := adopt["useTls"]; !present {
+		t.Fatalf("adoption must clear every omitted field: %v", adopt)
 	}
 }

@@ -1,14 +1,12 @@
 terraform {
+  required_version = ">= 1.9"
+
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "~> 0.1"
+      version = "0.2.5"
     }
   }
 }
 
-provider "stalwart" {
-  endpoint = "https://mail.example.com"
-  username = "admin"
-  password = var.stalwart_admin_password
-}
+provider "stalwart" {}

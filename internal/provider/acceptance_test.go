@@ -62,6 +62,30 @@ resource "stalwart_role" "test" {
 	})
 }
 
+// Stalwart added the nullable redirectRoot property in v0.16.10.
+// Check both the absence of the field and the exact value when the server sends it.
+func checkHTTPRedirect(t *testing.T, address string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		c, err := testAccClient(t.Context())
+		if err != nil {
+			return err
+		}
+
+		settings, err := c.Get(t.Context(), "x:Http", []string{singletonID})
+		if err != nil {
+			return err
+		}
+		if len(settings) != 1 {
+			return fmt.Errorf("expected one HTTP settings object, got %d", len(settings))
+		}
+
+		if settings[0]["redirectRoot"] == nil {
+			return resource.TestCheckNoResourceAttr(address, "redirect_root")(s)
+		}
+		return resource.TestCheckResourceAttr(address, "redirect_root", fmt.Sprint(settings[0]["redirectRoot"]))(s)
+	}
+}
+
 func TestAccHTTPSingleton(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
@@ -76,7 +100,8 @@ resource "stalwart_http" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("stalwart_http.test", "id", "singleton"),
 					resource.TestCheckResourceAttr("stalwart_http.test", "enable_hsts", "true"),
-					resource.TestCheckResourceAttrSet("stalwart_http.test", "redirect_root"),
+					resource.TestCheckResourceAttrSet("stalwart_http.test", "use_permissive_cors"),
+					checkHTTPRedirect(t, "stalwart_http.test"),
 				),
 			},
 			{
@@ -364,7 +389,8 @@ data "stalwart_domains" "all" {
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("data.stalwart_http.current", "id", "singleton"),
-					resource.TestCheckResourceAttrSet("data.stalwart_http.current", "redirect_root"),
+					resource.TestCheckResourceAttrSet("data.stalwart_http.current", "use_permissive_cors"),
+					checkHTTPRedirect(t, "data.stalwart_http.current"),
 					resource.TestCheckResourceAttrPair("data.stalwart_domain.by_name", "id", "stalwart_domain.test", "id"),
 					resource.TestCheckResourceAttrPair("data.stalwart_role.by_id", "description", "stalwart_role.test", "description"),
 					resource.TestCheckTypeSetElemAttrPair("data.stalwart_domains.all", "ids.*", "stalwart_domain.test", "id"),
@@ -463,19 +489,23 @@ resource "stalwart_user" "test" {
 	})
 }
 
-func createAccountOutsideTerraform(t *testing.T, domainID string) (string, error) {
-	t.Helper()
-
-	c, err := client.New(context.Background(), client.Config{
+func testAccClient(ctx context.Context) (*client.Client, error) {
+	return client.New(ctx, client.Config{
 		Endpoint: os.Getenv("STALWART_URL"),
 		Username: os.Getenv("STALWART_USER"),
 		Password: os.Getenv("STALWART_PASSWORD"),
 	})
+}
+
+func createAccountOutsideTerraform(t *testing.T, domainID string) (string, error) {
+	t.Helper()
+
+	c, err := testAccClient(t.Context())
 	if err != nil {
 		return "", err
 	}
 
-	created, err := c.Create(context.Background(), "x:Account", map[string]any{
+	created, err := c.Create(t.Context(), "x:Account", map[string]any{
 		"@type":       "User",
 		"name":        "acctest-adopted",
 		"domainId":    domainID,

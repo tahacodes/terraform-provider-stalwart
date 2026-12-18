@@ -14,10 +14,9 @@ Defines a user or group account for authentication and email access. Manages the
 
 ```terraform
 resource "stalwart_user" "alice" {
-  name          = "alice"
-  description   = "Alice Example"
-  email_address = "alice@example.com"
-  domain_id     = stalwart_domain.example.id
+  name        = "alice"
+  description = "Alice Example"
+  domain_id   = stalwart_domain.example.id
 }
 ```
 
