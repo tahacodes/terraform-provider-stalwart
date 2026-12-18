@@ -9,7 +9,11 @@ ADMIN_PASSWORD="acctest123"
 URL="http://127.0.0.1:${PORT}"
 
 docker rm -f "${NAME}" >/dev/null 2>&1 || true
-docker run -d --name "${NAME}" -p "${PORT}:8080" \
+# The 0.16 test server downloads the latest spam rules from GitHub at
+# startup. New expressions such as bit_and break settings reloads on older
+# versions. Keep this disposable server on its built-in configuration.
+docker run -d --name "${NAME}" -p "127.0.0.1:${PORT}:8080" \
+	--add-host github.com:127.0.0.1 \
 	-e "STALWART_RECOVERY_ADMIN=${ADMIN_USER}:${ADMIN_PASSWORD}" \
 	"${IMAGE}" >/dev/null
 
