@@ -1,6 +1,22 @@
 # Terraform Provider for Stalwart
 
-This branch maintains the 0.2.x provider for [Stalwart](https://stalw.art) 0.16.x. For Stalwart 1.x, see the [compatibility table](https://github.com/tahacodes/terraform-provider-stalwart#compatibility).
+Manages a [Stalwart](https://stalw.art) 0.16.x mail and collaboration server through its JMAP management API.
+
+## Compatibility
+
+Choose the provider version for your Stalwart server. Branch names follow the Stalwart major version.
+
+| Branch | Stalwart | Terraform provider | Version constraint | Support |
+| --- | --- | --- | --- | --- |
+| — | ≤ 0.15.x | — | — | Unsupported |
+| [`release/v0.x`](https://github.com/tahacodes/terraform-provider-stalwart/tree/release/v0.x) | 0.16.x | [v0.2.5](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.2.5) | `~> 0.2.5` | Legacy maintenance |
+| [`release/v1.x`](https://github.com/tahacodes/terraform-provider-stalwart/tree/release/v1.x) | 1.x | [v1.0.0](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.0.0) | `~> 1.0` | Active |
+
+Each provider build uses one server schema. [Acceptance tests](https://github.com/tahacodes/terraform-provider-stalwart/actions/workflows/test.yml) exercise selected server versions and operations. Features added in later server releases require a server that supports them.
+
+This branch uses the v0.16.17 schema with both [account locale formats](#account-locales-on-stalwart-016). CI covers v0.16.17, v0.16.19, v0.16.20 and v0.16.27.
+
+## Provider coverage
 
 Stalwart exposes its entire management surface as JMAP objects under the `x:` namespace, reached by `POST /jmap` with standard `get`, `set` and `query` methods. This provider speaks that protocol directly, so every resource supports real reads and therefore real drift detection.
 
@@ -42,7 +58,7 @@ Two mechanisms keep secret values out of the Terraform state file:
 ## Requirements
 
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.9
-- [Go](https://go.dev/doc/install) >= 1.24 to build from source
+- [Go](https://go.dev/doc/install) >= 1.26.6 to build from source
 - Stalwart 0.16.x
 
 ## Using the provider
@@ -52,7 +68,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "~> 0.2.4"
+      version = "~> 0.2.5"
     }
   }
 }
@@ -82,7 +98,7 @@ Credentials may also come from the environment, using the same variables as `sta
 
 Use the spelling returned by your server. Stalwart through v0.16.19 uses names such as `en_US`. Starting with v0.16.20 it uses `en-US`. Some names changed more substantially, such as `sr_RS@latin` becoming `sr-Latn-RS`.
 
-Provider v0.2.4 rejects the newer names during import. This branch validates both lists for users, groups, account settings and search. Each server accepts its own list. Keep the value in Terraform's generated import configuration and check these fields when upgrading Stalwart.
+Provider v0.2.4 rejects the newer names during import. Provider v0.2.5 validates both lists for users, groups, account settings and search. Each server accepts its own list. Keep the value in Terraform's generated import configuration and check these fields when upgrading Stalwart.
 
 ## Schema-driven design
 
