@@ -58,6 +58,7 @@ jobs:
           git diff --compact-summary --exit-code -- internal/provider/generated.go internal/provider/generated_datasources.go || \
             (echo "Generated code is stale. Run 'make generate' and commit the result."; exit 1)
       - run: make docs
+      - run: ./scripts/validate-examples.sh
       - name: Fail when docs are out of date
         run: |
           if [[ -n "$(git status --porcelain -- docs)" ]]; then
