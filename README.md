@@ -18,9 +18,9 @@ This branch uses the v0.16.17 schema with both [account locale formats](#account
 
 ## Provider coverage
 
-Stalwart exposes its entire management surface as JMAP objects under the `x:` namespace, reached by `POST /jmap` with standard `get`, `set` and `query` methods. This provider speaks that protocol directly, so every resource supports real reads and therefore real drift detection.
+The provider reads and writes Stalwart's `x:` objects through `POST /jmap`. Terraform compares the server's current settings with your configuration to detect drift.
 
-The provider covers the full management surface: 196 resources generated from the server's own schema. That includes principals (domains, users, groups, mailing lists, tenants, roles), security (API keys, OAuth clients, allowed and blocked IPs, certificates, ACME providers), storage backends (data, blob, in-memory, search, metrics and tracing stores), directories (LDAP, SQL, OIDC), the full MTA pipeline (stages, routes, throttles, queues, strategies, milters, hooks), spam filtering, DKIM, DNS automation for about 70 DNS providers, telemetry, and every server settings singleton (HTTP, IMAP, JMAP, WebDAV, calendar, sieve, and more). Runtime data such as queued messages, tasks, traces and received reports is intentionally not exposed as resources.
+Browse the 193 generated [resources](docs/resources/) and 264 [data sources](docs/data-sources/) for accounts, directories, storage, security, mail delivery, spam filtering, DNS automation, telemetry and server settings.
 
 ## Resource semantics
 
