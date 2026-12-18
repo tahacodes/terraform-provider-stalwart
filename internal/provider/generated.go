@@ -21115,7 +21115,7 @@ var generatedResources = []resourceDescriptor{
 	{
 		Name:         "memory_lookup_key",
 		JMAPType:     "x:MemoryLookupKey",
-		ReloadAction: "ReloadSettings",
+		ReloadAction: "ReloadLookupStores",
 		Schema: schema.Schema{
 			MarkdownDescription: "Defines an in-memory lookup key for fast data access.",
 			Attributes: map[string]schema.Attribute{
