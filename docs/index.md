@@ -9,14 +9,27 @@ description: |-
 
 Manages configuration of a Stalwart mail and collaboration server through its JMAP management API.
 
+## Compatibility
+
+Use the version constraint for your Stalwart server in `required_providers`.
+
+| Stalwart | Provider constraint | Branch | Support |
+| --- | --- | --- | --- |
+| ≤ 0.15.x | — | — | Unsupported |
+| 0.16.x | `~> 0.2.5` | `release/v0.x` | Legacy maintenance |
+| 1.x | `~> 1.0` | `release/v1.x` | Active |
+
+See [tested versions](https://github.com/tahacodes/terraform-provider-stalwart#compatibility) and [configuration changes for v1.0.0](https://github.com/tahacodes/terraform-provider-stalwart/blob/v1.0.0/CHANGELOG.md).
+
 ## Example Usage
 
 ```terraform
+# For Stalwart 1.x. Use provider ~> 0.2.5 with Stalwart 0.16.x.
 terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "~> 0.3.0"
+      version = "~> 1.0"
     }
   }
 }

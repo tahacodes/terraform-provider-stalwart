@@ -4,21 +4,23 @@ Manages a [Stalwart](https://stalw.art) mail and collaboration server through it
 
 ## Compatibility
 
-The provider and Stalwart have independent release numbers. Each provider build uses one server schema. Check the table before upgrading either component.
+Choose the provider version for your Stalwart server. Branch names follow the Stalwart major version.
 
-| Provider | Stalwart schema | Acceptance test targets | Availability |
-| --- | --- | --- | --- |
-| [v0.2.4](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.2.4) | v0.16.17 | v0.16.17 | Published. Pin `~> 0.2.4` for the 0.16 line. |
-| [`release/v0.2.x`](https://github.com/tahacodes/terraform-provider-stalwart/tree/release/v0.2.x) | v0.16.17 | v0.16.17 and v0.16.27 | Maintenance branch with the [locale fix](https://github.com/tahacodes/terraform-provider-stalwart/pull/10) for Stalwart 0.16.x |
-| `main` | v1.3.1 | v1.0.3 and the schema version | Development build for Stalwart 1.x |
+| Branch | Stalwart | Terraform provider | Version constraint | Support |
+| --- | --- | --- | --- | --- |
+| — | ≤ 0.15.x | — | — | Unsupported |
+| [`release/v0.x`](https://github.com/tahacodes/terraform-provider-stalwart/tree/release/v0.x) | 0.16.x | [v0.2.5](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.2.5) | `~> 0.2.5` | Legacy maintenance |
+| [`release/v1.x`](https://github.com/tahacodes/terraform-provider-stalwart/tree/release/v1.x) | 1.x | [v1.0.0](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.0.0) | `~> 1.0` | Active |
 
-Test targets show which server versions CI exercises. See the [test runs](https://github.com/tahacodes/terraform-provider-stalwart/actions/workflows/test.yml) for results. Coverage is limited to the tested operations. Even patch releases can change validation rules, as happened with [account locales](https://github.com/tahacodes/terraform-provider-stalwart/issues/2) in the 0.16 line.
+Each provider build uses one server schema. [Acceptance tests](https://github.com/tahacodes/terraform-provider-stalwart/actions/workflows/test.yml) exercise selected server versions and operations. Features added in later server releases require a server that supports them.
+
+Development for Stalwart 1.x happens on `main`. CI tests it against v1.0.3, v1.1.1, v1.2.4 and the [selected schema version](schema/version). The maintenance branch tests v0.16.17, v0.16.19, v0.16.20 and v0.16.27, covering both [account locale formats](https://github.com/tahacodes/terraform-provider-stalwart/issues/2).
 
 ## Upgrading from v0.2.x
 
-**The v0.3.0 upgrade requires configuration changes.** Update both resource arguments and data source references. See the [changelog](CHANGELOG.md) for additional backend and permission changes.
+**The v1.0.0 upgrade requires configuration changes.** Update both resource arguments and data source references. See the [changelog](CHANGELOG.md) for additional backend and permission changes.
 
-| Resource (without `stalwart_`) | Old attribute | v0.3.0 |
+| Resource (without `stalwart_`) | Old attribute | v1.0.0 |
 | --- | --- | --- |
 | `acme_provider` | `max_retries` | Removed. Set the newly required `description`. |
 | `authentication` | `password_min_length`, `password_max_length`, `password_min_strength` | `min_password_length`, `max_password_length`, `min_password_strength` |
@@ -42,7 +44,7 @@ Stalwart 1.x uses locale names such as `en-US`. If you are upgrading from a serv
 
 The provider reads and writes Stalwart's `x:` objects through `POST /jmap`. Terraform compares the server's current settings with your configuration to detect drift.
 
-Browse the 230 generated [resources](docs/resources/) and 320 [data sources](docs/data-sources/) for accounts, directories, storage, security, mail delivery, spam filtering, DNS automation, telemetry and server settings. For the published provider, use the [v0.2.4 reference](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.4/docs).
+Browse the 230 generated [resources](docs/resources/) and 320 [data sources](docs/data-sources/) for accounts, directories, storage, security, mail delivery, spam filtering, DNS automation, telemetry and server settings. For Stalwart 0.16.x, use the [v0.2.5 reference](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.5/docs).
 
 ### Spam filter lists
 
@@ -97,14 +99,14 @@ Two mechanisms keep secret values out of the Terraform state file:
 
 ## Using the provider
 
-The example below targets Stalwart 1.x with provider v0.3.0. Until the release is published, use a local development build to test 1.x. For Stalwart 0.16, use the [v0.2.4 example](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.4/examples/provider) and pin `~> 0.2.4`.
+This example targets Stalwart 1.x. For Stalwart 0.16.x, use the [v0.2.5 example](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.5/examples/provider) and pin `~> 0.2.5`.
 
 ```hcl
 terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "~> 0.3.0"
+      version = "~> 1.0"
     }
   }
 }
@@ -134,7 +136,7 @@ Credentials may also come from the environment, using the same variables as `sta
 
 Stalwart publishes a machine-readable description of its configuration at `GET /api/schema`. [schema/version](schema/version) selects the checked-in snapshot for generation and the default Docker acceptance server. Older snapshots remain available for comparison.
 
-The [Stalwart release sources](https://github.com/stalwartlabs/stalwart/tree/v1.3.1/resources/schema) include the compressed schema and its checksum. To refresh the selected snapshot from a running server, use the matching Stalwart version.
+The [Stalwart release sources](https://github.com/stalwartlabs/stalwart/tree/main/resources/schema) include the compressed schema and its checksum. To refresh the selected snapshot from a running server, use the matching Stalwart version.
 
 ```sh
 make schema STALWART_URL=https://mail.example.com STALWART_USER=admin STALWART_PASSWORD=... STALWART_VERSION="$(cat schema/version)"
@@ -144,13 +146,13 @@ make docs
 
 ### Automatic schema updates
 
-The [update workflow](.github/workflows/update-schema.yml) checks the latest stable Stalwart release daily at 05:23 UTC. It skips versions already covered by a maintainer PR or a previous automation PR. For a newer release it verifies the upstream compressed schema against its published checksum, updates the `main` row above, regenerates the provider and docs, and runs the Go tests before opening a PR. Merging and tagging remain manual.
+The [update workflow](.github/workflows/update-schema.yml) checks the latest stable Stalwart 1.x release daily at 05:23 UTC. It skips versions already covered by a maintainer PR or a previous automation PR. For a newer release it verifies the upstream compressed schema against its published checksum, updates `schema/version` on `main`, regenerates the provider and docs, and runs the Go tests before opening a PR. Merging and tagging remain manual.
 
 To try it without publishing, run **Update Stalwart schema** from the Actions tab with **Preview** selected. Preview also works when a PR already covers the new release. Download the `schema-update` artifact for the patch and full report. If generation fails, check the generator log for outdated required fields or unsupported types.
 
 GitHub requires [permission for Actions to create pull requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests). A maintainer may need to [approve CI runs on bot PRs](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs).
 
-On each code PR, the generation job compares the base and proposed Terraform schemas. Review its job summary for removed attributes, type changes, required fields and removed server enum values. Possible renames are inferred from matching types and descriptions. Check the migration manually, especially for nested fields and changes in behavior. When releasing, add a row for the provider tag and its tested Stalwart versions.
+On each code PR, the generation job compares the base and proposed Terraform schemas. Review its job summary for removed attributes, type changes, required fields and removed server enum values. Possible renames are inferred from matching types and descriptions. Check the migration manually, especially for nested fields and changes in behavior. When releasing, update the provider tag in the compatibility table and list the tested Stalwart versions in the release notes.
 
 ## Development
 

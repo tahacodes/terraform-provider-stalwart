@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - main
+      - release/v1.x
     paths-ignore:
       - "README.md"
 
@@ -79,7 +80,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stalwart: ["v1.0.3", "${{ needs.build.outputs.schema }}"]
+        stalwart: ["v1.0.3", "v1.1.1", "v1.2.4", "${{ needs.build.outputs.schema }}"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7

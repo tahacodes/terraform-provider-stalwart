@@ -18,6 +18,37 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 update.version(bad)
 
+    def test_release_selection_stays_on_the_current_major(self):
+        tags = "v2.0.1\nv1.9.9\nv1.10.0\nv1.11.0-rc.2\nv0.16.28\nv1.2.4\nnightly"
+        with patch.object(update, "github", return_value=tags):
+            self.assertEqual(update.latest_release("v1.3.1"), "v1.10.0")
+            with self.assertRaisesRegex(ValueError, "No stable"):
+                update.latest_release("v3.0.0")
+
+    def test_prepare_protects_the_release_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "schema").mkdir()
+            (root / "schema/version").write_text("v1.3.1\n")
+            raw = b'{"enums": {}}'
+            (root / "schema/v1.3.1.json").write_bytes(raw)
+            (root / "README.md").write_text("Published provider v1.0.0\n")
+            provider = {"resource_schemas": {}, "data_source_schemas": {}}
+            cwd = Path.cwd()
+            try:
+                os.chdir(root)
+                with patch.object(update, "download", return_value=raw) as download, \
+                     patch.object(update, "provider_schema", return_value=provider), \
+                     patch.object(update.subprocess, "run"):
+                    with self.assertRaisesRegex(ValueError, "same Stalwart major"):
+                        update.prepare("v2.0.0", root / "report")
+                    download.assert_not_called()
+                    update.prepare("v1.3.2", root / "report")
+                    self.assertEqual(update.VERSION_FILE.read_text(), "v1.3.2\n")
+                    self.assertEqual((root / "README.md").read_text(), "Published provider v1.0.0\n")
+            finally:
+                os.chdir(cwd)
+
     def test_duplicate_and_preview(self):
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp, "output")
