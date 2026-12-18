@@ -14,10 +14,9 @@ Defines a mailing list that distributes messages to a group of recipients.
 
 ```terraform
 resource "stalwart_mailing_list" "announce" {
-  name          = "announce"
-  email_address = "announce@example.com"
-  domain_id     = stalwart_domain.example.id
-  recipients    = ["alice@example.com"]
+  name       = "announce"
+  domain_id  = stalwart_domain.example.id
+  recipients = ["alice@example.com"]
 }
 ```
 
