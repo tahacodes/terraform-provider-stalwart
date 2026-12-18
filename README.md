@@ -9,17 +9,40 @@ The provider and Stalwart have independent release numbers. Each provider build 
 | Provider | Stalwart schema | Acceptance test targets | Availability |
 | --- | --- | --- | --- |
 | [v0.2.4](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.2.4) | v0.16.17 | v0.16.17 | Published. Pin `~> 0.2.4` for the 0.16 line. |
-| `main` | v1.2.3 | v1.0.3 and the schema version | Development build for Stalwart 1.x |
+| [`release/v0.2.x`](https://github.com/tahacodes/terraform-provider-stalwart/tree/release/v0.2.x) | v0.16.17 | v0.16.17 and v0.16.27 | Maintenance branch with the [locale fix](https://github.com/tahacodes/terraform-provider-stalwart/pull/10) for Stalwart 0.16.x |
+| `main` | v1.3.1 | v1.0.3 and the schema version | Development build for Stalwart 1.x |
 
 Test targets show which server versions CI exercises. See the [test runs](https://github.com/tahacodes/terraform-provider-stalwart/actions/workflows/test.yml) for results. Coverage is limited to the tested operations. Even patch releases can change validation rules, as happened with [account locales](https://github.com/tahacodes/terraform-provider-stalwart/issues/2) in the 0.16 line.
 
-**Upgrading from v0.2.x requires configuration changes.** For example, change `stalwart_domain.is_enabled` to `enable` and review `client_ip_source` and `forwarded_hops` in place of `stalwart_http.use_x_forwarded`. Review data source references and run `terraform plan` before applying. Commit your dependency lock file. A constraint like `~> 0.1` also permits future 0.x releases that may contain breaking changes.
+## Upgrading from v0.2.x
+
+**The v0.3.0 upgrade requires configuration changes.** Update both resource arguments and data source references. See the [changelog](CHANGELOG.md) for additional backend and permission changes.
+
+| Resource (without `stalwart_`) | Old attribute | v0.3.0 |
+| --- | --- | --- |
+| `acme_provider` | `max_retries` | Removed. Set the newly required `description`. |
+| `authentication` | `password_min_length`, `password_max_length`, `password_min_strength` | `min_password_length`, `max_password_length`, `min_password_strength` |
+| `directory_ldap` | `filter_mailbox` | `filter_recipient` |
+| `dmarc_report_settings` | `aggregate_max_report_size`, `aggregate_subject` | `max_aggregate_report_size`, subject removed |
+| `tls_report_settings` | `subject` | Removed |
+| `dns_resolver` | `concurrency` | `max_concurrent_requests` |
+| `dns_server_*` | `polling_interval` | `poll_interval`. Cloudflare also drops `email`. |
+| `domain`, `tenant` | `logo` | `branding.logo` |
+| `domain` | `is_enabled` | `enable` |
+| `group`, `user`, `mailing_list` | `aliases[].enabled` | `aliases[].enable` |
+| `user` | `credentials[].otp_auth` | `credentials[].otp_url` |
+| `http` | `use_x_forwarded` | `client_ip_source` and `forwarded_hops`. Use `"peer"` for direct connections. |
+| `mta_route_relay` | `address`, `auth_username`, `auth_secret` | `host`, `auth.username`, `auth.secret` with [`auth.type = "Basic"`](examples/resources/stalwart_mta_route_relay/resource.tf) |
+| `sender_auth` | `dkim_sign_domain` | Move to `stalwart_mta_stage_data.dkim_sign_domain`. |
+| `system_settings` | `thread_pool_size` | Removed |
+
+Stalwart 1.x uses locale names such as `en-US`. If you are upgrading from a server that used `en_US`, update the configured locale as well. Run `terraform plan` before applying and commit your dependency lock file. A constraint like `~> 0.1` also permits future 0.x releases that may contain breaking changes.
 
 ## Provider coverage
 
 The provider reads and writes Stalwart's `x:` objects through `POST /jmap`. Terraform compares the server's current settings with your configuration to detect drift.
 
-Browse the generated [resources](docs/resources/) and [data sources](docs/data-sources/) for accounts, directories, storage, security, mail delivery, spam filtering, DNS automation, telemetry and server settings. For the published provider, use the [v0.2.4 reference](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.4/docs).
+Browse the 230 generated [resources](docs/resources/) and 320 [data sources](docs/data-sources/) for accounts, directories, storage, security, mail delivery, spam filtering, DNS automation, telemetry and server settings. For the published provider, use the [v0.2.4 reference](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.4/docs).
 
 ### Spam filter lists
 
@@ -38,10 +61,10 @@ Use an existing deliverable address for a spam trap. Adding the entry does not c
 - Server settings such as `stalwart_http` or `stalwart_imap` are singletons: they always exist on the server, so creating the resource adopts the current settings, and destroying it only removes the resource from state.
 - Creating a non-singleton resource whose primary key (for example a user email or a domain name) already exists on the server adopts that object instead of failing: it is updated to match the configuration and its id is recorded in state, with a warning. This covers accounts that Stalwart creates by itself when a directory user logs in before Terraform manages them.
 - Backend choices are variant unions. Singleton unions such as `stalwart_data_store` take a `type` attribute (for example `PostgreSql`), while multi-instance unions map to one resource per variant, such as `stalwart_directory_ldap` or `stalwart_dns_server_cloudflare`.
-- Secret values are marked sensitive. The server returns them masked (`****`) on reads, and the provider keeps the configured value in state instead of the mask.
+- The provider preserves the configured value in state when Stalwart masks a secret as `****`. Leave `stalwart_system_settings.include_secrets` disabled to keep credentials out of management API responses.
 - Stalwart persists settings changes without applying them to the running server. The provider therefore triggers the matching reload action (`ReloadSettings`, `ReloadTlsCertificates`, `ReloadBlockedIps` or `ReloadLookupStores`) after each apply, with coalescing so parallel applies do not cause redundant reloads. Directory-backed resources such as users, domains and roles take effect immediately and never trigger a reload. Set `auto_reload = false` on the provider to manage reloads yourself.
-- Every resource has a matching data source with the same name, looked up by `id` or, where the object has one, by `name`. Plural data sources such as `stalwart_domains` list all identifiers of a type. Read-only runtime objects that are deliberately not resources are also available as data sources: `stalwart_queued_message`, `stalwart_task`, `stalwart_log`, `stalwart_metric`, `stalwart_archived_item`, `stalwart_cluster_node`, `stalwart_api_key`, `stalwart_app_password`, the DMARC/TLS/ARF report objects and their plural forms. Secrets read through data sources stay masked as `****`.
-- The provider checks required attributes at plan time. Stalwart validates additional constraints when you apply.
+- Every resource has a matching data source with the same name, looked up by `id` or, where the object has one, by `name`. Plural data sources such as `stalwart_domains` list all identifiers of a type. Read-only runtime objects that are deliberately not resources are also available as data sources: `stalwart_queued_message`, `stalwart_task`, `stalwart_log`, `stalwart_metric`, `stalwart_archived_item`, `stalwart_cluster_node`, `stalwart_api_key`, `stalwart_app_password`, the DMARC/TLS/ARF report objects and their plural forms. By default Stalwart masks secrets in data source responses as `****`.
+- The provider checks required attributes at plan time. Stalwart validates additional constraints, including variant-specific fields, when you apply.
 
 ## Keeping secrets out of state
 
@@ -74,14 +97,14 @@ Two mechanisms keep secret values out of the Terraform state file:
 
 ## Using the provider
 
-This example uses the published provider for Stalwart v0.16.17.
+The example below targets Stalwart 1.x with provider v0.3.0. Until the release is published, use a local development build to test 1.x. For Stalwart 0.16, use the [v0.2.4 example](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.4/examples/provider) and pin `~> 0.2.4`.
 
 ```hcl
 terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "~> 0.2.4"
+      version = "~> 0.3.0"
     }
   }
 }
@@ -111,7 +134,7 @@ Credentials may also come from the environment, using the same variables as `sta
 
 Stalwart publishes a machine-readable description of its configuration at `GET /api/schema`. [schema/version](schema/version) selects the checked-in snapshot for generation and the default Docker acceptance server. Older snapshots remain available for comparison.
 
-To refresh the selected snapshot from a running server, use the matching Stalwart version.
+The [Stalwart release sources](https://github.com/stalwartlabs/stalwart/tree/v1.3.1/resources/schema) include the compressed schema and its checksum. To refresh the selected snapshot from a running server, use the matching Stalwart version.
 
 ```sh
 make schema STALWART_URL=https://mail.example.com STALWART_USER=admin STALWART_PASSWORD=... STALWART_VERSION="$(cat schema/version)"

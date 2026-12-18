@@ -18,12 +18,82 @@ Configures calendar scheduling, iTIP messaging, and HTTP RSVP settings. This sin
 ### Read-Only
 
 - `auto_add_invitations` (Boolean) Automatically adds incoming invitations to the user's calendar.
-- `email_template` (String) Specifies the HTML template used for rendering iMIP invitations. Requires an Enterprise license.
+- `booking_approval_window` (Number) Default time hosts have to answer a request that needs approval
+- `booking_code_attempts` (Number) Wrong verification codes accepted before a new code is needed
+- `booking_code_expiry` (Number) How long an email verification code stays valid
+- `booking_enable` (Boolean) Enables public booking pages
+- `booking_from_local_part` (String) Local part of the sender address of booking emails, combined with the domain of the booking profile
+- `booking_from_name` (String) Sender name of booking emails. When empty, the brand display name, then the host name is used.
+- `booking_hold_duration` (Number) How long a chosen time is held while the visitor fills in the form
+- `booking_link_expiry` (Number) How long an email confirmation link stays valid. Unconfirmed requests then expire; their record is kept for the retention period, or deleted when the page already keeps many expired records.
+- `booking_max_guests` (Number) Maximum guests a booker may invite
+- `booking_max_horizon` (Number) How far into the future any booking page can be booked
+- `booking_max_questions` (Number) Maximum questions on a booking form
+- `booking_max_seats` (Number) Maximum seats of a group session
+- `booking_max_slot_range` (Number) Longest period of open times returned by one request
+- `booking_reschedule_request_expiry` (Number) How long a booker has to pick a new time after the host asks to reschedule, and never past the original start. The booking is then cancelled on the host's behalf.
+- `booking_slug_grace_period` (Number) How long an old profile link name keeps redirecting after it is changed
+- `captcha_difficulty` (Number) Difficulty of the proof-of-work check, in leading zero bits
+- `captcha_mode` (String) When visitors must solve a proof-of-work check
+- `default_video_provider_id` (String) Video provider used when a booking page or poll asks for the default video room and neither the account nor its tenant sets a usable one (enabled and available to the account)
 - `enable` (Boolean) Enables the scheduling features for calendar events, allowing users to send and receive invitations
 - `http_rsvp_enable` (Boolean) Enables the HTTP RSVP feature for calendar invitations, allowing users to respond via a web interface.
 - `http_rsvp_link_expiry` (Number) Sets the expiration duration for HTTP RSVP links, after which they will no longer be valid.
-- `http_rsvp_template` (String) Replaces the built-in HTTP RSVP page. The document is served verbatim and is responsible for calling the /api/calendar/rsvp endpoint itself. Requires an Enterprise license.
-- `http_rsvp_url` (String) Specifies a custom URL for the HTTP RSVP endpoint, where users can respond to calendar invitations.
 - `id` (String) Always `singleton`.
 - `max_itip_size` (Number) Sets the maximum iCalendar object size for incoming iTIP messages.
 - `max_recipients` (Number) Sets the maximum number of recipients for outbound iTIP messages.
+- `page_write_rate_limit` (Attributes) Maximum bookings, votes and comments per booking page or poll (see [below for nested schema](#nestedatt--page_write_rate_limit))
+- `poll_code_attempts` (Number) Wrong verification codes accepted before a new code is needed
+- `poll_code_expiry` (Number) How long a voter verification code stays valid
+- `poll_enable` (Boolean) Enables group polls. When off, the public poll pages are not available and new polls and invitations are refused; existing polls stay manageable.
+- `poll_follow_interval` (Number) Minimum time between update emails to a participant following a poll, and between vote digests to organizers
+- `poll_from_local_part` (String) Local part of the sender address of poll emails, combined with the organizer's domain
+- `poll_from_name` (String) Sender name of poll emails. When empty, the brand display name, then the organizer name is used.
+- `poll_max_comments` (Number) Maximum comments per poll; the oldest are dropped beyond it
+- `poll_max_grid_range` (Number) Longest date range of an availability grid, at most 62 days
+- `poll_max_invitations_per_day` (Number) Maximum poll invitations an account can send per day
+- `poll_max_invitations_per_poll` (Number) Maximum invitations per poll
+- `poll_max_options` (Number) Maximum options per poll
+- `poll_max_participants` (Number) Maximum responses per poll
+- `poll_pending_vote_expiry` (Number) How long a vote waiting for email confirmation is kept
+- `public_link_key` (Attributes) Key that signs and encrypts the links of booking, poll and RSVP pages, generated at first start. Changing it invalidates every link already sent. (see [below for nested schema](#nestedatt--public_link_key))
+- `public_url` (String) Base URL of the public booking, poll and RSVP pages, and of the links in their emails. When empty, the default hostname is used.
+- `read_rate_limit` (Attributes) Maximum page and open-time requests per IP address (see [below for nested schema](#nestedatt--read_rate_limit))
+- `write_rate_limit` (Attributes) Maximum bookings, votes, comments and reports per IP address (see [below for nested schema](#nestedatt--write_rate_limit))
+
+<a id="nestedatt--page_write_rate_limit"></a>
+### Nested Schema for `page_write_rate_limit`
+
+Read-Only:
+
+- `count` (Number) Count
+- `period` (Number) Period
+
+
+<a id="nestedatt--public_link_key"></a>
+### Nested Schema for `public_link_key`
+
+Read-Only:
+
+- `file_path` (String) File path to read the secret from
+- `secret` (String, Sensitive) Password or secret value
+- `type` (String) Variant discriminator.
+- `variable_name` (String) Environment variable name to read the secret from
+
+
+<a id="nestedatt--read_rate_limit"></a>
+### Nested Schema for `read_rate_limit`
+
+Read-Only:
+
+- `count` (Number) Count
+- `period` (Number) Period
+
+
+<a id="nestedatt--write_rate_limit"></a>
+### Nested Schema for `write_rate_limit`
+
+Read-Only:
+
+- `count` (Number) Count
+- `period` (Number) Period

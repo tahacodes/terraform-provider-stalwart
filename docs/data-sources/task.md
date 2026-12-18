@@ -26,6 +26,7 @@ Represents a background task scheduled for execution.
 - `account_id` (String) Identifier of the account associated with this task
 - `account_name` (String) Name of the account to be destroyed
 - `account_type` (String) Type of the deleted account (user or group)
+- `action` (String) What the task does
 - `alarm_id` (Number) Identifier of the calendar alarm associated with this task
 - `archived_item_type` (String) Type of the archived item associated with the blob
 - `archived_until` (String) Timestamp until which the archived item will be deleted permanently if not restored
@@ -48,12 +49,15 @@ Represents a background task scheduled for execution.
 - `object_type` (String) Type of the shared item
 - `on_success_renew_certificate` (Boolean) Whether to automatically renew the domain's TLS certificate using ACME after successfully updating DNS records
 - `recurrence_id` (Number) Recurrence identifier for the alarm, if applicable
+- `reminder` (String) Key of the reminder in the booking page's reminders
 - `report_id` (String) Identifier for the DMARC aggregate report associated with this task
 - `shard_index` (Number) Index of the shard to perform maintenance on, if applicable for the maintenance type
+- `start` (String) Start of the meeting the reminder was scheduled for; a moved meeting makes the task obsolete
 - `status` (Attributes) Current status of the task (see [below for nested schema](#nestedatt--status))
 - `target_account_id` (String) Account that receives the alarm when it is not the owner of the event
 - `tenant_id` (String) Identifier of the tenant to be maintained
 - `thread_name` (String) Name of the thread to be merged
+- `timeout` (String) What the booking was waiting for
 - `type` (String) Variant discriminator.
 - `update_records` (Set of String) Which DNS records should be updated for the domain as part of this task
 - `window_end` (String) End of the aggregation window whose reports this task creates

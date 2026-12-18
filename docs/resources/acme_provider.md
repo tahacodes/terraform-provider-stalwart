@@ -18,13 +18,13 @@ Defines an ACME provider for automatic TLS certificate management.
 ### Required
 
 - `contact` (Set of String) Contact email address, which is used for important communications regarding your ACME account and certificates
+- `description` (String) A name for this provider, used to identify it when selecting it for a domain
 
 ### Optional
 
 > **NOTE**: [Write-only arguments](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments) are supported in Terraform 1.11 and later.
 
 - `challenge_type` (String) The ACME challenge type used to validate domain ownership
-- `description` (String) A name for this provider, used to identify it when selecting it for a domain
 - `directory` (String) The URL of the ACME directory endpoint
 - `eab_hmac_key` (String, Sensitive) The External Account Binding (EAB) HMAC key
 - `eab_hmac_key_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only variant of `eab_hmac_key`. The value is sent to the server but never stored in state. Set `eab_hmac_key_wo_version` and change it to roll the secret. Requires Terraform 1.11 or later.

@@ -35,8 +35,10 @@ Configures data retention policies, expunge schedules, and archival settings. Th
 - `expunge_share_notify_after` (Number) Specifies the duration for which the JMAP share notification history is retained before it is automatically purged.
 - `expunge_submissions_after` (Number) How long to keep sent e-mail submissions before auto-expunging
 - `expunge_trash_after` (Number) How long to keep messages in the Trash and Junk Mail folders before auto-expunging
+- `hold_bookings_for` (Number) How long booking records (booker details, answers, manage links) are kept after the meeting ends. The calendar event stays in the host calendar. When empty, records are kept until deleted.
 - `hold_metrics_for` (Number) How long to keep metrics history before it is permanently deleted. Requires an Enterprise license.
 - `hold_mta_reports_for` (Number) The duration for which MTA reports should be stored before being deleted, or None to disable storage
+- `hold_polls_for` (Number) How long polls and their responses are kept after the poll is closed or cancelled, or after the end of the meeting once a time is chosen. Open polls are kept. When empty, polls are kept until deleted.
 - `hold_traces_for` (Number) How long to keep message delivery history before it is permanently deleted. Requires an Enterprise license.
 - `max_changes_history` (Number) How many changes to keep in the history for each account. This is used to determine the changes that have occurred since the last time the client requested changes.
 - `metrics_collection_interval` (Attributes) Specifies how often to collect metrics history. Requires an Enterprise license. (see [below for nested schema](#nestedatt--metrics_collection_interval))

@@ -17,6 +17,7 @@ Defines an AI model endpoint used by AI-assisted features such as the spam class
 
 ### Required
 
+- `model` (String) Model identifier sent to the provider
 - `name` (String) Short name used to reference this model
 
 ### Optional
@@ -28,7 +29,6 @@ Defines an AI model endpoint used by AI-assisted features such as the spam class
 - `logprobs` (Boolean) Whether to request token log probabilities and use them as the classifier confidence
 - `max_concurrent_requests` (Number) Maximum number of requests sent to this model at the same time
 - `max_output_tokens` (Number) Maximum number of tokens the model may generate, including reasoning tokens. The spam classifier uses its own smaller limit.
-- `model` (String) Model identifier sent to the provider
 - `rate_limit` (Attributes) Maximum number of requests sent to this model within the rate period, spaced evenly. When empty, no rate limit is applied. (see [below for nested schema](#nestedatt--rate_limit))
 - `reasoning` (String) Reasoning effort requested from the model
 - `temperature` (Number) Sampling temperature. When empty, the parameter is omitted and the provider default is used.

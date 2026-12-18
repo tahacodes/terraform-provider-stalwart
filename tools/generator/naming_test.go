@@ -6,6 +6,8 @@ func TestResourceName(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]string{
+		"OAuthGrant":         "oauth_grant",
+		"OAuthClient":        "oauth_client",
 		"MtaSts":             "mta_sts",
 		"DnsServer":          "dns_server",
 		"AiModel":            "ai_model",

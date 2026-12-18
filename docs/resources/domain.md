@@ -40,6 +40,7 @@ resource "stalwart_domain" "example" {
 - `aliases` (Set of String) List of additional domain names that are aliases of this domain
 - `allow_relaying` (Boolean) Whether to allow relaying for non-local recipients, useful in split delivery scenarios
 - `allow_scim_provisioning` (Boolean) Whether external SCIM clients may provision accounts in this domain. When enabled, SCIM becomes authoritative for accounts in this domain and just-in-time directory provisioning no longer modifies them Requires an Enterprise license.
+- `branding` (Attributes) Branding of this domain's login and public pages and of the emails of its accounts; empty fields use the tenant and server branding (see [below for nested schema](#nestedatt--branding))
 - `catch_all_address` (String) Catch-all email address that receives messages addressed to unknown local recipients
 - `certificate_management` (Attributes) Whether TLS certificates for this domain are managed manually or automatically by an ACME provider (see [below for nested schema](#nestedatt--certificate_management))
 - `description` (String) Description of the domain
@@ -47,8 +48,8 @@ resource "stalwart_domain" "example" {
 - `dkim_management` (Attributes) Whether DKIM keys for this domain are managed manually or automatically by the server (see [below for nested schema](#nestedatt--dkim_management))
 - `dns_management` (Attributes) Whether DNS records for this domain are managed manually or automatically by a DNS provider (see [below for nested schema](#nestedatt--dns_management))
 - `enable` (Boolean) Whether this domain is enabled
-- `logo` (String) URL or base64-encoded image representing the domain Requires an Enterprise license.
 - `member_tenant_id` (String) Identifier for the tenant this domain belongs to Requires an Enterprise license.
+- `public_hostname` (String) Host name that serves this domain's public pages, such as booking and poll pages, for example pages.example.com. Links on it omit the domain.
 - `report_address_uri` (String) Email address to receive DMARC, TLS-RPT and CAA reports for this domain, or null to not receive reports
 - `sub_addressing` (Attributes) Whether sub-addressing (plus addressing) is enabled for the domain (see [below for nested schema](#nestedatt--sub_addressing))
 
@@ -57,6 +58,59 @@ resource "stalwart_domain" "example" {
 - `created_at` (String) Creation date of the domain
 - `dns_zone_file` (String) Current DNS zone data for the domain
 - `id` (String) Server-assigned identifier.
+
+<a id="nestedatt--branding"></a>
+### Nested Schema for `branding`
+
+Optional:
+
+- `accent_color` (String) Accent colour of buttons, links and highlights in light mode and in emails. Text on it is black or white, whichever has the higher contrast. Requires an Enterprise license.
+- `accent_color_dark` (String) Accent colour in dark mode. When empty, a lighter shade of the light accent is used. Requires an Enterprise license.
+- `color_scheme` (String) Colour scheme of the public pages before the visitor picks one Requires an Enterprise license.
+- `cookie_notice` (String) Cookie notice shown on the first visit to a public page
+- `corners` (String) Corner style of buttons, inputs and cards Requires an Enterprise license.
+- `display_name` (String) Name shown in the brand bar, page titles and as the sender name of system emails Requires an Enterprise license.
+- `font` (String) Typeface of the public pages. Emails always use the system typeface. Requires an Enterprise license.
+- `footer_text` (String) Short text shown in the footer of public pages and emails, such as the company name and registration number
+- `hide_powered_by` (Boolean) Hide the Powered by Stalwart footer Requires an Enterprise license.
+- `icon` (String) URL or base64-encoded square PNG used as the favicon and as the logo in emails, at least 128x128 pixels and up to 64 KB. When empty, it is derived from the logo on pages and the built-in icon is used in emails. Requires an Enterprise license.
+- `links` (Attributes List) Links shown in the footer and about page of public pages and in email footers, such as the privacy notice, imprint, terms or support. When empty, the links of the level above are used. (see [below for nested schema](#nestedatt--branding--links))
+- `logo` (String) URL or base64-encoded logo for light backgrounds (PNG, JPEG, WebP or SVG, up to 256 KB) Requires an Enterprise license.
+- `logo_dark` (String) URL or base64-encoded logo for dark backgrounds. When empty, the light logo is used. Requires an Enterprise license.
+- `translations` (Attributes Map) Display name, footer text and cookie notice in other languages. Visitors and email recipients get the translation of their language, then of another region of it, then the fields above. Each translated field follows the access of its field. (see [below for nested schema](#nestedatt--branding--translations))
+
+<a id="nestedatt--branding--links"></a>
+### Nested Schema for `branding.links`
+
+Optional:
+
+- `kind` (String) What the link points to; decides its default label and where it is shown
+- `label` (String) Label shown to visitors. When empty, the default label of the kind is used.
+- `text` (String) Text shown on the public about page instead of, or in addition to, the link
+- `translations` (Attributes Map) Label, address and text in other languages, chosen like the brand translations; empty fields use the values above (see [below for nested schema](#nestedatt--branding--links--translations))
+- `url` (String) Address of the page. Use mailto: for contact addresses. A link needs an address, a text or both.
+
+<a id="nestedatt--branding--links--translations"></a>
+### Nested Schema for `branding.links.translations`
+
+Optional:
+
+- `label` (String) Label shown to visitors
+- `text` (String) Text shown on the public about page
+- `url` (String) Address of the page in this language
+
+
+
+<a id="nestedatt--branding--translations"></a>
+### Nested Schema for `branding.translations`
+
+Optional:
+
+- `cookie_notice` (String) Cookie notice
+- `display_name` (String) Display name Requires an Enterprise license.
+- `footer_text` (String) Footer text
+
+
 
 <a id="nestedatt--certificate_management"></a>
 ### Nested Schema for `certificate_management`

@@ -17,11 +17,31 @@ Calendar preferences of an account, such as the working hours published in free/
 
 ### Optional
 
+- `default_video_provider_id` (String) Video provider used when a booking page or poll asks for the default video room. When empty, disabled or no longer available to the account, the tenant's default provider is used, then the server's.
+- `poll_defaults` (Attributes) Settings new polls start with; each poll keeps its own copy (see [below for nested schema](#nestedatt--poll_defaults))
 - `working_hours` (Attributes) Weekly working hours; time outside them is shown as unavailable in free/busy answers (see [below for nested schema](#nestedatt--working_hours))
 
 ### Read-Only
 
 - `id` (String) Server-assigned identifier.
+
+<a id="nestedatt--poll_defaults"></a>
+### Nested Schema for `poll_defaults`
+
+Optional:
+
+- `allow_comments` (Boolean) Let participants comment
+- `allow_if_need_be` (Boolean) Let participants answer If need be, besides Yes and No
+- `blank_is_no` (Boolean) Count unanswered options as No
+- `calendar_id` (String) Calendar where events of finalized polls are stored. When empty, the default calendar is used.
+- `edit_policy` (String) Whether voters can change their own response, no response at all, or any response (useful on a shared device)
+- `notify_comments` (Boolean) Tell organizers about new comments
+- `notify_votes` (String) Whether organizers get an email for every new or changed vote, a digest at most once per follow interval, or nothing
+- `participation` (String) Whether anyone with the poll link can vote, or only invited participants
+- `reminder_before` (Number) Remind participants who have not voted this long before the deadline. When empty, no automatic reminder is sent.
+- `verify_email` (Boolean) Confirm voters' email addresses with a code before their vote counts
+- `voter_email` (String) Whether voters must give an email address, may give one, or are not asked
+
 
 <a id="nestedatt--working_hours"></a>
 ### Nested Schema for `working_hours`

@@ -17,7 +17,6 @@ Defines a masked email address for privacy protection.
 
 ### Optional
 
-- `account_id` (String) Identifier for the account this masked email address belongs to
 - `created_by` (String) The name of the client that created this email address. This will be set by the server automatically based on the credentials used to authenticate the request, e.g. "ACME Password Manager".
 - `description` (String) Description of the masked email address
 - `email_domain` (String) This is only used on create and otherwise ignored; if supplied, the server-assigned email will end with the given domain.
@@ -29,6 +28,7 @@ Defines a masked email address for privacy protection.
 
 ### Read-Only
 
+- `account_id` (String) Identifier for the account this masked email address belongs to
 - `created_at` (String) The date-time the email address was created.
 - `email` (String) The masked email address
 - `id` (String) Server-assigned identifier.

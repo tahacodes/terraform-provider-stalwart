@@ -30,5 +30,45 @@ Represents a queued email message pending delivery.
 - `priority` (Number) Message priority from the MT-PRIORITY parameter (RFC 6710); higher values mean higher priority
 - `received_from_ip` (String) IP address of the client that submitted the message
 - `received_via_port` (Number) Local port on which the message was received
+- `recipients` (Attributes Map) List of envelope recipients and their delivery status (see [below for nested schema](#nestedatt--recipients))
 - `return_path` (String) Envelope sender address (MAIL FROM)
 - `size` (Number) Size of the message in bytes
+
+<a id="nestedatt--recipients"></a>
+### Nested Schema for `recipients`
+
+Read-Only:
+
+- `expires` (Attributes) Message expiry information for this recipient (see [below for nested schema](#nestedatt--recipients--expires))
+- `flags` (Set of String) Status flags for this recipient
+- `notify_count` (Number) Number of DSN notifications sent
+- `notify_due` (String) When the next DSN notification is scheduled
+- `orcpt` (String) Original recipient address (SMTP ORCPT parameter)
+- `queue_name` (String) Queue name for this recipient
+- `retry_count` (Number) Number of delivery attempts made
+- `retry_due` (String) When the next delivery attempt is scheduled
+- `status` (Attributes) Current delivery status (see [below for nested schema](#nestedatt--recipients--status))
+
+<a id="nestedatt--recipients--expires"></a>
+### Nested Schema for `recipients.expires`
+
+Read-Only:
+
+- `expires_at` (String) Absolute time when the message expires
+- `expires_attempts` (Number) Maximum number of delivery attempts before the message expires
+- `type` (String) Variant discriminator.
+
+
+<a id="nestedatt--recipients--status"></a>
+### Nested Schema for `recipients.status`
+
+Read-Only:
+
+- `error_command` (String) SMTP command that triggered an unexpected response
+- `error_message` (String) Detailed error message
+- `error_type` (String) Type of delivery error encountered
+- `response_code` (Number) SMTP response code from the remote server
+- `response_enhanced` (String) SMTP enhanced status code (e.g., "4.7.1")
+- `response_hostname` (String) Hostname of the remote server that responded
+- `response_message` (String) SMTP response message from the remote server
+- `type` (String) Variant discriminator.

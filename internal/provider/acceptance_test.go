@@ -37,18 +37,21 @@ func TestAccRoleLifecycle(t *testing.T) {
 			{
 				Config: `
 resource "stalwart_role" "test" {
-  description = "created by acceptance test"
+  description         = "created by acceptance test"
+  enabled_permissions = ["imapMetadataGet", "jmapMetadataPrivate", "sysOAuthGrantQuery"]
 }
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("stalwart_role.test", "description", "created by acceptance test"),
 					resource.TestCheckResourceAttrSet("stalwart_role.test", "id"),
+					resource.TestCheckTypeSetElemAttr("stalwart_role.test", "enabled_permissions.*", "sysOAuthGrantQuery"),
 				),
 			},
 			{
 				Config: `
 resource "stalwart_role" "test" {
-  description = "updated by acceptance test"
+  description         = "updated by acceptance test"
+  enabled_permissions = ["imapMetadataGet", "jmapMetadataPrivate", "sysOAuthGrantQuery"]
 }
 `,
 				Check: resource.TestCheckResourceAttr("stalwart_role.test", "description", "updated by acceptance test"),
@@ -157,6 +160,7 @@ resource "stalwart_user" "test" {
   aliases = [
     {
       name      = "acctest-alias"
+      enable    = true
       domain_id = stalwart_domain.test.id
     },
   ]
@@ -166,6 +170,7 @@ resource "stalwart_user" "test" {
 					resource.TestCheckResourceAttr("stalwart_user.test", "email_address", "acctest-user@acctest-users.com"),
 					resource.TestCheckResourceAttr("stalwart_user.test", "aliases.#", "1"),
 					resource.TestCheckResourceAttr("stalwart_user.test", "aliases.0.name", "acctest-alias"),
+					resource.TestCheckResourceAttr("stalwart_user.test", "aliases.0.enable", "true"),
 				),
 			},
 			{
@@ -185,6 +190,7 @@ resource "stalwart_user" "test" {
   aliases = [
     {
       name      = "acctest-alias"
+      enable    = true
       domain_id = stalwart_domain.test.id
     },
     {
@@ -305,6 +311,11 @@ resource "stalwart_network_listener" "test" {
   bind     = ["127.0.0.1:12525"]
 }
 
+resource "stalwart_mta_route_relay" "test" {
+  name = "acctest-relay"
+  host = "smtp.example.net"
+}
+
 resource "stalwart_web_hook" "test" {
   url = "https://hooks.example.com/stalwart"
 }
@@ -317,6 +328,7 @@ resource "stalwart_memory_lookup_key" "test" {
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttrSet("stalwart_network_listener.test", "id"),
 					resource.TestCheckResourceAttrSet("stalwart_web_hook.test", "id"),
+					resource.TestCheckResourceAttr("stalwart_mta_route_relay.test", "host", "smtp.example.net"),
 					resource.TestCheckResourceAttrSet("stalwart_memory_lookup_key.test", "id"),
 				),
 			},
@@ -383,6 +395,7 @@ func TestAccDomainWithUnions(t *testing.T) {
 				Config: `
 resource "stalwart_domain" "test" {
   name        = "acctest-provider.com"
+  enable      = true
   description = "created by acceptance test"
 
   dkim_management = {
@@ -392,6 +405,7 @@ resource "stalwart_domain" "test" {
 `,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("stalwart_domain.test", "name", "acctest-provider.com"),
+					resource.TestCheckResourceAttr("stalwart_domain.test", "enable", "true"),
 					resource.TestCheckResourceAttr("stalwart_domain.test", "dkim_management.type", "Manual"),
 					resource.TestCheckResourceAttrSet("stalwart_domain.test", "id"),
 				),

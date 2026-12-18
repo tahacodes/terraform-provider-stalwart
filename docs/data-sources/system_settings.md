@@ -27,6 +27,8 @@ Configures core server settings including hostname and network services. This si
 - `max_connections` (Number) The default maximum number of concurrent connections per listener, used by listeners that do not set their own limit
 - `provider_info` (Map of String) Information about the provider to advertise in auto configuration services.
 - `proxy_trusted_networks` (Set of String) Enable proxy protocol for connections from these networks
+- `services` (Attributes Map) List of services to advertise in DNS and auto configuration services (see [below for nested schema](#nestedatt--services))
+- `tenant_trusted_destinations` (Set of String) IP addresses, networks (CIDR) and host names that objects owned by a tenant (DNS servers, ACME providers, OpenID Connect directories, video providers and branding images) may connect to even when they are private. An object is trusted when the host it is configured with is an IP address covered by a listed address or network, or exactly a listed host name; subdomains and names that resolve into a listed network do not match. Trusted objects may connect to their configured destination, and every further request they make (redirects, discovered endpoints, host name resolution) must reach a listed destination or a public address. Outside this list, tenant-owned objects can only reach public addresses Requires an Enterprise license.
 
 <a id="nestedatt--mail_exchangers"></a>
 ### Nested Schema for `mail_exchangers`
@@ -35,3 +37,12 @@ Read-Only:
 
 - `hostname` (String) The hostname of the mail exchanger, or null to use the default hostname
 - `priority` (Number) The priority of the mail exchanger, lower values are preferred. Mail exchangers with the same priority will be selected randomly.
+
+
+<a id="nestedatt--services"></a>
+### Nested Schema for `services`
+
+Read-Only:
+
+- `cleartext` (Boolean) Whether to advertise the service as available without TLS encryption. This does not affect whether the service actually accepts cleartext connections, which is configured separately for each network listener.
+- `hostname` (String) The hostname of the service, or null to use the server's default hostname

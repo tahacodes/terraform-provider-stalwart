@@ -904,6 +904,226 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Identifier of the object.",
 					Required:            true,
 				},
+				"channel": schema.SingleNestedAttribute{
+					MarkdownDescription: "Where the alert notification is sent. Create several alerts with the same condition to notify more than one channel.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"allow_invalid_certs": schema.BoolAttribute{
+							MarkdownDescription: "Whether to allow invalid SSL certificates",
+							Computed:            true,
+						},
+						"app_token": schema.SingleNestedAttribute{
+							MarkdownDescription: "Token of the Gotify application that posts the message",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"body": schema.StringAttribute{
+							MarkdownDescription: "The body of the email",
+							Computed:            true,
+						},
+						"channel_ids": schema.SetAttribute{
+							MarkdownDescription: "IDs of the channels the bot was invited to, such as C0123456789",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"chat_ids": schema.SetAttribute{
+							MarkdownDescription: "Chat IDs, or @username of public channels, the bot posts to",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"format": schema.StringAttribute{
+							MarkdownDescription: "Payload format expected by the receiving service",
+							Computed:            true,
+						},
+						"from_address": schema.StringAttribute{
+							MarkdownDescription: "The email address of the sender",
+							Computed:            true,
+						},
+						"from_name": schema.StringAttribute{
+							MarkdownDescription: "The name of the sender",
+							Computed:            true,
+						},
+						"gateway_id": schema.StringAttribute{
+							MarkdownDescription: "Gateway that sends the message; a Twilio gateway with an SMS sender, or an HTTP SMS gateway",
+							Computed:            true,
+						},
+						"http_auth": schema.SingleNestedAttribute{
+							MarkdownDescription: "The type of HTTP authentication to use",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"bearer_token": schema.SingleNestedAttribute{
+									MarkdownDescription: "Bearer token for HTTP Bearer Authentication",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"secret": schema.SingleNestedAttribute{
+									MarkdownDescription: "Password for HTTP Basic Authentication",
+									Computed:            true,
+									Attributes: map[string]schema.Attribute{
+										"type": schema.StringAttribute{
+											MarkdownDescription: "Variant discriminator.",
+											Computed:            true,
+										},
+										"file_path": schema.StringAttribute{
+											MarkdownDescription: "File path to read the secret from",
+											Computed:            true,
+										},
+										"secret": schema.StringAttribute{
+											MarkdownDescription: "Password or secret value",
+											Computed:            true,
+											Sensitive:           true,
+										},
+										"variable_name": schema.StringAttribute{
+											MarkdownDescription: "Environment variable name to read the secret from",
+											Computed:            true,
+										},
+									},
+								},
+								"username": schema.StringAttribute{
+									MarkdownDescription: "Username for HTTP Basic Authentication",
+									Computed:            true,
+								},
+							},
+						},
+						"http_headers": schema.MapAttribute{
+							MarkdownDescription: "Additional headers to include in HTTP requests",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"message": schema.StringAttribute{
+							MarkdownDescription: "Text of the message",
+							Computed:            true,
+						},
+						"region": schema.StringAttribute{
+							MarkdownDescription: "Region of the PagerDuty account",
+							Computed:            true,
+						},
+						"room_ids": schema.SetAttribute{
+							MarkdownDescription: "Room IDs or aliases the account has joined",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"routing_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Integration key of an Events API v2 integration",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"severity": schema.StringAttribute{
+							MarkdownDescription: "Severity, mapped to the ntfy priority",
+							Computed:            true,
+						},
+						"signature_key": schema.SingleNestedAttribute{
+							MarkdownDescription: "Key that signs the request body with HMAC-SHA256 in the X-Signature header. When empty, requests are not signed.",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"subject": schema.StringAttribute{
+							MarkdownDescription: "The subject of the email",
+							Computed:            true,
+						},
+						"timeout": schema.Int64Attribute{
+							MarkdownDescription: "Timeout for HTTP requests",
+							Computed:            true,
+						},
+						"title": schema.StringAttribute{
+							MarkdownDescription: "Title of the notification",
+							Computed:            true,
+						},
+						"to": schema.SetAttribute{
+							MarkdownDescription: "The email address of the recipient(s)",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"topic": schema.StringAttribute{
+							MarkdownDescription: "Topic the notification is published to",
+							Computed:            true,
+						},
+						"url": schema.StringAttribute{
+							MarkdownDescription: "Incoming webhook address",
+							Computed:            true,
+						},
+					},
+				},
 				"condition": schema.SingleNestedAttribute{
 					MarkdownDescription: "The condition that triggers the alert.",
 					Computed:            true,
@@ -927,37 +1147,6 @@ var generatedDataSources = []dataSourceDescriptor{
 									},
 								},
 							},
-						},
-					},
-				},
-				"email_alert": schema.SingleNestedAttribute{
-					MarkdownDescription: "Email notification settings",
-					Computed:            true,
-					Attributes: map[string]schema.Attribute{
-						"type": schema.StringAttribute{
-							MarkdownDescription: "Variant discriminator.",
-							Computed:            true,
-						},
-						"body": schema.StringAttribute{
-							MarkdownDescription: "The body of the email",
-							Computed:            true,
-						},
-						"from_address": schema.StringAttribute{
-							MarkdownDescription: "The email address of the sender",
-							Computed:            true,
-						},
-						"from_name": schema.StringAttribute{
-							MarkdownDescription: "The name of the sender",
-							Computed:            true,
-						},
-						"subject": schema.StringAttribute{
-							MarkdownDescription: "The subject of the email",
-							Computed:            true,
-						},
-						"to": schema.SetAttribute{
-							MarkdownDescription: "The email address of the recipient(s)",
-							Computed:            true,
-							ElementType:         types.StringType,
 						},
 					},
 				},
@@ -4312,6 +4501,1240 @@ var generatedDataSources = []dataSourceDescriptor{
 		},
 	},
 	{
+		Name:     "booking",
+		JMAPType: "x:Booking",
+		Schema: schema.Schema{
+			MarkdownDescription: "A booking made on a booking page: an appointment or a group seat.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"account_id": schema.StringAttribute{
+					MarkdownDescription: "Account that owns the booking page",
+					Computed:            true,
+				},
+				"answers": schema.ListNestedAttribute{
+					MarkdownDescription: "Answers to the page questions",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"key": schema.StringAttribute{
+								MarkdownDescription: "Key of the question",
+								Computed:            true,
+							},
+							"values": schema.SetAttribute{
+								MarkdownDescription: "Answer values; several for multiple-choice questions",
+								Computed:            true,
+								ElementType:         types.StringType,
+							},
+						},
+					},
+				},
+				"booker_email": schema.StringAttribute{
+					MarkdownDescription: "Booker's email address",
+					Computed:            true,
+				},
+				"booker_name": schema.StringAttribute{
+					MarkdownDescription: "Booker's name",
+					Computed:            true,
+				},
+				"booker_phone": schema.StringAttribute{
+					MarkdownDescription: "Booker's phone number",
+					Computed:            true,
+				},
+				"calendar_id": schema.StringAttribute{
+					MarkdownDescription: "Calendar holding the meeting event",
+					Computed:            true,
+				},
+				"cancellation": schema.SingleNestedAttribute{
+					MarkdownDescription: "Who cancelled and why",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"at": schema.StringAttribute{
+							MarkdownDescription: "When it was cancelled",
+							Computed:            true,
+						},
+						"by": schema.StringAttribute{
+							MarkdownDescription: "Who cancelled",
+							Computed:            true,
+						},
+						"message": schema.StringAttribute{
+							MarkdownDescription: "Note added",
+							Computed:            true,
+						},
+						"reason": schema.StringAttribute{
+							MarkdownDescription: "Reason chosen",
+							Computed:            true,
+						},
+					},
+				},
+				"conference": schema.SingleNestedAttribute{
+					MarkdownDescription: "Video meeting room of the booking",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"external_id": schema.StringAttribute{
+							MarkdownDescription: "Meeting identifier at the provider, used to update or delete the meeting",
+							Computed:            true,
+						},
+						"host_url": schema.StringAttribute{
+							MarkdownDescription: "Host or moderator link returned by the provider",
+							Computed:            true,
+						},
+						"join_url": schema.StringAttribute{
+							MarkdownDescription: "Join link returned by a provider that creates meetings through its API",
+							Computed:            true,
+						},
+						"passcode": schema.StringAttribute{
+							MarkdownDescription: "Meeting passcode set by the provider",
+							Computed:            true,
+						},
+						"provider_id": schema.StringAttribute{
+							MarkdownDescription: "Provider that hosts the room. Empty for a fixed link.",
+							Computed:            true,
+						},
+						"room_id": schema.StringAttribute{
+							MarkdownDescription: "Random room identifier used to build the join links",
+							Computed:            true,
+						},
+						"url": schema.StringAttribute{
+							MarkdownDescription: "Fixed meeting link",
+							Computed:            true,
+						},
+					},
+				},
+				"consent_at": schema.StringAttribute{
+					MarkdownDescription: "When the booker accepted the consent text and terms",
+					Computed:            true,
+				},
+				"created_at": schema.StringAttribute{
+					MarkdownDescription: "When the record was created",
+					Computed:            true,
+				},
+				"effective_time_zone": schema.StringAttribute{
+					MarkdownDescription: "Time zone of the booking page's times, or the owner's time zone when the page is gone",
+					Computed:            true,
+				},
+				"email_reminders": schema.BoolAttribute{
+					MarkdownDescription: "The booker wants email reminders",
+					Computed:            true,
+				},
+				"end": schema.StringAttribute{
+					MarkdownDescription: "End of the meeting",
+					Computed:            true,
+				},
+				"event_account_id": schema.StringAttribute{
+					MarkdownDescription: "Account whose calendar holds the meeting event",
+					Computed:            true,
+				},
+				"event_etag": schema.StringAttribute{
+					MarkdownDescription: "Version of the meeting event when the booking last matched it",
+					Computed:            true,
+				},
+				"event_id": schema.StringAttribute{
+					MarkdownDescription: "Calendar event created for the meeting",
+					Computed:            true,
+				},
+				"event_uid": schema.StringAttribute{
+					MarkdownDescription: "iCalendar UID of the meeting event",
+					Computed:            true,
+				},
+				"generation": schema.Int64Attribute{
+					MarkdownDescription: "Manage-link generation; increasing it invalidates links sent earlier",
+					Computed:            true,
+				},
+				"guests": schema.SetAttribute{
+					MarkdownDescription: "Guests invited by the booker",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"history": schema.ListNestedAttribute{
+					MarkdownDescription: "What happened to the record, newest last",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"account_id": schema.StringAttribute{
+								MarkdownDescription: "Account that acted, for hosts and administrators",
+								Computed:            true,
+							},
+							"action": schema.StringAttribute{
+								MarkdownDescription: "What happened",
+								Computed:            true,
+							},
+							"actor": schema.StringAttribute{
+								MarkdownDescription: "Who did it",
+								Computed:            true,
+							},
+							"at": schema.StringAttribute{
+								MarkdownDescription: "When it happened",
+								Computed:            true,
+							},
+							"note": schema.StringAttribute{
+								MarkdownDescription: "Details",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"host_ids": schema.SetAttribute{
+					MarkdownDescription: "Hosts assigned to the meeting",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"host_message": schema.StringAttribute{
+					MarkdownDescription: "Message from the host when approving, declining or asking for a new time",
+					Computed:            true,
+				},
+				"host_note": schema.StringAttribute{
+					MarkdownDescription: "Private note of the hosts, never shown to the booker",
+					Computed:            true,
+				},
+				"locale": schema.StringAttribute{
+					MarkdownDescription: "Language the booker used; emails are sent in it",
+					Computed:            true,
+				},
+				"location": schema.SingleNestedAttribute{
+					MarkdownDescription: "Location the booker chose",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"key": schema.StringAttribute{
+							MarkdownDescription: "Key of the chosen location in the booking page's locations",
+							Computed:            true,
+						},
+						"value": schema.StringAttribute{
+							MarkdownDescription: "Address, phone number or text the booker entered, for location types that ask for one. Other location types show the page's current value.",
+							Computed:            true,
+						},
+					},
+				},
+				"my_rights": schema.SingleNestedAttribute{
+					MarkdownDescription: "What the caller may do with this record. Computed on every get, never stored.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"may_destroy": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may delete the record",
+							Computed:            true,
+						},
+						"may_reply": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may answer the host invitation of a booking page through hostReply, the only change a co-host can make",
+							Computed:            true,
+						},
+						"may_update": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may change the record",
+							Computed:            true,
+						},
+					},
+				},
+				"note": schema.StringAttribute{
+					MarkdownDescription: "Note from the booker",
+					Computed:            true,
+				},
+				"notify_booker": schema.BoolAttribute{
+					MarkdownDescription: "When a host creates the booking, send the booker the confirmation email and the calendar invitation. Read on create only; later changes notify the booker as usual.",
+					Computed:            true,
+				},
+				"page_id": schema.StringAttribute{
+					MarkdownDescription: "Booking page the record was made on; kept after the page is deleted",
+					Computed:            true,
+				},
+				"previous_start": schema.StringAttribute{
+					MarkdownDescription: "Start before the last reschedule",
+					Computed:            true,
+				},
+				"private_link": schema.StringAttribute{
+					MarkdownDescription: "Private link the booking was made with",
+					Computed:            true,
+				},
+				"purge_at": schema.StringAttribute{
+					MarkdownDescription: "When retention deletes the record: the end of the last meeting plus the retention period",
+					Computed:            true,
+				},
+				"reschedule_reason": schema.StringAttribute{
+					MarkdownDescription: "Reason given for the last reschedule",
+					Computed:            true,
+				},
+				"resource_ids": schema.SetAttribute{
+					MarkdownDescription: "Rooms or equipment booked for the meeting",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"source": schema.StringAttribute{
+					MarkdownDescription: "Who made the booking",
+					Computed:            true,
+				},
+				"start": schema.StringAttribute{
+					MarkdownDescription: "Start of the meeting",
+					Computed:            true,
+				},
+				"status": schema.StringAttribute{
+					MarkdownDescription: "Where the booking stands. Hosts approve, decline, ask for a new time or cancel by changing it.",
+					Computed:            true,
+				},
+				"suggested_times": schema.ListNestedAttribute{
+					MarkdownDescription: "New times the host suggested when asking the booker to reschedule",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"start": schema.StringAttribute{
+								MarkdownDescription: "Start time",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"time_zone": schema.StringAttribute{
+					MarkdownDescription: "Booker's time zone, used in emails",
+					Computed:            true,
+				},
+				"verified_at": schema.StringAttribute{
+					MarkdownDescription: "When the booker confirmed the email address",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "booking_page",
+		JMAPType: "x:BookingPage",
+		HasName:  true,
+		Schema: schema.Schema{
+			MarkdownDescription: "A bookable meeting type: what visitors can book, when, where, with whom and under which rules.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object. Set either `id` or `name`.",
+					Optional:            true,
+					Computed:            true,
+				},
+				"account_id": schema.StringAttribute{
+					MarkdownDescription: "Account that owns the page: a user or a group (team page). Resources are booked through resourceIds instead.",
+					Computed:            true,
+				},
+				"assigned_account_ids": schema.SetAttribute{
+					MarkdownDescription: "User and group accounts of the owner's tenant that receive a managed copy of this template. Copies start disabled until the assignee enables them.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"audience": schema.StringAttribute{
+					MarkdownDescription: "Who may open and book the page",
+					Computed:            true,
+				},
+				"availability": schema.SingleNestedAttribute{
+					MarkdownDescription: "When the page can be booked",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"book_over_patterns": schema.SetAttribute{
+							MarkdownDescription: "Events whose title contains one of these texts do not block slots",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"buffer_after": schema.Int64Attribute{
+							MarkdownDescription: "Free time kept after each meeting. When empty, no buffer is kept.",
+							Computed:            true,
+						},
+						"buffer_before": schema.Int64Attribute{
+							MarkdownDescription: "Free time kept before each meeting. When empty, no buffer is kept.",
+							Computed:            true,
+						},
+						"end_date": schema.StringAttribute{
+							MarkdownDescription: "Last bookable date",
+							Computed:            true,
+						},
+						"horizon": schema.Int64Attribute{
+							MarkdownDescription: "How far into the future visitors can book. When empty, the server maximum applies.",
+							Computed:            true,
+						},
+						"lock_time_zone": schema.StringAttribute{
+							MarkdownDescription: "Show times only in this zone, for in-person meetings",
+							Computed:            true,
+						},
+						"max_per_day": schema.Int64Attribute{
+							MarkdownDescription: "Maximum bookings of this page per day",
+							Computed:            true,
+						},
+						"max_per_month": schema.Int64Attribute{
+							MarkdownDescription: "Maximum bookings of this page per month",
+							Computed:            true,
+						},
+						"max_per_week": schema.Int64Attribute{
+							MarkdownDescription: "Maximum bookings of this page per week",
+							Computed:            true,
+						},
+						"minimum_notice": schema.Int64Attribute{
+							MarkdownDescription: "How far ahead a meeting must be booked. When empty, meetings can be booked up to the current time.",
+							Computed:            true,
+						},
+						"schedule": schema.StringAttribute{
+							MarkdownDescription: "Schedule of the owner's profile. When empty, the profile default schedule is used.",
+							Computed:            true,
+						},
+						"show_preferred_times": schema.BoolAttribute{
+							MarkdownDescription: "Mark free times next to the hosts' existing meetings as preferred, so booked days stay compact",
+							Computed:            true,
+						},
+						"slot_interval": schema.Int64Attribute{
+							MarkdownDescription: "Spacing of start times. When empty, the meeting length is used.",
+							Computed:            true,
+						},
+						"start_date": schema.StringAttribute{
+							MarkdownDescription: "First bookable date",
+							Computed:            true,
+						},
+						"target_calendar_id": schema.StringAttribute{
+							MarkdownDescription: "Calendar of the page owner the booked event is created in. When empty, the calendar of the booking profile is used. Busy time comes from every calendar included in availability.",
+							Computed:            true,
+						},
+					},
+				},
+				"category": schema.StringAttribute{
+					MarkdownDescription: "Group heading on team and profile pages, such as Consultations or Workshops",
+					Computed:            true,
+				},
+				"changes": schema.SingleNestedAttribute{
+					MarkdownDescription: "Self-service rescheduling and cancellation",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"allow_cancel": schema.BoolAttribute{
+							MarkdownDescription: "Let the booker cancel from the manage link",
+							Computed:            true,
+						},
+						"allow_reschedule": schema.BoolAttribute{
+							MarkdownDescription: "Let the booker reschedule from the manage link",
+							Computed:            true,
+						},
+						"cancel_reason": schema.StringAttribute{
+							MarkdownDescription: "Whether the booker gives a reason when cancelling",
+							Computed:            true,
+						},
+						"change_cutoff": schema.Int64Attribute{
+							MarkdownDescription: "Online changes are no longer possible this long before the start",
+							Computed:            true,
+						},
+					},
+				},
+				"confirmation": schema.SingleNestedAttribute{
+					MarkdownDescription: "Approval and what happens after booking",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"approval_window": schema.Int64Attribute{
+							MarkdownDescription: "How long hosts have to answer a request before it is released. When empty, the server default applies.",
+							Computed:            true,
+						},
+						"block_while_pending": schema.BoolAttribute{
+							MarkdownDescription: "Keep the time unavailable to others while a request waits for approval",
+							Computed:            true,
+						},
+						"hide_host_email": schema.BoolAttribute{
+							MarkdownDescription: "Do not show the host email address on the booking pages or in booking email bodies, and do not use it as the Reply-To of booking emails. Calendar invitations still name the host as organizer so that replies reach them.",
+							Computed:            true,
+						},
+						"invitation_mode": schema.StringAttribute{
+							MarkdownDescription: "How the booker receives the meeting",
+							Computed:            true,
+						},
+						"links": schema.ListNestedAttribute{
+							MarkdownDescription: "Links shown on the confirmation page and in the confirmation email",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"label": schema.StringAttribute{
+										MarkdownDescription: "Link text",
+										Computed:            true,
+									},
+									"url": schema.StringAttribute{
+										MarkdownDescription: "Link address",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"reply_to": schema.StringAttribute{
+							MarkdownDescription: "Reply-to address of booking emails. When empty, the host address is used.",
+							Computed:            true,
+						},
+						"require_approval": schema.BoolAttribute{
+							MarkdownDescription: "Hosts confirm each request before it is booked",
+							Computed:            true,
+						},
+					},
+				},
+				"created_at": schema.StringAttribute{
+					MarkdownDescription: "When the page was created",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Description shown to visitors",
+					Computed:            true,
+				},
+				"durations": schema.ListNestedAttribute{
+					MarkdownDescription: "Meeting lengths the visitor can choose from; the first one is preselected",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"length": schema.Int64Attribute{
+								MarkdownDescription: "Length of the meeting",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"effective_time_zone": schema.StringAttribute{
+					MarkdownDescription: "Time zone the server uses to compute the page's times: the schedule or working hours zone of the owner when the owner takes part, else of its first host or resource, or else the owner's",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether visitors can open the page through its public link. A disabled page answers as not available; its private links keep working.",
+					Computed:            true,
+				},
+				"form": schema.SingleNestedAttribute{
+					MarkdownDescription: "What the visitor is asked",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"allow_guests": schema.BoolAttribute{
+							MarkdownDescription: "Let the visitor invite guests",
+							Computed:            true,
+						},
+						"allow_note": schema.BoolAttribute{
+							MarkdownDescription: "Let the visitor add a free-text note",
+							Computed:            true,
+						},
+						"allow_prefill": schema.BoolAttribute{
+							MarkdownDescription: "Accept name, email and answers from link parameters",
+							Computed:            true,
+						},
+						"allowed_domains": schema.SetAttribute{
+							MarkdownDescription: "Only accept bookers from these email domains. When empty, every domain is accepted.",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"cancellation_policy": schema.StringAttribute{
+							MarkdownDescription: "Cancellation policy shown before booking",
+							Computed:            true,
+						},
+						"consent_text": schema.StringAttribute{
+							MarkdownDescription: "Consent statement the visitor must accept, such as how answers are used",
+							Computed:            true,
+						},
+						"max_guests": schema.Int64Attribute{
+							MarkdownDescription: "Maximum number of guests",
+							Computed:            true,
+						},
+						"questions": schema.ListNestedAttribute{
+							MarkdownDescription: "Questions asked after name and email; the booking page shows required questions first",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"help": schema.StringAttribute{
+										MarkdownDescription: "Help text shown under the question",
+										Computed:            true,
+									},
+									"hosts_only": schema.BoolAttribute{
+										MarkdownDescription: "Show answers only to hosts and organizers",
+										Computed:            true,
+									},
+									"key": schema.StringAttribute{
+										MarkdownDescription: "Stable identifier of the question, used in answers and link parameters",
+										Computed:            true,
+									},
+									"kind": schema.StringAttribute{
+										MarkdownDescription: "Type of answer",
+										Computed:            true,
+									},
+									"label": schema.StringAttribute{
+										MarkdownDescription: "Question text",
+										Computed:            true,
+									},
+									"options": schema.SetAttribute{
+										MarkdownDescription: "Choices for choice questions",
+										Computed:            true,
+										ElementType:         types.StringType,
+									},
+									"placeholder": schema.StringAttribute{
+										MarkdownDescription: "Placeholder text",
+										Computed:            true,
+									},
+									"required": schema.BoolAttribute{
+										MarkdownDescription: "Whether an answer is required",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"require_terms": schema.BoolAttribute{
+							MarkdownDescription: "Require accepting the terms and the cancellation policy",
+							Computed:            true,
+						},
+						"verify_email": schema.StringAttribute{
+							MarkdownDescription: "Confirm the booker owns the email address before the booking is made",
+							Computed:            true,
+						},
+					},
+				},
+				"host_ids": schema.SetAttribute{
+					MarkdownDescription: "Accounts listed in hosts",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"host_reply": schema.StringAttribute{
+					MarkdownDescription: "Answer of the signed-in host to the invitation to host this page; never stored",
+					Computed:            true,
+				},
+				"hosts": schema.ListNestedAttribute{
+					MarkdownDescription: "People taking part, from the owner's tenant. Each host accepts or declines; only accepted hosts are offered. When empty, the owner is the only host.",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"account_id": schema.StringAttribute{
+								MarkdownDescription: "User account of the host",
+								Computed:            true,
+							},
+							"check_availability": schema.BoolAttribute{
+								MarkdownDescription: "Remove times when this host is busy. Turn off for co-hosts who only receive the invitation.",
+								Computed:            true,
+							},
+							"role": schema.StringAttribute{
+								MarkdownDescription: "Whether the host must attend",
+								Computed:            true,
+							},
+							"schedule": schema.StringAttribute{
+								MarkdownDescription: "Named schedule of the host's profile used for this page. When empty, the host's default schedule, then the host's working hours are used.",
+								Computed:            true,
+							},
+							"status": schema.StringAttribute{
+								MarkdownDescription: "Whether the host accepted to take part; the host answers from the WebUI",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"internal_note": schema.StringAttribute{
+					MarkdownDescription: "Private note for the hosts, never shown to visitors",
+					Computed:            true,
+				},
+				"is_template": schema.BoolAttribute{
+					MarkdownDescription: "Use this page as a managed template copied to the assigned accounts. Needs the manage templates permission. Private links are never copied.",
+					Computed:            true,
+				},
+				"kind": schema.SingleNestedAttribute{
+					MarkdownDescription: "How hosts, seats and resources are assigned",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"allow_resource_choice": schema.BoolAttribute{
+							MarkdownDescription: "Let the visitor pick one of the page's resources instead of any free one",
+							Computed:            true,
+						},
+						"last_seats_threshold": schema.Int64Attribute{
+							MarkdownDescription: "Only show the remaining seats once this many or fewer are left",
+							Computed:            true,
+						},
+						"max_seats": schema.Int64Attribute{
+							MarkdownDescription: "Number of bookers per session",
+							Computed:            true,
+						},
+						"reschedule_same_host": schema.BoolAttribute{
+							MarkdownDescription: "Keep the assigned host when the booker reschedules",
+							Computed:            true,
+						},
+						"show_attendees": schema.BoolAttribute{
+							MarkdownDescription: "Show the names of people already coming",
+							Computed:            true,
+						},
+						"show_remaining_seats": schema.BoolAttribute{
+							MarkdownDescription: "Show how many seats are left",
+							Computed:            true,
+						},
+					},
+				},
+				"locations": schema.ListNestedAttribute{
+					MarkdownDescription: "Where the meeting takes place. With more than one, the visitor chooses.",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"type": schema.StringAttribute{
+								MarkdownDescription: "Variant discriminator.",
+								Computed:            true,
+							},
+							"address": schema.StringAttribute{
+								MarkdownDescription: "Address of the meeting",
+								Computed:            true,
+							},
+							"area": schema.StringAttribute{
+								MarkdownDescription: "Area served, shown to visitors",
+								Computed:            true,
+							},
+							"conference": schema.SingleNestedAttribute{
+								MarkdownDescription: "Meeting room created for each booking, or a fixed link",
+								Computed:            true,
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"provider_id": schema.StringAttribute{
+										MarkdownDescription: "Video provider that creates the room",
+										Computed:            true,
+									},
+									"url": schema.StringAttribute{
+										MarkdownDescription: "Meeting link",
+										Computed:            true,
+									},
+								},
+							},
+							"key": schema.StringAttribute{
+								MarkdownDescription: "Stable name of the location, which bookings refer to",
+								Computed:            true,
+							},
+							"label": schema.StringAttribute{
+								MarkdownDescription: "Label shown to visitors. When empty, a default label is used.",
+								Computed:            true,
+							},
+							"phone": schema.StringAttribute{
+								MarkdownDescription: "Number to call",
+								Computed:            true,
+							},
+							"show_before_booking": schema.BoolAttribute{
+								MarkdownDescription: "Show the address on the page before booking instead of only in the confirmation",
+								Computed:            true,
+							},
+							"text": schema.StringAttribute{
+								MarkdownDescription: "Location text",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"locked_sections": schema.SetAttribute{
+					MarkdownDescription: "Template sections that managed copies cannot change; they follow the template",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"my_rights": schema.SingleNestedAttribute{
+					MarkdownDescription: "What the caller may do with this record. Computed on every get, never stored.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"may_destroy": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may delete the record",
+							Computed:            true,
+						},
+						"may_reply": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may answer the host invitation of a booking page through hostReply, the only change a co-host can make",
+							Computed:            true,
+						},
+						"may_update": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may change the record",
+							Computed:            true,
+						},
+					},
+				},
+				"name": schema.StringAttribute{
+					MarkdownDescription: "Title shown to visitors",
+					Optional:            true,
+					Computed:            true,
+				},
+				"private_links": schema.MapNestedAttribute{
+					MarkdownDescription: "Single-use and offered-times links, keyed by a short name",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"created_at": schema.StringAttribute{
+								MarkdownDescription: "When the link was created",
+								Computed:            true,
+							},
+							"duration": schema.Int64Attribute{
+								MarkdownDescription: "Meeting length for this link",
+								Computed:            true,
+							},
+							"expires_at": schema.StringAttribute{
+								MarkdownDescription: "When the link stops working",
+								Computed:            true,
+							},
+							"generation": schema.Int64Attribute{
+								MarkdownDescription: "Link generation; increasing it invalidates links sent earlier. Links are also bound to the creation time, so a name reused later never revives old links.",
+								Computed:            true,
+							},
+							"max_uses": schema.Int64Attribute{
+								MarkdownDescription: "Number of bookings the link can make",
+								Computed:            true,
+							},
+							"message": schema.StringAttribute{
+								MarkdownDescription: "Personal message shown on the page",
+								Computed:            true,
+							},
+							"offered_times": schema.ListNestedAttribute{
+								MarkdownDescription: "Hand-picked start times, which may fall outside the normal availability. When empty, the page availability applies.",
+								Computed:            true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"start": schema.StringAttribute{
+											MarkdownDescription: "Start time",
+											Computed:            true,
+										},
+									},
+								},
+							},
+							"prefill": schema.ListNestedAttribute{
+								MarkdownDescription: "Answers prefilled on the form",
+								Computed:            true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"key": schema.StringAttribute{
+											MarkdownDescription: "Key of the question",
+											Computed:            true,
+										},
+										"values": schema.SetAttribute{
+											MarkdownDescription: "Answer values; several for multiple-choice questions",
+											Computed:            true,
+											ElementType:         types.StringType,
+										},
+									},
+								},
+							},
+							"recipient_email": schema.StringAttribute{
+								MarkdownDescription: "Email address prefilled on the form",
+								Computed:            true,
+							},
+							"recipient_name": schema.StringAttribute{
+								MarkdownDescription: "Name prefilled on the form",
+								Computed:            true,
+							},
+							"url": schema.StringAttribute{
+								MarkdownDescription: "The personal link to send to the recipient",
+								Computed:            true,
+							},
+							"uses": schema.Int64Attribute{
+								MarkdownDescription: "Bookings made with the link so far; purging bookings never lowers it",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"reminders": schema.ListNestedAttribute{
+					MarkdownDescription: "Reminders sent before each meeting",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"extra_recipients": schema.SetAttribute{
+								MarkdownDescription: "Other addresses that receive it",
+								Computed:            true,
+								ElementType:         types.StringType,
+							},
+							"key": schema.StringAttribute{
+								MarkdownDescription: "Stable name of the reminder, which scheduled sends refer to, so reordering or editing the list never sends the wrong reminder",
+								Computed:            true,
+							},
+							"message": schema.StringAttribute{
+								MarkdownDescription: "Text added to the message",
+								Computed:            true,
+							},
+							"offset": schema.Int64Attribute{
+								MarkdownDescription: "How long before the start the reminder is sent",
+								Computed:            true,
+							},
+							"recipients": schema.SetAttribute{
+								MarkdownDescription: "Who receives it",
+								Computed:            true,
+								ElementType:         types.StringType,
+							},
+							"subject": schema.StringAttribute{
+								MarkdownDescription: "Subject. When empty, the default reminder subject is used.",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"resource_ids": schema.SetAttribute{
+					MarkdownDescription: "Rooms or equipment of the owner's tenant. Only Resource pages use them: one of them is booked with each meeting, and times when it is busy are not offered. Other kinds of page ignore them.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"retention": schema.Int64Attribute{
+					MarkdownDescription: "Keep booking records of this page for a shorter time than the server retention period",
+					Computed:            true,
+				},
+				"schedule_names": schema.SetAttribute{
+					MarkdownDescription: "Names of the owner's profile schedules this page can use. Returned only when requested.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"slug": schema.StringAttribute{
+					MarkdownDescription: "Name used in the page link, unique within the owner's pages",
+					Computed:            true,
+				},
+				"sort_order": schema.Int64Attribute{
+					MarkdownDescription: "Position on the profile page (lower values first)",
+					Computed:            true,
+				},
+				"template_id": schema.StringAttribute{
+					MarkdownDescription: "Template this page was copied from; the template may belong to another account",
+					Computed:            true,
+				},
+				"url": schema.StringAttribute{
+					MarkdownDescription: "Public link of the page",
+					Computed:            true,
+				},
+				"visibility": schema.StringAttribute{
+					MarkdownDescription: "Whether the page is listed on the profile or reachable only through its link",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "booking_pages",
+		JMAPType: "x:BookingPage",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:BookingPage` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:      "booking_profile",
+		JMAPType:  "x:BookingProfile",
+		Singleton: true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Public booking profile of a user or group account: the landing page that lists its booking pages, plus the availability schedules its pages use. Every user and group account has exactly one profile; resource accounts have none. Until it is first saved, it reads as unpublished with no link name; creating the account's first booking page publishes it with a link name taken from the account address. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Always `singleton`.",
+					Computed:            true,
+				},
+				"avatar": schema.StringAttribute{
+					MarkdownDescription: "URL or base64-encoded image of the person or team shown to visitors",
+					Computed:            true,
+				},
+				"calendar_delegation": schema.BoolAttribute{
+					MarkdownDescription: "Let accounts that can add, change and remove events in the booking calendar manage this account's booking pages and bookings. They never see this profile.",
+					Computed:            true,
+				},
+				"calendar_id": schema.StringAttribute{
+					MarkdownDescription: "Calendar of this account where booked events are stored. When empty, the default calendar is used. A booking page can name its own calendar instead.",
+					Computed:            true,
+				},
+				"contact_email": schema.StringAttribute{
+					MarkdownDescription: "Address visitors can write to from the profile and error pages. When empty, no contact link is shown.",
+					Computed:            true,
+				},
+				"contact_phone": schema.StringAttribute{
+					MarkdownDescription: "Phone number shown when online changes are no longer possible",
+					Computed:            true,
+				},
+				"default_schedule": schema.StringAttribute{
+					MarkdownDescription: "Schedule used by booking pages that do not name one. When empty, the account working hours are used.",
+					Computed:            true,
+				},
+				"display_name": schema.StringAttribute{
+					MarkdownDescription: "Name shown to visitors. When empty, the account's full name is used.",
+					Computed:            true,
+				},
+				"domain_id": schema.StringAttribute{
+					MarkdownDescription: "Domain of the account's primary address when the profile was created; it scopes the link name and stays fixed so links do not move.",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the profile page and its booking pages are reachable by visitors. Off until it is turned on, except that creating the account's first booking page publishes a profile that was never saved. Turning it off unpublishes the profile and keeps its link name reserved.",
+					Computed:            true,
+				},
+				"languages": schema.SetAttribute{
+					MarkdownDescription: "Languages the host speaks, shown on the booking pages",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"max_bookings_per_day": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of bookings per day across all pages of this profile",
+					Computed:            true,
+				},
+				"max_bookings_per_month": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of bookings per month across all pages of this profile",
+					Computed:            true,
+				},
+				"max_bookings_per_week": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of bookings per week across all pages of this profile",
+					Computed:            true,
+				},
+				"notify_addresses": schema.SetAttribute{
+					MarkdownDescription: "Extra addresses that receive host notifications about new, changed and cancelled bookings. Each host is always notified at their own address.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"pause_message": schema.StringAttribute{
+					MarkdownDescription: "Message shown to visitors while bookings are paused",
+					Computed:            true,
+				},
+				"paused": schema.BoolAttribute{
+					MarkdownDescription: "Stop accepting new bookings on every page of this profile. Existing bookings are not affected.",
+					Computed:            true,
+				},
+				"paused_until": schema.StringAttribute{
+					MarkdownDescription: "When a pause ends automatically",
+					Computed:            true,
+				},
+				"previous_slugs": schema.SetAttribute{
+					MarkdownDescription: "Earlier slugs that still redirect to this profile until the grace period after the last change ends",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"schedule_names": schema.SetAttribute{
+					MarkdownDescription: "Names of the profile's schedules. Returned only when requested. A calendar delegate of the account reads only this property, to pick a schedule for a new booking page.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"schedules": schema.MapNestedAttribute{
+					MarkdownDescription: "Named availability schedules that booking pages of this profile can use",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"date_overrides": schema.ListNestedAttribute{
+								MarkdownDescription: "Dates whose hours differ from the weekly hours. A date without intervals is closed.",
+								Computed:            true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"date": schema.StringAttribute{
+											MarkdownDescription: "Date the override applies to",
+											Computed:            true,
+										},
+										"intervals": schema.ListNestedAttribute{
+											MarkdownDescription: "Open intervals on that date. Leave empty to close the whole day.",
+											Computed:            true,
+											NestedObject: schema.NestedAttributeObject{
+												Attributes: map[string]schema.Attribute{
+													"end": schema.StringAttribute{
+														MarkdownDescription: "End of the interval; 24:00 is the end of the day",
+														Computed:            true,
+													},
+													"start": schema.StringAttribute{
+														MarkdownDescription: "Start of the interval",
+														Computed:            true,
+													},
+												},
+											},
+										},
+									},
+								},
+							},
+							"time_off": schema.ListNestedAttribute{
+								MarkdownDescription: "Periods without any availability, such as holidays",
+								Computed:            true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"end": schema.StringAttribute{
+											MarkdownDescription: "End of the period",
+											Computed:            true,
+										},
+										"note": schema.StringAttribute{
+											MarkdownDescription: "Private note for the host",
+											Computed:            true,
+										},
+										"start": schema.StringAttribute{
+											MarkdownDescription: "Start of the period",
+											Computed:            true,
+										},
+									},
+								},
+							},
+							"time_zone": schema.StringAttribute{
+								MarkdownDescription: "Time zone of the hours below. When empty, the account time zone is used, or UTC when the account has none.",
+								Computed:            true,
+							},
+							"weekly_hours": schema.ListNestedAttribute{
+								MarkdownDescription: "Recurring weekly open hours; split days are two entries. When a profile has no schedule, the account working hours are used.",
+								Computed:            true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"days": schema.SetAttribute{
+											MarkdownDescription: "Days of the week the interval applies to",
+											Computed:            true,
+											ElementType:         types.StringType,
+										},
+										"end": schema.StringAttribute{
+											MarkdownDescription: "End of the interval; 24:00 is the end of the day",
+											Computed:            true,
+										},
+										"start": schema.StringAttribute{
+											MarkdownDescription: "Start of the interval",
+											Computed:            true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+				"slug": schema.StringAttribute{
+					MarkdownDescription: "Name used in public links, unique within the domain (for example elena in /book/example.com/elena, or /book/elena on the domain's public hostname). Empty until the profile is first saved; when it is saved without one, the local part of the account address is used, followed by a short number if that name is taken. Once set it cannot be cleared, and it stays reserved while the profile is unpublished.",
+					Computed:            true,
+				},
+				"slug_changed_at": schema.StringAttribute{
+					MarkdownDescription: "When the slug last changed; previous slugs stop redirecting after the grace period",
+					Computed:            true,
+				},
+				"slug_redirects_until": schema.StringAttribute{
+					MarkdownDescription: "Until when the previous link names keep redirecting to this profile. Empty when none do.",
+					Computed:            true,
+				},
+				"url": schema.StringAttribute{
+					MarkdownDescription: "Public link of the profile",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "bookings",
+		JMAPType: "x:Booking",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:Booking` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:      "branding",
+		JMAPType:  "x:Branding",
+		Singleton: true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Server-wide branding of the login, RSVP and other public pages and of the emails the server sends. Tenants and domains can override each field unless it is locked. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Always `singleton`.",
+					Computed:            true,
+				},
+				"accent_color": schema.StringAttribute{
+					MarkdownDescription: "Accent colour of buttons, links and highlights in light mode and in emails. Text on it is black or white, whichever has the higher contrast. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"accent_color_dark": schema.StringAttribute{
+					MarkdownDescription: "Accent colour in dark mode. When empty, a lighter shade of the light accent is used. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"color_scheme": schema.StringAttribute{
+					MarkdownDescription: "Colour scheme of the public pages before the visitor picks one Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"cookie_notice": schema.StringAttribute{
+					MarkdownDescription: "Cookie notice shown on the first visit to a public page",
+					Computed:            true,
+				},
+				"corners": schema.StringAttribute{
+					MarkdownDescription: "Corner style of buttons, inputs and cards Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"display_name": schema.StringAttribute{
+					MarkdownDescription: "Name shown in the brand bar, page titles and as the sender name of system emails Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"field_access": schema.MapAttribute{
+					MarkdownDescription: "Who below this level may change each field. A field without an entry keeps the access set above, or at server level can be changed by tenant and domain administrators. A level cannot change the access of a field locked above it. Requires an Enterprise license.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"font": schema.StringAttribute{
+					MarkdownDescription: "Typeface of the public pages. Emails always use the system typeface. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"footer_text": schema.StringAttribute{
+					MarkdownDescription: "Short text shown in the footer of public pages and emails, such as the company name and registration number",
+					Computed:            true,
+				},
+				"hide_powered_by": schema.BoolAttribute{
+					MarkdownDescription: "Hide the Powered by Stalwart footer Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"icon": schema.StringAttribute{
+					MarkdownDescription: "URL or base64-encoded square PNG used as the favicon and as the logo in emails, at least 128x128 pixels and up to 64 KB. When empty, it is derived from the logo on pages and the built-in icon is used in emails. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"links": schema.ListNestedAttribute{
+					MarkdownDescription: "Links shown in the footer and about page of public pages and in email footers, such as the privacy notice, imprint, terms or support. When empty, the links of the level above are used.",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"kind": schema.StringAttribute{
+								MarkdownDescription: "What the link points to; decides its default label and where it is shown",
+								Computed:            true,
+							},
+							"label": schema.StringAttribute{
+								MarkdownDescription: "Label shown to visitors. When empty, the default label of the kind is used.",
+								Computed:            true,
+							},
+							"text": schema.StringAttribute{
+								MarkdownDescription: "Text shown on the public about page instead of, or in addition to, the link",
+								Computed:            true,
+							},
+							"translations": schema.MapNestedAttribute{
+								MarkdownDescription: "Label, address and text in other languages, chosen like the brand translations; empty fields use the values above",
+								Computed:            true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"label": schema.StringAttribute{
+											MarkdownDescription: "Label shown to visitors",
+											Computed:            true,
+										},
+										"text": schema.StringAttribute{
+											MarkdownDescription: "Text shown on the public about page",
+											Computed:            true,
+										},
+										"url": schema.StringAttribute{
+											MarkdownDescription: "Address of the page in this language",
+											Computed:            true,
+										},
+									},
+								},
+							},
+							"url": schema.StringAttribute{
+								MarkdownDescription: "Address of the page. Use mailto: for contact addresses. A link needs an address, a text or both.",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"logo": schema.StringAttribute{
+					MarkdownDescription: "URL or base64-encoded logo for light backgrounds (PNG, JPEG, WebP or SVG, up to 256 KB) Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"logo_dark": schema.StringAttribute{
+					MarkdownDescription: "URL or base64-encoded logo for dark backgrounds. When empty, the light logo is used. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"translations": schema.MapNestedAttribute{
+					MarkdownDescription: "Display name, footer text and cookie notice in other languages. Visitors and email recipients get the translation of their language, then of another region of it, then the fields above. Each translated field follows the access of its field.",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"cookie_notice": schema.StringAttribute{
+								MarkdownDescription: "Cookie notice",
+								Computed:            true,
+							},
+							"display_name": schema.StringAttribute{
+								MarkdownDescription: "Display name Requires an Enterprise license.",
+								Computed:            true,
+							},
+							"footer_text": schema.StringAttribute{
+								MarkdownDescription: "Footer text",
+								Computed:            true,
+							},
+						},
+					},
+				},
+			},
+		},
+	},
+	{
 		Name:      "cache",
 		JMAPType:  "x:Cache",
 		Singleton: true,
@@ -5300,6 +6723,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Maximum time span that can be requested when querying the availability (free/busy) of a principal",
 					Computed:            true,
 				},
+				"max_booking_pages": schema.Int64Attribute{
+					MarkdownDescription: "The default maximum number of booking pages an account can create",
+					Computed:            true,
+				},
 				"max_calendars": schema.Int64Attribute{
 					MarkdownDescription: "The default maximum number of calendars a user can create",
 					Computed:            true,
@@ -5326,6 +6753,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"max_participant_identities": schema.Int64Attribute{
 					MarkdownDescription: "The default maximum number of participant identities a user can create",
+					Computed:            true,
+				},
+				"max_polls": schema.Int64Attribute{
+					MarkdownDescription: "The default maximum number of polls an account can own",
 					Computed:            true,
 				},
 				"max_recurrence_expansions": schema.Int64Attribute{
@@ -5370,10 +6801,6 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Specifies the minimum interval for calendar alarms, ensuring that alarms are not triggered too frequently",
 					Computed:            true,
 				},
-				"template": schema.StringAttribute{
-					MarkdownDescription: "Specifies the HTML template used for rendering calendar alarm e-mails, allowing customization of the alarm notification format Requires an Enterprise license.",
-					Computed:            true,
-				},
 			},
 		},
 	},
@@ -5392,8 +6819,76 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Automatically adds incoming invitations to the user's calendar.",
 					Computed:            true,
 				},
-				"email_template": schema.StringAttribute{
-					MarkdownDescription: "Specifies the HTML template used for rendering iMIP invitations. Requires an Enterprise license.",
+				"booking_approval_window": schema.Int64Attribute{
+					MarkdownDescription: "Default time hosts have to answer a request that needs approval",
+					Computed:            true,
+				},
+				"booking_code_attempts": schema.Int64Attribute{
+					MarkdownDescription: "Wrong verification codes accepted before a new code is needed",
+					Computed:            true,
+				},
+				"booking_code_expiry": schema.Int64Attribute{
+					MarkdownDescription: "How long an email verification code stays valid",
+					Computed:            true,
+				},
+				"booking_enable": schema.BoolAttribute{
+					MarkdownDescription: "Enables public booking pages",
+					Computed:            true,
+				},
+				"booking_from_local_part": schema.StringAttribute{
+					MarkdownDescription: "Local part of the sender address of booking emails, combined with the domain of the booking profile",
+					Computed:            true,
+				},
+				"booking_from_name": schema.StringAttribute{
+					MarkdownDescription: "Sender name of booking emails. When empty, the brand display name, then the host name is used.",
+					Computed:            true,
+				},
+				"booking_hold_duration": schema.Int64Attribute{
+					MarkdownDescription: "How long a chosen time is held while the visitor fills in the form",
+					Computed:            true,
+				},
+				"booking_link_expiry": schema.Int64Attribute{
+					MarkdownDescription: "How long an email confirmation link stays valid. Unconfirmed requests then expire; their record is kept for the retention period, or deleted when the page already keeps many expired records.",
+					Computed:            true,
+				},
+				"booking_max_guests": schema.Int64Attribute{
+					MarkdownDescription: "Maximum guests a booker may invite",
+					Computed:            true,
+				},
+				"booking_max_horizon": schema.Int64Attribute{
+					MarkdownDescription: "How far into the future any booking page can be booked",
+					Computed:            true,
+				},
+				"booking_max_questions": schema.Int64Attribute{
+					MarkdownDescription: "Maximum questions on a booking form",
+					Computed:            true,
+				},
+				"booking_max_seats": schema.Int64Attribute{
+					MarkdownDescription: "Maximum seats of a group session",
+					Computed:            true,
+				},
+				"booking_max_slot_range": schema.Int64Attribute{
+					MarkdownDescription: "Longest period of open times returned by one request",
+					Computed:            true,
+				},
+				"booking_reschedule_request_expiry": schema.Int64Attribute{
+					MarkdownDescription: "How long a booker has to pick a new time after the host asks to reschedule, and never past the original start. The booking is then cancelled on the host's behalf.",
+					Computed:            true,
+				},
+				"booking_slug_grace_period": schema.Int64Attribute{
+					MarkdownDescription: "How long an old profile link name keeps redirecting after it is changed",
+					Computed:            true,
+				},
+				"captcha_difficulty": schema.Int64Attribute{
+					MarkdownDescription: "Difficulty of the proof-of-work check, in leading zero bits",
+					Computed:            true,
+				},
+				"captcha_mode": schema.StringAttribute{
+					MarkdownDescription: "When visitors must solve a proof-of-work check",
+					Computed:            true,
+				},
+				"default_video_provider_id": schema.StringAttribute{
+					MarkdownDescription: "Video provider used when a booking page or poll asks for the default video room and neither the account nor its tenant sets a usable one (enabled and available to the account)",
 					Computed:            true,
 				},
 				"enable": schema.BoolAttribute{
@@ -5408,14 +6903,6 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Sets the expiration duration for HTTP RSVP links, after which they will no longer be valid.",
 					Computed:            true,
 				},
-				"http_rsvp_template": schema.StringAttribute{
-					MarkdownDescription: "Replaces the built-in HTTP RSVP page. The document is served verbatim and is responsible for calling the /api/calendar/rsvp endpoint itself. Requires an Enterprise license.",
-					Computed:            true,
-				},
-				"http_rsvp_url": schema.StringAttribute{
-					MarkdownDescription: "Specifies a custom URL for the HTTP RSVP endpoint, where users can respond to calendar invitations.",
-					Computed:            true,
-				},
 				"max_itip_size": schema.Int64Attribute{
 					MarkdownDescription: "Sets the maximum iCalendar object size for incoming iTIP messages.",
 					Computed:            true,
@@ -5423,6 +6910,127 @@ var generatedDataSources = []dataSourceDescriptor{
 				"max_recipients": schema.Int64Attribute{
 					MarkdownDescription: "Sets the maximum number of recipients for outbound iTIP messages.",
 					Computed:            true,
+				},
+				"page_write_rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum bookings, votes and comments per booking page or poll",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+				"poll_code_attempts": schema.Int64Attribute{
+					MarkdownDescription: "Wrong verification codes accepted before a new code is needed",
+					Computed:            true,
+				},
+				"poll_code_expiry": schema.Int64Attribute{
+					MarkdownDescription: "How long a voter verification code stays valid",
+					Computed:            true,
+				},
+				"poll_enable": schema.BoolAttribute{
+					MarkdownDescription: "Enables group polls. When off, the public poll pages are not available and new polls and invitations are refused; existing polls stay manageable.",
+					Computed:            true,
+				},
+				"poll_follow_interval": schema.Int64Attribute{
+					MarkdownDescription: "Minimum time between update emails to a participant following a poll, and between vote digests to organizers",
+					Computed:            true,
+				},
+				"poll_from_local_part": schema.StringAttribute{
+					MarkdownDescription: "Local part of the sender address of poll emails, combined with the organizer's domain",
+					Computed:            true,
+				},
+				"poll_from_name": schema.StringAttribute{
+					MarkdownDescription: "Sender name of poll emails. When empty, the brand display name, then the organizer name is used.",
+					Computed:            true,
+				},
+				"poll_max_comments": schema.Int64Attribute{
+					MarkdownDescription: "Maximum comments per poll; the oldest are dropped beyond it",
+					Computed:            true,
+				},
+				"poll_max_grid_range": schema.Int64Attribute{
+					MarkdownDescription: "Longest date range of an availability grid, at most 62 days",
+					Computed:            true,
+				},
+				"poll_max_invitations_per_day": schema.Int64Attribute{
+					MarkdownDescription: "Maximum poll invitations an account can send per day",
+					Computed:            true,
+				},
+				"poll_max_invitations_per_poll": schema.Int64Attribute{
+					MarkdownDescription: "Maximum invitations per poll",
+					Computed:            true,
+				},
+				"poll_max_options": schema.Int64Attribute{
+					MarkdownDescription: "Maximum options per poll",
+					Computed:            true,
+				},
+				"poll_max_participants": schema.Int64Attribute{
+					MarkdownDescription: "Maximum responses per poll",
+					Computed:            true,
+				},
+				"poll_pending_vote_expiry": schema.Int64Attribute{
+					MarkdownDescription: "How long a vote waiting for email confirmation is kept",
+					Computed:            true,
+				},
+				"public_link_key": schema.SingleNestedAttribute{
+					MarkdownDescription: "Key that signs and encrypts the links of booking, poll and RSVP pages, generated at first start. Changing it invalidates every link already sent.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"public_url": schema.StringAttribute{
+					MarkdownDescription: "Base URL of the public booking, poll and RSVP pages, and of the links in their emails. When empty, the default hostname is used.",
+					Computed:            true,
+				},
+				"read_rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum page and open-time requests per IP address",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+				"write_rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum bookings, votes, comments and reports per IP address",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
 				},
 			},
 		},
@@ -5437,6 +7045,60 @@ var generatedDataSources = []dataSourceDescriptor{
 				"id": schema.StringAttribute{
 					MarkdownDescription: "Always `singleton`.",
 					Computed:            true,
+				},
+				"default_video_provider_id": schema.StringAttribute{
+					MarkdownDescription: "Video provider used when a booking page or poll asks for the default video room. When empty, disabled or no longer available to the account, the tenant's default provider is used, then the server's.",
+					Computed:            true,
+				},
+				"poll_defaults": schema.SingleNestedAttribute{
+					MarkdownDescription: "Settings new polls start with; each poll keeps its own copy",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"allow_comments": schema.BoolAttribute{
+							MarkdownDescription: "Let participants comment",
+							Computed:            true,
+						},
+						"allow_if_need_be": schema.BoolAttribute{
+							MarkdownDescription: "Let participants answer If need be, besides Yes and No",
+							Computed:            true,
+						},
+						"blank_is_no": schema.BoolAttribute{
+							MarkdownDescription: "Count unanswered options as No",
+							Computed:            true,
+						},
+						"calendar_id": schema.StringAttribute{
+							MarkdownDescription: "Calendar where events of finalized polls are stored. When empty, the default calendar is used.",
+							Computed:            true,
+						},
+						"edit_policy": schema.StringAttribute{
+							MarkdownDescription: "Whether voters can change their own response, no response at all, or any response (useful on a shared device)",
+							Computed:            true,
+						},
+						"notify_comments": schema.BoolAttribute{
+							MarkdownDescription: "Tell organizers about new comments",
+							Computed:            true,
+						},
+						"notify_votes": schema.StringAttribute{
+							MarkdownDescription: "Whether organizers get an email for every new or changed vote, a digest at most once per follow interval, or nothing",
+							Computed:            true,
+						},
+						"participation": schema.StringAttribute{
+							MarkdownDescription: "Whether anyone with the poll link can vote, or only invited participants",
+							Computed:            true,
+						},
+						"reminder_before": schema.Int64Attribute{
+							MarkdownDescription: "Remind participants who have not voted this long before the deadline. When empty, no automatic reminder is sent.",
+							Computed:            true,
+						},
+						"verify_email": schema.BoolAttribute{
+							MarkdownDescription: "Confirm voters' email addresses with a code before their vote counts",
+							Computed:            true,
+						},
+						"voter_email": schema.StringAttribute{
+							MarkdownDescription: "Whether voters must give an email address, may give one, or are not asked",
+							Computed:            true,
+						},
+					},
 				},
 				"working_hours": schema.SingleNestedAttribute{
 					MarkdownDescription: "Weekly working hours; time outside them is shown as unavailable in free/busy answers",
@@ -6240,12 +7902,20 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "How long to keep messages in the Trash and Junk Mail folders before auto-expunging",
 					Computed:            true,
 				},
+				"hold_bookings_for": schema.Int64Attribute{
+					MarkdownDescription: "How long booking records (booker details, answers, manage links) are kept after the meeting ends. The calendar event stays in the host calendar. When empty, records are kept until deleted.",
+					Computed:            true,
+				},
 				"hold_metrics_for": schema.Int64Attribute{
 					MarkdownDescription: "How long to keep metrics history before it is permanently deleted. Requires an Enterprise license.",
 					Computed:            true,
 				},
 				"hold_mta_reports_for": schema.Int64Attribute{
 					MarkdownDescription: "The duration for which MTA reports should be stored before being deleted, or None to disable storage",
+					Computed:            true,
+				},
+				"hold_polls_for": schema.Int64Attribute{
+					MarkdownDescription: "How long polls and their responses are kept after the poll is closed or cancelled, or after the end of the meeting once a time is chosen. Open polls are kept. When empty, polls are kept until deleted.",
 					Computed:            true,
 				},
 				"hold_traces_for": schema.Int64Attribute{
@@ -7064,10 +8734,6 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"skip_audience_validation": schema.BoolAttribute{
 					MarkdownDescription: "Accept access tokens whose aud claim is missing or matches none of this server's resource identifiers or accepted audiences. Tokens issued to any application at the provider will then be accepted.",
-					Computed:            true,
-				},
-				"trusted_provider": schema.BoolAttribute{
-					MarkdownDescription: "Let a directory owned by a tenant contact its provider on private networks and over plain HTTP, as a directory owned by the server does. Only a superuser can save a directory with this setting enabled, so a tenant administrator cannot change a trusted directory afterwards. Requires an Enterprise license.",
 					Computed:            true,
 				},
 				"unscoped_tokens": schema.StringAttribute{
@@ -14067,6 +15733,124 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Whether external SCIM clients may provision accounts in this domain. When enabled, SCIM becomes authoritative for accounts in this domain and just-in-time directory provisioning no longer modifies them Requires an Enterprise license.",
 					Computed:            true,
 				},
+				"branding": schema.SingleNestedAttribute{
+					MarkdownDescription: "Branding of this domain's login and public pages and of the emails of its accounts; empty fields use the tenant and server branding",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"accent_color": schema.StringAttribute{
+							MarkdownDescription: "Accent colour of buttons, links and highlights in light mode and in emails. Text on it is black or white, whichever has the higher contrast. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"accent_color_dark": schema.StringAttribute{
+							MarkdownDescription: "Accent colour in dark mode. When empty, a lighter shade of the light accent is used. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"color_scheme": schema.StringAttribute{
+							MarkdownDescription: "Colour scheme of the public pages before the visitor picks one Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"cookie_notice": schema.StringAttribute{
+							MarkdownDescription: "Cookie notice shown on the first visit to a public page",
+							Computed:            true,
+						},
+						"corners": schema.StringAttribute{
+							MarkdownDescription: "Corner style of buttons, inputs and cards Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"display_name": schema.StringAttribute{
+							MarkdownDescription: "Name shown in the brand bar, page titles and as the sender name of system emails Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"font": schema.StringAttribute{
+							MarkdownDescription: "Typeface of the public pages. Emails always use the system typeface. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"footer_text": schema.StringAttribute{
+							MarkdownDescription: "Short text shown in the footer of public pages and emails, such as the company name and registration number",
+							Computed:            true,
+						},
+						"hide_powered_by": schema.BoolAttribute{
+							MarkdownDescription: "Hide the Powered by Stalwart footer Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"icon": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded square PNG used as the favicon and as the logo in emails, at least 128x128 pixels and up to 64 KB. When empty, it is derived from the logo on pages and the built-in icon is used in emails. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"links": schema.ListNestedAttribute{
+							MarkdownDescription: "Links shown in the footer and about page of public pages and in email footers, such as the privacy notice, imprint, terms or support. When empty, the links of the level above are used.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"kind": schema.StringAttribute{
+										MarkdownDescription: "What the link points to; decides its default label and where it is shown",
+										Computed:            true,
+									},
+									"label": schema.StringAttribute{
+										MarkdownDescription: "Label shown to visitors. When empty, the default label of the kind is used.",
+										Computed:            true,
+									},
+									"text": schema.StringAttribute{
+										MarkdownDescription: "Text shown on the public about page instead of, or in addition to, the link",
+										Computed:            true,
+									},
+									"translations": schema.MapNestedAttribute{
+										MarkdownDescription: "Label, address and text in other languages, chosen like the brand translations; empty fields use the values above",
+										Computed:            true,
+										NestedObject: schema.NestedAttributeObject{
+											Attributes: map[string]schema.Attribute{
+												"label": schema.StringAttribute{
+													MarkdownDescription: "Label shown to visitors",
+													Computed:            true,
+												},
+												"text": schema.StringAttribute{
+													MarkdownDescription: "Text shown on the public about page",
+													Computed:            true,
+												},
+												"url": schema.StringAttribute{
+													MarkdownDescription: "Address of the page in this language",
+													Computed:            true,
+												},
+											},
+										},
+									},
+									"url": schema.StringAttribute{
+										MarkdownDescription: "Address of the page. Use mailto: for contact addresses. A link needs an address, a text or both.",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"logo": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded logo for light backgrounds (PNG, JPEG, WebP or SVG, up to 256 KB) Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"logo_dark": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded logo for dark backgrounds. When empty, the light logo is used. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"translations": schema.MapNestedAttribute{
+							MarkdownDescription: "Display name, footer text and cookie notice in other languages. Visitors and email recipients get the translation of their language, then of another region of it, then the fields above. Each translated field follows the access of its field.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"cookie_notice": schema.StringAttribute{
+										MarkdownDescription: "Cookie notice",
+										Computed:            true,
+									},
+									"display_name": schema.StringAttribute{
+										MarkdownDescription: "Display name Requires an Enterprise license.",
+										Computed:            true,
+									},
+									"footer_text": schema.StringAttribute{
+										MarkdownDescription: "Footer text",
+										Computed:            true,
+									},
+								},
+							},
+						},
+					},
+				},
 				"catch_all_address": schema.StringAttribute{
 					MarkdownDescription: "Catch-all email address that receives messages addressed to unknown local recipients",
 					Computed:            true,
@@ -14172,10 +15956,6 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Whether this domain is enabled",
 					Computed:            true,
 				},
-				"logo": schema.StringAttribute{
-					MarkdownDescription: "URL or base64-encoded image representing the domain Requires an Enterprise license.",
-					Computed:            true,
-				},
 				"member_tenant_id": schema.StringAttribute{
 					MarkdownDescription: "Identifier for the tenant this domain belongs to Requires an Enterprise license.",
 					Computed:            true,
@@ -14183,6 +15963,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				"name": schema.StringAttribute{
 					MarkdownDescription: "Domain name",
 					Optional:            true,
+					Computed:            true,
+				},
+				"public_hostname": schema.StringAttribute{
+					MarkdownDescription: "Host name that serves this domain's public pages, such as booking and poll pages, for example pages.example.com. Links on it omit the domain.",
 					Computed:            true,
 				},
 				"report_address_uri": schema.StringAttribute{
@@ -14353,6 +16137,31 @@ var generatedDataSources = []dataSourceDescriptor{
 				"compression_algorithm": schema.StringAttribute{
 					MarkdownDescription: "Algorithm to use to compress email and Sieve script data",
 					Computed:            true,
+				},
+				"default_folders": schema.MapNestedAttribute{
+					MarkdownDescription: "Default special-use folders to create for new users",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"aliases": schema.SetAttribute{
+								MarkdownDescription: "List of folder aliases",
+								Computed:            true,
+								ElementType:         types.StringType,
+							},
+							"create": schema.BoolAttribute{
+								MarkdownDescription: "Whether to create the folder automatically",
+								Computed:            true,
+							},
+							"name": schema.StringAttribute{
+								MarkdownDescription: "Default name for the folder",
+								Computed:            true,
+							},
+							"subscribe": schema.BoolAttribute{
+								MarkdownDescription: "Whether to subscribe to the folder automatically",
+								Computed:            true,
+							},
+						},
+					},
 				},
 				"max_attachment_size": schema.Int64Attribute{
 					MarkdownDescription: "Specifies the maximum size for an email attachment",
@@ -14564,7 +16373,7 @@ var generatedDataSources = []dataSourceDescriptor{
 		JMAPType:  "x:Enterprise",
 		Singleton: true,
 		Schema: schema.Schema{
-			MarkdownDescription: "Configures enterprise licensing and branding settings. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
+			MarkdownDescription: "Configures enterprise licensing. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.",
 			Attributes: map[string]schema.Attribute{
 				"id": schema.StringAttribute{
 					MarkdownDescription: "Always `singleton`.",
@@ -14615,10 +16424,6 @@ var generatedDataSources = []dataSourceDescriptor{
 							Computed:            true,
 						},
 					},
-				},
-				"logo": schema.StringAttribute{
-					MarkdownDescription: "URL or base64-encoded image used as the default logo in the Webadmin interface Requires an Enterprise license.",
-					Computed:            true,
 				},
 			},
 		},
@@ -15789,7 +17594,7 @@ var generatedDataSources = []dataSourceDescriptor{
 		},
 	},
 	{
-		Name:     "index_queue_statuss",
+		Name:     "index_queue_statuses",
 		JMAPType: "x:IndexQueueStatus",
 		Plural:   true,
 		Schema: schema.Schema{
@@ -16610,6 +18415,495 @@ var generatedDataSources = []dataSourceDescriptor{
 		Plural:   true,
 		Schema: schema.Schema{
 			MarkdownDescription: "Lists the identifiers of all `x:MemoryLookupKey` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_http",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Http",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the SMS over HTTP API variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"allow_invalid_certs": schema.BoolAttribute{
+					MarkdownDescription: "Whether to allow invalid SSL certificates",
+					Computed:            true,
+				},
+				"body_template": schema.StringAttribute{
+					MarkdownDescription: "Request body sent for each message",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"encoding": schema.StringAttribute{
+					MarkdownDescription: "Encoding of the request body, which sets the Content-Type header and how the values are escaped",
+					Computed:            true,
+				},
+				"http_auth": schema.SingleNestedAttribute{
+					MarkdownDescription: "The type of HTTP authentication to use",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"bearer_token": schema.SingleNestedAttribute{
+							MarkdownDescription: "Bearer token for HTTP Bearer Authentication",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "Password for HTTP Basic Authentication",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"username": schema.StringAttribute{
+							MarkdownDescription: "Username for HTTP Basic Authentication",
+							Computed:            true,
+						},
+					},
+				},
+				"http_headers": schema.MapAttribute{
+					MarkdownDescription: "Additional headers to include in HTTP requests",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+				"sender": schema.StringAttribute{
+					MarkdownDescription: "Sender name or number passed as {sender}",
+					Computed:            true,
+				},
+				"timeout": schema.Int64Attribute{
+					MarkdownDescription: "Timeout for HTTP requests",
+					Computed:            true,
+				},
+				"url": schema.StringAttribute{
+					MarkdownDescription: "Endpoint that sends a message",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_matrix",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Matrix",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the Matrix account variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"access_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Access token of the account. It must not expire: use a personal or compatibility token, as homeservers with an OAuth (MAS) login issue short-lived tokens.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"homeserver_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the account's homeserver",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_slack",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Slack",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the Slack app variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Slack Web API",
+					Computed:            true,
+				},
+				"bot_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Bot user OAuth token (xoxb-) of the app",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_telegram",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Telegram",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the Telegram bot variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Bot API server",
+					Computed:            true,
+				},
+				"bot_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Bot token issued by @BotFather",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_twilio",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "Twilio",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the Twilio (SMS and WhatsApp) variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"account_sid": schema.StringAttribute{
+					MarkdownDescription: "Account SID",
+					Computed:            true,
+				},
+				"auth_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Auth token",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+				"sender": schema.StringAttribute{
+					MarkdownDescription: "SMS sender: a phone number in E.164 format or a messaging service SID. When empty, the gateway does not send SMS.",
+					Computed:            true,
+				},
+				"whats_app": schema.SingleNestedAttribute{
+					MarkdownDescription: "WhatsApp sending through Twilio",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"content_sid": schema.StringAttribute{
+							MarkdownDescription: "Content SID (HX followed by 32 characters) of an approved WhatsApp template with one variable, such as \"Stalwart alert: {{1}}\". Use the utility category: Meta may recategorize or pause templates that read as promotional.",
+							Computed:            true,
+						},
+						"sender": schema.StringAttribute{
+							MarkdownDescription: "WhatsApp sender: a WhatsApp-enabled phone number in E.164 format",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateway_whats_app",
+		JMAPType: "x:MessagingGateway",
+		Variant:  "WhatsApp",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines an account that sends text and chat messages, used by alert channels. Reads the WhatsApp Cloud API variant. Requires an Enterprise license.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"access_token": schema.SingleNestedAttribute{
+					MarkdownDescription: "Permanent access token of a system user with the whatsapp_business_messaging permission",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Graph API, without a version; the server adds the Graph API version it was built for",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the gateway",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the gateway sends messages",
+					Computed:            true,
+				},
+				"phone_number_id": schema.StringAttribute{
+					MarkdownDescription: "Phone number ID from the WhatsApp Manager",
+					Computed:            true,
+				},
+				"rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum messages sent through the gateway within the rate period",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
+				},
+				"template_language": schema.StringAttribute{
+					MarkdownDescription: "Language code the template is approved in, such as en_US or pt_PT",
+					Computed:            true,
+				},
+				"template_name": schema.StringAttribute{
+					MarkdownDescription: "Name of an approved template, such as stalwart_alert, whose body has one positional parameter, such as \"Stalwart alert: {{1}}\". Use the utility category: Meta may recategorize or pause templates that read as promotional.",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "messaging_gateways",
+		JMAPType: "x:MessagingGateway",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:MessagingGateway` objects on the server.",
 			Attributes: map[string]schema.Attribute{
 				"ids": schema.SetAttribute{
 					MarkdownDescription: "Identifiers of all objects of this type.",
@@ -20027,79 +22321,6 @@ var generatedDataSources = []dataSourceDescriptor{
 		},
 	},
 	{
-		Name:     "o_auth_grant",
-		JMAPType: "x:OAuthGrant",
-		Schema: schema.Schema{
-			MarkdownDescription: "Authorization granted by an account to an OAuth application. Deleting it signs the application out.",
-			Attributes: map[string]schema.Attribute{
-				"id": schema.StringAttribute{
-					MarkdownDescription: "Identifier of the object.",
-					Required:            true,
-				},
-				"account_id": schema.StringAttribute{
-					MarkdownDescription: "Identifier for the account that granted the authorization",
-					Computed:            true,
-				},
-				"client_hash": schema.StringAttribute{
-					MarkdownDescription: "BLAKE3 hash of the client identifier, used to find the authorizations of a client",
-					Computed:            true,
-				},
-				"client_id": schema.StringAttribute{
-					MarkdownDescription: "Identifier of the OAuth client that received the authorization",
-					Computed:            true,
-				},
-				"client_kind": schema.StringAttribute{
-					MarkdownDescription: "How the application was registered. Dynamically registered applications and Client ID Metadata Documents are not verified by an administrator.",
-					Computed:            true,
-				},
-				"client_name": schema.StringAttribute{
-					MarkdownDescription: "Name of the application, as provided by the client or its administrator",
-					Computed:            true,
-				},
-				"created_at": schema.StringAttribute{
-					MarkdownDescription: "Date the authorization was granted",
-					Computed:            true,
-				},
-				"generation": schema.Int64Attribute{
-					MarkdownDescription: "Refresh token generation, used to detect reuse of superseded refresh tokens",
-					Computed:            true,
-				},
-				"last_used_at": schema.StringAttribute{
-					MarkdownDescription: "Date the application last renewed its access",
-					Computed:            true,
-				},
-				"pending": schema.BoolAttribute{
-					MarkdownDescription: "Whether the latest refresh token has not yet been used by the application",
-					Computed:            true,
-				},
-				"remote_ip": schema.StringAttribute{
-					MarkdownDescription: "IP address from which the authorization was granted",
-					Computed:            true,
-				},
-				"scopes": schema.SetAttribute{
-					MarkdownDescription: "Services the application was given access to. First-party applications have full access to the account.",
-					Computed:            true,
-					ElementType:         types.StringType,
-				},
-			},
-		},
-	},
-	{
-		Name:     "o_auth_grants",
-		JMAPType: "x:OAuthGrant",
-		Plural:   true,
-		Schema: schema.Schema{
-			MarkdownDescription: "Lists the identifiers of all `x:OAuthGrant` objects on the server.",
-			Attributes: map[string]schema.Attribute{
-				"ids": schema.SetAttribute{
-					MarkdownDescription: "Identifiers of all objects of this type.",
-					Computed:            true,
-					ElementType:         types.StringType,
-				},
-			},
-		},
-	},
-	{
 		Name:     "oauth_client",
 		JMAPType: "x:OAuthClient",
 		Schema: schema.Schema{
@@ -20172,6 +22393,79 @@ var generatedDataSources = []dataSourceDescriptor{
 		Plural:   true,
 		Schema: schema.Schema{
 			MarkdownDescription: "Lists the identifiers of all `x:OAuthClient` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:     "oauth_grant",
+		JMAPType: "x:OAuthGrant",
+		Schema: schema.Schema{
+			MarkdownDescription: "Authorization granted by an account to an OAuth application. Deleting it signs the application out.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"account_id": schema.StringAttribute{
+					MarkdownDescription: "Identifier for the account that granted the authorization",
+					Computed:            true,
+				},
+				"client_hash": schema.StringAttribute{
+					MarkdownDescription: "BLAKE3 hash of the client identifier, used to find the authorizations of a client",
+					Computed:            true,
+				},
+				"client_id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the OAuth client that received the authorization",
+					Computed:            true,
+				},
+				"client_kind": schema.StringAttribute{
+					MarkdownDescription: "How the application was registered. Dynamically registered applications and Client ID Metadata Documents are not verified by an administrator.",
+					Computed:            true,
+				},
+				"client_name": schema.StringAttribute{
+					MarkdownDescription: "Name of the application, as provided by the client or its administrator",
+					Computed:            true,
+				},
+				"created_at": schema.StringAttribute{
+					MarkdownDescription: "Date the authorization was granted",
+					Computed:            true,
+				},
+				"generation": schema.Int64Attribute{
+					MarkdownDescription: "Refresh token generation, used to detect reuse of superseded refresh tokens",
+					Computed:            true,
+				},
+				"last_used_at": schema.StringAttribute{
+					MarkdownDescription: "Date the application last renewed its access",
+					Computed:            true,
+				},
+				"pending": schema.BoolAttribute{
+					MarkdownDescription: "Whether the latest refresh token has not yet been used by the application",
+					Computed:            true,
+				},
+				"remote_ip": schema.StringAttribute{
+					MarkdownDescription: "IP address from which the authorization was granted",
+					Computed:            true,
+				},
+				"scopes": schema.SetAttribute{
+					MarkdownDescription: "Services the application was given access to. First-party applications have full access to the account.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:     "oauth_grants",
+		JMAPType: "x:OAuthGrant",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:OAuthGrant` objects on the server.",
 			Attributes: map[string]schema.Attribute{
 				"ids": schema.SetAttribute{
 					MarkdownDescription: "Identifiers of all objects of this type.",
@@ -20320,6 +22614,661 @@ var generatedDataSources = []dataSourceDescriptor{
 		},
 	},
 	{
+		Name:     "poll",
+		JMAPType: "x:Poll",
+		Schema: schema.Schema{
+			MarkdownDescription: "A group poll: proposed times or an availability grid, voted on through a public link or by invited participants.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"account_id": schema.StringAttribute{
+					MarkdownDescription: "Account of the organizer",
+					Computed:            true,
+				},
+				"activity": schema.ListNestedAttribute{
+					MarkdownDescription: "Changes made by organizers, oldest first",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"account_id": schema.StringAttribute{
+								MarkdownDescription: "Organizer who made the change",
+								Computed:            true,
+							},
+							"action": schema.StringAttribute{
+								MarkdownDescription: "What changed",
+								Computed:            true,
+							},
+							"at": schema.StringAttribute{
+								MarkdownDescription: "When it happened",
+								Computed:            true,
+							},
+							"note": schema.StringAttribute{
+								MarkdownDescription: "Details",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"allow_comments": schema.BoolAttribute{
+					MarkdownDescription: "Let participants comment",
+					Computed:            true,
+				},
+				"allow_if_need_be": schema.BoolAttribute{
+					MarkdownDescription: "Let participants answer If need be, besides Yes and No",
+					Computed:            true,
+				},
+				"auto_close_past": schema.BoolAttribute{
+					MarkdownDescription: "Close voting once every proposed time has passed",
+					Computed:            true,
+				},
+				"auto_finalize": schema.StringAttribute{
+					MarkdownDescription: "When the earliest time every required participant answered Yes to is chosen automatically and the invitations are sent",
+					Computed:            true,
+				},
+				"blank_is_no": schema.BoolAttribute{
+					MarkdownDescription: "Count unanswered options as No",
+					Computed:            true,
+				},
+				"close_reason": schema.StringAttribute{
+					MarkdownDescription: "Why voting closed",
+					Computed:            true,
+				},
+				"closed_at": schema.StringAttribute{
+					MarkdownDescription: "When voting closed",
+					Computed:            true,
+				},
+				"co_host_ids": schema.SetAttribute{
+					MarkdownDescription: "Accounts of the organizer's tenant that manage the poll with the organizer",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+				"comments": schema.ListNestedAttribute{
+					MarkdownDescription: "Comments, oldest first; the oldest are dropped beyond the limit",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"author": schema.StringAttribute{
+								MarkdownDescription: "Name shown with the comment",
+								Computed:            true,
+							},
+							"author_account_id": schema.StringAttribute{
+								MarkdownDescription: "Account of the organizer or internal user who wrote it",
+								Computed:            true,
+							},
+							"created_at": schema.StringAttribute{
+								MarkdownDescription: "When it was written",
+								Computed:            true,
+							},
+							"response_id": schema.StringAttribute{
+								MarkdownDescription: "Response of the participant who wrote it; deleting the response deletes the comment",
+								Computed:            true,
+							},
+							"text": schema.StringAttribute{
+								MarkdownDescription: "Comment text",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"conference": schema.SingleNestedAttribute{
+					MarkdownDescription: "Video room announced to participants and added when the poll is finalized. When empty, there is no video room.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"provider_id": schema.StringAttribute{
+							MarkdownDescription: "Video provider that creates the room",
+							Computed:            true,
+						},
+						"url": schema.StringAttribute{
+							MarkdownDescription: "Meeting link",
+							Computed:            true,
+						},
+					},
+				},
+				"created_at": schema.StringAttribute{
+					MarkdownDescription: "When the poll was created",
+					Computed:            true,
+				},
+				"deadline": schema.StringAttribute{
+					MarkdownDescription: "When voting closes",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Description shown to participants",
+					Computed:            true,
+				},
+				"domain_id": schema.StringAttribute{
+					MarkdownDescription: "Domain of the organizer, which scopes the custom link name",
+					Computed:            true,
+				},
+				"edit_policy": schema.StringAttribute{
+					MarkdownDescription: "Which responses a voter may change",
+					Computed:            true,
+				},
+				"effective_time_zone": schema.StringAttribute{
+					MarkdownDescription: "Time zone the server uses for the poll times: the poll time zone, or else the organizer's",
+					Computed:            true,
+				},
+				"kind": schema.SingleNestedAttribute{
+					MarkdownDescription: "What participants answer",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"cell_duration": schema.Int64Attribute{
+							MarkdownDescription: "Length of each cell participants paint",
+							Computed:            true,
+						},
+						"day_end": schema.StringAttribute{
+							MarkdownDescription: "Last time of each day",
+							Computed:            true,
+						},
+						"day_start": schema.StringAttribute{
+							MarkdownDescription: "First time of each day",
+							Computed:            true,
+						},
+						"end_date": schema.StringAttribute{
+							MarkdownDescription: "Last day of the grid",
+							Computed:            true,
+						},
+						"meeting_duration": schema.Int64Attribute{
+							MarkdownDescription: "Length of the meeting, used to suggest the best windows",
+							Computed:            true,
+						},
+						"options": schema.MapNestedAttribute{
+							MarkdownDescription: "Times proposed to participants, who answer each one",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"description": schema.StringAttribute{
+										MarkdownDescription: "Details shown under the option",
+										Computed:            true,
+									},
+									"location": schema.StringAttribute{
+										MarkdownDescription: "Where this option takes place, when it differs from the poll",
+										Computed:            true,
+									},
+									"revision": schema.Int64Attribute{
+										MarkdownDescription: "Poll option revision of the last change to the time",
+										Computed:            true,
+									},
+									"when": schema.SingleNestedAttribute{
+										MarkdownDescription: "Time of the option",
+										Computed:            true,
+										Attributes: map[string]schema.Attribute{
+											"type": schema.StringAttribute{
+												MarkdownDescription: "Variant discriminator.",
+												Computed:            true,
+											},
+											"date": schema.StringAttribute{
+												MarkdownDescription: "Date of the option",
+												Computed:            true,
+											},
+											"duration": schema.Int64Attribute{
+												MarkdownDescription: "Length of the option",
+												Computed:            true,
+											},
+											"start": schema.StringAttribute{
+												MarkdownDescription: "Start of the option",
+												Computed:            true,
+											},
+										},
+									},
+								},
+							},
+						},
+						"start_date": schema.StringAttribute{
+							MarkdownDescription: "First day of the grid",
+							Computed:            true,
+						},
+					},
+				},
+				"language": schema.StringAttribute{
+					MarkdownDescription: "Language of poll emails when the recipient's language is unknown",
+					Computed:            true,
+				},
+				"link_id": schema.StringAttribute{
+					MarkdownDescription: "Random identifier used in the public poll link",
+					Computed:            true,
+				},
+				"location": schema.StringAttribute{
+					MarkdownDescription: "Where the meeting takes place",
+					Computed:            true,
+				},
+				"lock_time_zone": schema.BoolAttribute{
+					MarkdownDescription: "Show times only in the poll time zone, as wall-clock times",
+					Computed:            true,
+				},
+				"max_participants": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of responses. When empty, the server limit applies.",
+					Computed:            true,
+				},
+				"max_votes_per_voter": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of Yes answers per voter",
+					Computed:            true,
+				},
+				"my_rights": schema.SingleNestedAttribute{
+					MarkdownDescription: "What the caller may do with this record. Computed on every get, never stored.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"may_destroy": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may delete the record",
+							Computed:            true,
+						},
+						"may_reply": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may answer the host invitation of a booking page through hostReply, the only change a co-host can make",
+							Computed:            true,
+						},
+						"may_update": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may change the record",
+							Computed:            true,
+						},
+					},
+				},
+				"notify_comments": schema.BoolAttribute{
+					MarkdownDescription: "Tell organizers about new comments",
+					Computed:            true,
+				},
+				"notify_votes": schema.StringAttribute{
+					MarkdownDescription: "How organizers are told about new and changed votes",
+					Computed:            true,
+				},
+				"option_revision": schema.Int64Attribute{
+					MarkdownDescription: "Counter increased on every option or grid change; options carry the value of their last change, so answers given to an older revision are asked again",
+					Computed:            true,
+				},
+				"outcome": schema.SingleNestedAttribute{
+					MarkdownDescription: "Chosen option and invitation details. Setting it finalizes the poll and sends the invitations. A refused change fails with SetError type pollChoicePassed (the chosen time has passed), pollFinalizing (invitations are still being sent), pollOutcomeChanged (the outcome would be cleared), pollDeadlinePassed or invitationLimit (the daily invitation limit is reached).",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"automatic": schema.BoolAttribute{
+							MarkdownDescription: "The poll was finalized automatically on consensus",
+							Computed:            true,
+						},
+						"calendar_id": schema.StringAttribute{
+							MarkdownDescription: "Calendar the event is created in. When empty, the organizer's default calendar is used.",
+							Computed:            true,
+						},
+						"conference": schema.SingleNestedAttribute{
+							MarkdownDescription: "Video room of the meeting",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"external_id": schema.StringAttribute{
+									MarkdownDescription: "Meeting identifier at the provider, used to update or delete the meeting",
+									Computed:            true,
+								},
+								"host_url": schema.StringAttribute{
+									MarkdownDescription: "Host or moderator link returned by the provider",
+									Computed:            true,
+								},
+								"join_url": schema.StringAttribute{
+									MarkdownDescription: "Join link returned by a provider that creates meetings through its API",
+									Computed:            true,
+								},
+								"passcode": schema.StringAttribute{
+									MarkdownDescription: "Meeting passcode set by the provider",
+									Computed:            true,
+								},
+								"provider_id": schema.StringAttribute{
+									MarkdownDescription: "Provider that hosts the room. Empty for a fixed link.",
+									Computed:            true,
+								},
+								"room_id": schema.StringAttribute{
+									MarkdownDescription: "Random room identifier used to build the join links",
+									Computed:            true,
+								},
+								"url": schema.StringAttribute{
+									MarkdownDescription: "Fixed meeting link",
+									Computed:            true,
+								},
+							},
+						},
+						"duration": schema.Int64Attribute{
+							MarkdownDescription: "Length of the meeting, for grid polls or to override the option length",
+							Computed:            true,
+						},
+						"event_id": schema.StringAttribute{
+							MarkdownDescription: "Calendar event created for the meeting",
+							Computed:            true,
+						},
+						"event_uid": schema.StringAttribute{
+							MarkdownDescription: "iCalendar UID of the meeting event",
+							Computed:            true,
+						},
+						"extra_invitees": schema.SetAttribute{
+							MarkdownDescription: "Other people invited who did not vote",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"finalized_at": schema.StringAttribute{
+							MarkdownDescription: "When the poll was finalized",
+							Computed:            true,
+						},
+						"invitee_ids": schema.SetAttribute{
+							MarkdownDescription: "Responses of the participants invited to the meeting",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"message": schema.StringAttribute{
+							MarkdownDescription: "Message to participants",
+							Computed:            true,
+						},
+						"notify_others": schema.BoolAttribute{
+							MarkdownDescription: "Tell participants who are not invited that the poll is closed",
+							Computed:            true,
+						},
+						"option": schema.StringAttribute{
+							MarkdownDescription: "Key of the chosen option; empty for availability grids, where start and duration are required",
+							Computed:            true,
+						},
+						"optional_invitee_ids": schema.SetAttribute{
+							MarkdownDescription: "Responses of the invitees marked as optional",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"preset_rsvp": schema.BoolAttribute{
+							MarkdownDescription: "Set invitees' answers from their votes: Yes becomes Accepted, If need be becomes Tentative",
+							Computed:            true,
+						},
+						"start": schema.StringAttribute{
+							MarkdownDescription: "Start of the meeting, for grid polls or to override the option time",
+							Computed:            true,
+						},
+					},
+				},
+				"participation": schema.StringAttribute{
+					MarkdownDescription: "Who can vote",
+					Computed:            true,
+				},
+				"purge_at": schema.StringAttribute{
+					MarkdownDescription: "When retention deletes the poll and its responses and comments",
+					Computed:            true,
+				},
+				"remind": schema.BoolAttribute{
+					MarkdownDescription: "Remind every participant who has not voted; never stored. A refused reminder fails with SetError type pollNotOpen (the poll is not open), pollReminderTooSoon (everyone was invited or reminded less than an hour ago), pollAllAnswered (everyone has voted) or pollMailDisabled (poll emails cannot be sent for the domain).",
+					Computed:            true,
+				},
+				"reminded_count": schema.Int64Attribute{
+					MarkdownDescription: "Number of participants reminded by the update that set remind. Returned only in the response to that update, never stored.",
+					Computed:            true,
+				},
+				"reminder_before": schema.Int64Attribute{
+					MarkdownDescription: "Remind participants who have not voted this long before the deadline. When empty, no automatic reminder is sent.",
+					Computed:            true,
+				},
+				"retention": schema.Int64Attribute{
+					MarkdownDescription: "Delete the poll sooner than the server retention period",
+					Computed:            true,
+				},
+				"slug": schema.StringAttribute{
+					MarkdownDescription: "Readable name used in the poll link instead of the random identifier, unique within the domain. Anyone who guesses it can open the poll.",
+					Computed:            true,
+				},
+				"status": schema.StringAttribute{
+					MarkdownDescription: "Where the poll stands. Organizers close, reopen or cancel the poll by changing it. A refused change fails with SetError type pollFinalizing (invitations are still being sent), pollOutcomeChanged (reopening would clear the outcome), pollDeadlinePassed (the deadline is over) or invitationLimit (the daily invitation limit is reached).",
+					Computed:            true,
+				},
+				"status_message": schema.StringAttribute{
+					MarkdownDescription: "Message to participants given when closing or cancelling",
+					Computed:            true,
+				},
+				"tentative_holds": schema.BoolAttribute{
+					MarkdownDescription: "Let internal voters hold the times they answer Yes to as tentative events in their calendars",
+					Computed:            true,
+				},
+				"time_zone": schema.StringAttribute{
+					MarkdownDescription: "Time zone the poll times are defined in. When empty, the organizer's time zone is used.",
+					Computed:            true,
+				},
+				"title": schema.StringAttribute{
+					MarkdownDescription: "Title shown to participants",
+					Computed:            true,
+				},
+				"url": schema.StringAttribute{
+					MarkdownDescription: "Public link of the poll",
+					Computed:            true,
+				},
+				"verify_email": schema.BoolAttribute{
+					MarkdownDescription: "Confirm voters' email addresses with a code before their vote counts",
+					Computed:            true,
+				},
+				"voter_email": schema.StringAttribute{
+					MarkdownDescription: "Whether voters give an email address. Turning it off does not make the poll anonymous: voter names are still shown to the organizer and to other voters.",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "poll_response",
+		JMAPType: "x:PollResponse",
+		HasName:  true,
+		Schema: schema.Schema{
+			MarkdownDescription: "One participant of a poll: an invitee, a voter, or both.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object. Set either `id` or `name`.",
+					Optional:            true,
+					Computed:            true,
+				},
+				"account_id": schema.StringAttribute{
+					MarkdownDescription: "Account of the poll organizer",
+					Computed:            true,
+				},
+				"availability": schema.StringAttribute{
+					MarkdownDescription: "Painted availability for grid polls: base64 of two bits per grid cell (none, if need be, yes), day by day in the poll time zone",
+					Computed:            true,
+				},
+				"availability_revision": schema.Int64Attribute{
+					MarkdownDescription: "Poll option revision the painted availability was given for",
+					Computed:            true,
+				},
+				"email": schema.StringAttribute{
+					MarkdownDescription: "Email address, seen only by organizers. Inviting an address past the organizer's daily invitation limit fails with SetError type invitationLimit.",
+					Computed:            true,
+				},
+				"follow_votes": schema.BoolAttribute{
+					MarkdownDescription: "Email the participant when others vote or comment",
+					Computed:            true,
+				},
+				"generation": schema.Int64Attribute{
+					MarkdownDescription: "Edit-link generation; increasing it invalidates links sent earlier",
+					Computed:            true,
+				},
+				"held_events": schema.ListNestedAttribute{
+					MarkdownDescription: "Tentative events in the participant's calendar holding the times they answered Yes to",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"calendar_id": schema.StringAttribute{
+								MarkdownDescription: "Calendar of the event",
+								Computed:            true,
+							},
+							"duration": schema.Int64Attribute{
+								MarkdownDescription: "Length of the held time",
+								Computed:            true,
+							},
+							"event_id": schema.StringAttribute{
+								MarkdownDescription: "Calendar event",
+								Computed:            true,
+							},
+							"option": schema.StringAttribute{
+								MarkdownDescription: "Key of the held option",
+								Computed:            true,
+							},
+							"start": schema.StringAttribute{
+								MarkdownDescription: "Start of the held time",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"holds": schema.BoolAttribute{
+					MarkdownDescription: "The participant turned on tentative holds for Yes answers",
+					Computed:            true,
+				},
+				"invited_at": schema.StringAttribute{
+					MarkdownDescription: "When the invitation was sent",
+					Computed:            true,
+				},
+				"locale": schema.StringAttribute{
+					MarkdownDescription: "Language of emails to the participant",
+					Computed:            true,
+				},
+				"my_rights": schema.SingleNestedAttribute{
+					MarkdownDescription: "What the caller may do with this record. Computed on every get, never stored.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"may_destroy": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may delete the record",
+							Computed:            true,
+						},
+						"may_reply": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may answer the host invitation of a booking page through hostReply, the only change a co-host can make",
+							Computed:            true,
+						},
+						"may_update": schema.BoolAttribute{
+							MarkdownDescription: "Whether the caller may change the record",
+							Computed:            true,
+						},
+					},
+				},
+				"name": schema.StringAttribute{
+					MarkdownDescription: "Name shown to other participants",
+					Optional:            true,
+					Computed:            true,
+				},
+				"opened_at": schema.StringAttribute{
+					MarkdownDescription: "When the participant first opened the poll",
+					Computed:            true,
+				},
+				"organizer_change": schema.SingleNestedAttribute{
+					MarkdownDescription: "Last change an organizer made to this response",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"account_id": schema.StringAttribute{
+							MarkdownDescription: "Organizer who made it",
+							Computed:            true,
+						},
+						"at": schema.StringAttribute{
+							MarkdownDescription: "When it was made",
+							Computed:            true,
+						},
+						"message": schema.StringAttribute{
+							MarkdownDescription: "Note sent to the participant",
+							Computed:            true,
+						},
+					},
+				},
+				"pending_email": schema.StringAttribute{
+					MarkdownDescription: "New email address waiting for the participant to confirm it with a code",
+					Computed:            true,
+				},
+				"poll_id": schema.StringAttribute{
+					MarkdownDescription: "Poll the response belongs to",
+					Computed:            true,
+				},
+				"principal_id": schema.StringAttribute{
+					MarkdownDescription: "Internal account of the participant, when signed in or invited by account",
+					Computed:            true,
+				},
+				"reminders_sent": schema.Int64Attribute{
+					MarkdownDescription: "Reminders sent to the participant",
+					Computed:            true,
+				},
+				"required": schema.BoolAttribute{
+					MarkdownDescription: "The participant must attend; used by automatic finalizing. Participants who join through the open link start as optional.",
+					Computed:            true,
+				},
+				"responded_at": schema.StringAttribute{
+					MarkdownDescription: "When the participant first voted",
+					Computed:            true,
+				},
+				"source": schema.StringAttribute{
+					MarkdownDescription: "How the participant joined",
+					Computed:            true,
+				},
+				"status": schema.StringAttribute{
+					MarkdownDescription: "Where the participant stands",
+					Computed:            true,
+				},
+				"updated_at": schema.StringAttribute{
+					MarkdownDescription: "When the response last changed",
+					Computed:            true,
+				},
+				"url": schema.StringAttribute{
+					MarkdownDescription: "The participant's personal link",
+					Computed:            true,
+				},
+				"verified_at": schema.StringAttribute{
+					MarkdownDescription: "When the participant confirmed the email address",
+					Computed:            true,
+				},
+				"votes": schema.MapNestedAttribute{
+					MarkdownDescription: "Answers by option key",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"answer": schema.StringAttribute{
+								MarkdownDescription: "Answer given",
+								Computed:            true,
+							},
+							"revision": schema.Int64Attribute{
+								MarkdownDescription: "Option revision the answer was given for; an older revision means the option changed and the answer is asked again",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"wants_final": schema.BoolAttribute{
+					MarkdownDescription: "Email the final time even when not invited",
+					Computed:            true,
+				},
+				"wants_reminders": schema.BoolAttribute{
+					MarkdownDescription: "Email reminders before voting closes",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "poll_responses",
+		JMAPType: "x:PollResponse",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:PollResponse` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
+		Name:     "polls",
+		JMAPType: "x:Poll",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:Poll` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
 		Name:     "public_key",
 		JMAPType: "x:PublicKey",
 		Schema: schema.Schema{
@@ -20404,6 +23353,50 @@ var generatedDataSources = []dataSourceDescriptor{
 		},
 	},
 	{
+		Name:     "public_opt_out",
+		JMAPType: "x:PublicOptOut",
+		Schema: schema.Schema{
+			MarkdownDescription: "An email address that stopped poll or booking email from this server, outside invitations and changes to meetings it is part of.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"bookings": schema.BoolAttribute{
+					MarkdownDescription: "No booking reminders. A record with both turned off has no effect; to opt back in to both, delete the record.",
+					Computed:            true,
+				},
+				"created_at": schema.StringAttribute{
+					MarkdownDescription: "When the address opted out",
+					Computed:            true,
+				},
+				"email": schema.StringAttribute{
+					MarkdownDescription: "Address that opted out",
+					Computed:            true,
+				},
+				"polls": schema.BoolAttribute{
+					MarkdownDescription: "No poll invitations, reminders or updates",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "public_opt_outs",
+		JMAPType: "x:PublicOptOut",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:PublicOptOut` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
+			},
+		},
+	},
+	{
 		Name:     "queued_message",
 		JMAPType: "x:QueuedMessage",
 		Schema: schema.Schema{
@@ -20449,6 +23442,99 @@ var generatedDataSources = []dataSourceDescriptor{
 				"received_via_port": schema.Int64Attribute{
 					MarkdownDescription: "Local port on which the message was received",
 					Computed:            true,
+				},
+				"recipients": schema.MapNestedAttribute{
+					MarkdownDescription: "List of envelope recipients and their delivery status",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"expires": schema.SingleNestedAttribute{
+								MarkdownDescription: "Message expiry information for this recipient",
+								Computed:            true,
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"expires_at": schema.StringAttribute{
+										MarkdownDescription: "Absolute time when the message expires",
+										Computed:            true,
+									},
+									"expires_attempts": schema.Int64Attribute{
+										MarkdownDescription: "Maximum number of delivery attempts before the message expires",
+										Computed:            true,
+									},
+								},
+							},
+							"flags": schema.SetAttribute{
+								MarkdownDescription: "Status flags for this recipient",
+								Computed:            true,
+								ElementType:         types.StringType,
+							},
+							"notify_count": schema.Int64Attribute{
+								MarkdownDescription: "Number of DSN notifications sent",
+								Computed:            true,
+							},
+							"notify_due": schema.StringAttribute{
+								MarkdownDescription: "When the next DSN notification is scheduled",
+								Computed:            true,
+							},
+							"orcpt": schema.StringAttribute{
+								MarkdownDescription: "Original recipient address (SMTP ORCPT parameter)",
+								Computed:            true,
+							},
+							"queue_name": schema.StringAttribute{
+								MarkdownDescription: "Queue name for this recipient",
+								Computed:            true,
+							},
+							"retry_count": schema.Int64Attribute{
+								MarkdownDescription: "Number of delivery attempts made",
+								Computed:            true,
+							},
+							"retry_due": schema.StringAttribute{
+								MarkdownDescription: "When the next delivery attempt is scheduled",
+								Computed:            true,
+							},
+							"status": schema.SingleNestedAttribute{
+								MarkdownDescription: "Current delivery status",
+								Computed:            true,
+								Attributes: map[string]schema.Attribute{
+									"type": schema.StringAttribute{
+										MarkdownDescription: "Variant discriminator.",
+										Computed:            true,
+									},
+									"error_command": schema.StringAttribute{
+										MarkdownDescription: "SMTP command that triggered an unexpected response",
+										Computed:            true,
+									},
+									"error_message": schema.StringAttribute{
+										MarkdownDescription: "Detailed error message",
+										Computed:            true,
+									},
+									"error_type": schema.StringAttribute{
+										MarkdownDescription: "Type of delivery error encountered",
+										Computed:            true,
+									},
+									"response_code": schema.Int64Attribute{
+										MarkdownDescription: "SMTP response code from the remote server",
+										Computed:            true,
+									},
+									"response_enhanced": schema.StringAttribute{
+										MarkdownDescription: "SMTP enhanced status code (e.g., \"4.7.1\")",
+										Computed:            true,
+									},
+									"response_hostname": schema.StringAttribute{
+										MarkdownDescription: "Hostname of the remote server that responded",
+										Computed:            true,
+									},
+									"response_message": schema.StringAttribute{
+										MarkdownDescription: "SMTP response message from the remote server",
+										Computed:            true,
+									},
+								},
+							},
+						},
+					},
 				},
 				"return_path": schema.StringAttribute{
 					MarkdownDescription: "Envelope sender address (MAIL FROM)",
@@ -24456,6 +27542,27 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 					ElementType:         types.StringType,
 				},
+				"services": schema.MapNestedAttribute{
+					MarkdownDescription: "List of services to advertise in DNS and auto configuration services",
+					Computed:            true,
+					NestedObject: schema.NestedAttributeObject{
+						Attributes: map[string]schema.Attribute{
+							"cleartext": schema.BoolAttribute{
+								MarkdownDescription: "Whether to advertise the service as available without TLS encryption. This does not affect whether the service actually accepts cleartext connections, which is configured separately for each network listener.",
+								Computed:            true,
+							},
+							"hostname": schema.StringAttribute{
+								MarkdownDescription: "The hostname of the service, or null to use the server's default hostname",
+								Computed:            true,
+							},
+						},
+					},
+				},
+				"tenant_trusted_destinations": schema.SetAttribute{
+					MarkdownDescription: "IP addresses, networks (CIDR) and host names that objects owned by a tenant (DNS servers, ACME providers, OpenID Connect directories, video providers and branding images) may connect to even when they are private. An object is trusted when the host it is configured with is an IP address covered by a listed address or network, or exactly a listed host name; subdomains and names that resolve into a listed network do not match. Trusted objects may connect to their configured destination, and every further request they make (redirects, discovered endpoints, host name resolution) must reach a listed destination or a public address. Outside this list, tenant-owned objects can only reach public addresses Requires an Enterprise license.",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
 			},
 		},
 	},
@@ -24489,6 +27596,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"account_type": schema.StringAttribute{
 					MarkdownDescription: "Type of the deleted account (user or group)",
+					Computed:            true,
+				},
+				"action": schema.StringAttribute{
+					MarkdownDescription: "What the task does",
 					Computed:            true,
 				},
 				"alarm_id": schema.Int64Attribute{
@@ -24625,12 +27736,20 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Recurrence identifier for the alarm, if applicable",
 					Computed:            true,
 				},
+				"reminder": schema.StringAttribute{
+					MarkdownDescription: "Key of the reminder in the booking page's reminders",
+					Computed:            true,
+				},
 				"report_id": schema.StringAttribute{
 					MarkdownDescription: "Identifier for the DMARC aggregate report associated with this task",
 					Computed:            true,
 				},
 				"shard_index": schema.Int64Attribute{
 					MarkdownDescription: "Index of the shard to perform maintenance on, if applicable for the maintenance type",
+					Computed:            true,
+				},
+				"start": schema.StringAttribute{
+					MarkdownDescription: "Start of the meeting the reminder was scheduled for; a moved meeting makes the task obsolete",
 					Computed:            true,
 				},
 				"status": schema.SingleNestedAttribute{
@@ -24681,6 +27800,10 @@ var generatedDataSources = []dataSourceDescriptor{
 				},
 				"thread_name": schema.StringAttribute{
 					MarkdownDescription: "Name of the thread to be merged",
+					Computed:            true,
+				},
+				"timeout": schema.StringAttribute{
+					MarkdownDescription: "What the booking was waiting for",
 					Computed:            true,
 				},
 				"update_records": schema.SetAttribute{
@@ -24770,12 +27893,135 @@ var generatedDataSources = []dataSourceDescriptor{
 					Optional:            true,
 					Computed:            true,
 				},
+				"branding": schema.SingleNestedAttribute{
+					MarkdownDescription: "Branding of the tenant's login and public pages and of its emails; empty fields use the server branding",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"accent_color": schema.StringAttribute{
+							MarkdownDescription: "Accent colour of buttons, links and highlights in light mode and in emails. Text on it is black or white, whichever has the higher contrast. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"accent_color_dark": schema.StringAttribute{
+							MarkdownDescription: "Accent colour in dark mode. When empty, a lighter shade of the light accent is used. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"color_scheme": schema.StringAttribute{
+							MarkdownDescription: "Colour scheme of the public pages before the visitor picks one Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"cookie_notice": schema.StringAttribute{
+							MarkdownDescription: "Cookie notice shown on the first visit to a public page",
+							Computed:            true,
+						},
+						"corners": schema.StringAttribute{
+							MarkdownDescription: "Corner style of buttons, inputs and cards Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"display_name": schema.StringAttribute{
+							MarkdownDescription: "Name shown in the brand bar, page titles and as the sender name of system emails Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"field_access": schema.MapAttribute{
+							MarkdownDescription: "Who below this level may change each field. A field without an entry keeps the access set above, or at server level can be changed by tenant and domain administrators. A level cannot change the access of a field locked above it. Requires an Enterprise license.",
+							Computed:            true,
+							ElementType:         types.StringType,
+						},
+						"font": schema.StringAttribute{
+							MarkdownDescription: "Typeface of the public pages. Emails always use the system typeface. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"footer_text": schema.StringAttribute{
+							MarkdownDescription: "Short text shown in the footer of public pages and emails, such as the company name and registration number",
+							Computed:            true,
+						},
+						"hide_powered_by": schema.BoolAttribute{
+							MarkdownDescription: "Hide the Powered by Stalwart footer Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"icon": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded square PNG used as the favicon and as the logo in emails, at least 128x128 pixels and up to 64 KB. When empty, it is derived from the logo on pages and the built-in icon is used in emails. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"links": schema.ListNestedAttribute{
+							MarkdownDescription: "Links shown in the footer and about page of public pages and in email footers, such as the privacy notice, imprint, terms or support. When empty, the links of the level above are used.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"kind": schema.StringAttribute{
+										MarkdownDescription: "What the link points to; decides its default label and where it is shown",
+										Computed:            true,
+									},
+									"label": schema.StringAttribute{
+										MarkdownDescription: "Label shown to visitors. When empty, the default label of the kind is used.",
+										Computed:            true,
+									},
+									"text": schema.StringAttribute{
+										MarkdownDescription: "Text shown on the public about page instead of, or in addition to, the link",
+										Computed:            true,
+									},
+									"translations": schema.MapNestedAttribute{
+										MarkdownDescription: "Label, address and text in other languages, chosen like the brand translations; empty fields use the values above",
+										Computed:            true,
+										NestedObject: schema.NestedAttributeObject{
+											Attributes: map[string]schema.Attribute{
+												"label": schema.StringAttribute{
+													MarkdownDescription: "Label shown to visitors",
+													Computed:            true,
+												},
+												"text": schema.StringAttribute{
+													MarkdownDescription: "Text shown on the public about page",
+													Computed:            true,
+												},
+												"url": schema.StringAttribute{
+													MarkdownDescription: "Address of the page in this language",
+													Computed:            true,
+												},
+											},
+										},
+									},
+									"url": schema.StringAttribute{
+										MarkdownDescription: "Address of the page. Use mailto: for contact addresses. A link needs an address, a text or both.",
+										Computed:            true,
+									},
+								},
+							},
+						},
+						"logo": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded logo for light backgrounds (PNG, JPEG, WebP or SVG, up to 256 KB) Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"logo_dark": schema.StringAttribute{
+							MarkdownDescription: "URL or base64-encoded logo for dark backgrounds. When empty, the light logo is used. Requires an Enterprise license.",
+							Computed:            true,
+						},
+						"translations": schema.MapNestedAttribute{
+							MarkdownDescription: "Display name, footer text and cookie notice in other languages. Visitors and email recipients get the translation of their language, then of another region of it, then the fields above. Each translated field follows the access of its field.",
+							Computed:            true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"cookie_notice": schema.StringAttribute{
+										MarkdownDescription: "Cookie notice",
+										Computed:            true,
+									},
+									"display_name": schema.StringAttribute{
+										MarkdownDescription: "Display name Requires an Enterprise license.",
+										Computed:            true,
+									},
+									"footer_text": schema.StringAttribute{
+										MarkdownDescription: "Footer text",
+										Computed:            true,
+									},
+								},
+							},
+						},
+					},
+				},
 				"created_at": schema.StringAttribute{
 					MarkdownDescription: "Creation date of the tenant",
 					Computed:            true,
 				},
-				"logo": schema.StringAttribute{
-					MarkdownDescription: "URL or base64-encoded image representing the tenant",
+				"default_video_provider_id": schema.StringAttribute{
+					MarkdownDescription: "Video provider used when a booking page or poll of the tenant's accounts asks for the default video room and the account sets no usable one. When empty or disabled, the server's default provider is used.",
 					Computed:            true,
 				},
 				"name": schema.StringAttribute{
@@ -26377,6 +29623,609 @@ var generatedDataSources = []dataSourceDescriptor{
 				"used_disk_quota": schema.Int64Attribute{
 					MarkdownDescription: "Amount of disk space currently used by this account (bytes)",
 					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "video_provider_big_blue_button",
+		JMAPType: "x:VideoProvider",
+		Variant:  "BigBlueButton",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines a video conferencing service that creates meeting rooms for bookings and finalized polls. Invitations carry a stable server link that sends hosts and guests to the room with their own role. Reads the BigBlueButton variant.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"allow_recording": schema.BoolAttribute{
+					MarkdownDescription: "Let moderators record meetings",
+					Computed:            true,
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the BigBlueButton API, ending in /bigbluebutton/api",
+					Computed:            true,
+				},
+				"checksum_algorithm": schema.StringAttribute{
+					MarkdownDescription: "Hash algorithm the server expects for API checksums",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the service",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether bookings and polls can use this provider",
+					Computed:            true,
+				},
+				"end_on_cancel": schema.BoolAttribute{
+					MarkdownDescription: "End a running meeting when the booking or poll meeting is cancelled",
+					Computed:            true,
+				},
+				"guest_policy": schema.StringAttribute{
+					MarkdownDescription: "Whether guests wait for a moderator to let them in",
+					Computed:            true,
+				},
+				"max_participants": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of participants per meeting",
+					Computed:            true,
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Tenant whose accounts may use this provider. When empty, only accounts without a tenant may use it. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"room_name_length": schema.Int64Attribute{
+					MarkdownDescription: "Number of random characters in room names",
+					Computed:            true,
+				},
+				"room_prefix": schema.StringAttribute{
+					MarkdownDescription: "Text put before the random room name",
+					Computed:            true,
+				},
+				"shared_secret": schema.SingleNestedAttribute{
+					MarkdownDescription: "Shared secret used to sign API calls",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+			},
+		},
+	},
+	{
+		Name:     "video_provider_galene",
+		JMAPType: "x:VideoProvider",
+		Variant:  "Galene",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines a video conferencing service that creates meeting rooms for bookings and finalized polls. Invitations carry a stable server link that sends hosts and guests to the room with their own role. Reads the Galène variant.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"allow_recording": schema.BoolAttribute{
+					MarkdownDescription: "Let hosts record meetings",
+					Computed:            true,
+				},
+				"base_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Galène server",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the service",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether bookings and polls can use this provider",
+					Computed:            true,
+				},
+				"group": schema.StringAttribute{
+					MarkdownDescription: "Group with automatic subgroups enabled under which rooms are created",
+					Computed:            true,
+				},
+				"key": schema.SingleNestedAttribute{
+					MarkdownDescription: "Key listed in the group's authKeys that signs the tokens",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"key_id": schema.StringAttribute{
+							MarkdownDescription: "Key ID (kid) of the key in authKeys",
+							Computed:            true,
+						},
+						"private_key_pem": schema.SingleNestedAttribute{
+							MarkdownDescription: "P-256 private key in PKCS#8 PEM format (BEGIN PRIVATE KEY); convert SEC1 keys (BEGIN EC PRIVATE KEY) with openssl pkcs8 -topk8 -nocrypt",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "The k value of the JWK, base64url encoded, 32 bytes once decoded",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+					},
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Tenant whose accounts may use this provider. When empty, only accounts without a tenant may use it. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"room_name_length": schema.Int64Attribute{
+					MarkdownDescription: "Number of random characters in room names",
+					Computed:            true,
+				},
+				"room_prefix": schema.StringAttribute{
+					MarkdownDescription: "Text put before the random room name",
+					Computed:            true,
+				},
+				"valid_after": schema.Int64Attribute{
+					MarkdownDescription: "How long after the meeting end a token is accepted",
+					Computed:            true,
+				},
+				"valid_before": schema.Int64Attribute{
+					MarkdownDescription: "How long before the meeting start a token is accepted",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "video_provider_jitsi",
+		JMAPType: "x:VideoProvider",
+		Variant:  "Jitsi",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines a video conferencing service that creates meeting rooms for bookings and finalized polls. Invitations carry a stable server link that sends hosts and guests to the room with their own role. Reads the Jitsi Meet variant.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"auth": schema.SingleNestedAttribute{
+					MarkdownDescription: "How participants are authorized",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"app_id": schema.StringAttribute{
+							MarkdownDescription: "Application identifier, sent as the token issuer",
+							Computed:            true,
+						},
+						"app_secret": schema.SingleNestedAttribute{
+							MarkdownDescription: "Shared secret that signs the token (HS256, at least 32 bytes)",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"audience": schema.StringAttribute{
+							MarkdownDescription: "Audience claim expected by the server",
+							Computed:            true,
+						},
+						"subject": schema.StringAttribute{
+							MarkdownDescription: "Subject claim, the Jitsi tenant or * for any",
+							Computed:            true,
+						},
+						"valid_after": schema.Int64Attribute{
+							MarkdownDescription: "How long after the meeting end a token is accepted",
+							Computed:            true,
+						},
+						"valid_before": schema.Int64Attribute{
+							MarkdownDescription: "How long before the meeting start a token is accepted",
+							Computed:            true,
+						},
+					},
+				},
+				"base_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Jitsi Meet server",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the service",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether bookings and polls can use this provider",
+					Computed:            true,
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Tenant whose accounts may use this provider. When empty, only accounts without a tenant may use it. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"room_name_length": schema.Int64Attribute{
+					MarkdownDescription: "Number of random characters in room names",
+					Computed:            true,
+				},
+				"room_prefix": schema.StringAttribute{
+					MarkdownDescription: "Text put before the random room name",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "video_provider_miro_talk",
+		JMAPType: "x:VideoProvider",
+		Variant:  "MiroTalk",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines a video conferencing service that creates meeting rooms for bookings and finalized polls. Invitations carry a stable server link that sends hosts and guests to the room with their own role. Reads the MiroTalk SFU variant.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"api_key": schema.SingleNestedAttribute{
+					MarkdownDescription: "API key secret set in API_KEY_SECRET",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"base_url": schema.StringAttribute{
+					MarkdownDescription: "Public address of the MiroTalk SFU server. MiroTalk builds join links from the host name it is reached at, always over HTTPS",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the service",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether bookings and polls can use this provider",
+					Computed:            true,
+				},
+				"end_on_cancel": schema.BoolAttribute{
+					MarkdownDescription: "End a running meeting when the booking or poll meeting is cancelled (needs API_ALLOW_MEETING_END)",
+					Computed:            true,
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Tenant whose accounts may use this provider. When empty, only accounts without a tenant may use it. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"presenter": schema.SingleNestedAttribute{
+					MarkdownDescription: "How hosts become presenters",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"password": schema.SingleNestedAttribute{
+							MarkdownDescription: "Password of that user",
+							Computed:            true,
+							Attributes: map[string]schema.Attribute{
+								"type": schema.StringAttribute{
+									MarkdownDescription: "Variant discriminator.",
+									Computed:            true,
+								},
+								"file_path": schema.StringAttribute{
+									MarkdownDescription: "File path to read the secret from",
+									Computed:            true,
+								},
+								"secret": schema.StringAttribute{
+									MarkdownDescription: "Password or secret value",
+									Computed:            true,
+									Sensitive:           true,
+								},
+								"variable_name": schema.StringAttribute{
+									MarkdownDescription: "Environment variable name to read the secret from",
+									Computed:            true,
+								},
+							},
+						},
+						"username": schema.StringAttribute{
+							MarkdownDescription: "Username listed in HOST_USERS",
+							Computed:            true,
+						},
+					},
+				},
+				"room_name_length": schema.Int64Attribute{
+					MarkdownDescription: "Number of random characters in room names",
+					Computed:            true,
+				},
+				"room_prefix": schema.StringAttribute{
+					MarkdownDescription: "Text put before the random room name",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "video_provider_open_vidu",
+		JMAPType: "x:VideoProvider",
+		Variant:  "OpenVidu",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines a video conferencing service that creates meeting rooms for bookings and finalized polls. Invitations carry a stable server link that sends hosts and guests to the room with their own role. Reads the OpenVidu Meet variant.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"allow_recording": schema.BoolAttribute{
+					MarkdownDescription: "Let moderators record meetings",
+					Computed:            true,
+				},
+				"api_key": schema.SingleNestedAttribute{
+					MarkdownDescription: "API key created in the OpenVidu Meet console",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Public address of the OpenVidu Meet deployment, ending in /meet. The join links are returned by OpenVidu Meet, which builds them from its own MEET_BASE_URL setting when set, otherwise from this address",
+					Computed:            true,
+				},
+				"delete_on_cancel": schema.BoolAttribute{
+					MarkdownDescription: "Delete the room, ending a running meeting, when the booking or poll meeting is cancelled or moved",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the service",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether bookings and polls can use this provider",
+					Computed:            true,
+				},
+				"lock_room": schema.BoolAttribute{
+					MarkdownDescription: "Guests wait until a moderator admits them (OpenVidu Meet 3.10 or later)",
+					Computed:            true,
+				},
+				"max_participants": schema.Int64Attribute{
+					MarkdownDescription: "Maximum number of participants per meeting",
+					Computed:            true,
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Tenant whose accounts may use this provider. When empty, only accounts without a tenant may use it. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"room_name_length": schema.Int64Attribute{
+					MarkdownDescription: "Number of random characters in room names",
+					Computed:            true,
+				},
+				"room_prefix": schema.StringAttribute{
+					MarkdownDescription: "Text put before the random room name",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "video_provider_url_template",
+		JMAPType: "x:VideoProvider",
+		Variant:  "UrlTemplate",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines a video conferencing service that creates meeting rooms for bookings and finalized polls. Invitations carry a stable server link that sends hosts and guests to the room with their own role. Reads the Link template variant.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the service",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether bookings and polls can use this provider",
+					Computed:            true,
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Tenant whose accounts may use this provider. When empty, only accounts without a tenant may use it. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"room_name_length": schema.Int64Attribute{
+					MarkdownDescription: "Number of random characters in room names",
+					Computed:            true,
+				},
+				"room_prefix": schema.StringAttribute{
+					MarkdownDescription: "Text put before the random room name",
+					Computed:            true,
+				},
+				"template": schema.StringAttribute{
+					MarkdownDescription: "Link of a room, with {room} replaced by the room name",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "video_provider_zoom",
+		JMAPType: "x:VideoProvider",
+		Variant:  "Zoom",
+		Schema: schema.Schema{
+			MarkdownDescription: "Defines a video conferencing service that creates meeting rooms for bookings and finalized polls. Invitations carry a stable server link that sends hosts and guests to the room with their own role. Reads the Zoom variant.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"api_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Zoom REST API",
+					Computed:            true,
+				},
+				"client_id": schema.StringAttribute{
+					MarkdownDescription: "Client ID of the Server-to-Server OAuth app",
+					Computed:            true,
+				},
+				"client_secret": schema.SingleNestedAttribute{
+					MarkdownDescription: "Client secret of the Server-to-Server OAuth app",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "Variant discriminator.",
+							Computed:            true,
+						},
+						"file_path": schema.StringAttribute{
+							MarkdownDescription: "File path to read the secret from",
+							Computed:            true,
+						},
+						"secret": schema.StringAttribute{
+							MarkdownDescription: "Password or secret value",
+							Computed:            true,
+							Sensitive:           true,
+						},
+						"variable_name": schema.StringAttribute{
+							MarkdownDescription: "Environment variable name to read the secret from",
+							Computed:            true,
+						},
+					},
+				},
+				"delete_on_cancel": schema.BoolAttribute{
+					MarkdownDescription: "Delete the Zoom meeting when the booking or poll meeting is cancelled or moved",
+					Computed:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "Short description of the service",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether bookings and polls can use this provider",
+					Computed:            true,
+				},
+				"guest_entry": schema.StringAttribute{
+					MarkdownDescription: "How guests enter a meeting the host has not started",
+					Computed:            true,
+				},
+				"host_user": schema.StringAttribute{
+					MarkdownDescription: "Zoom user, by email address or user ID, that hosts every meeting. When empty, each meeting is hosted by the Zoom user whose email address is the primary address of the host account.",
+					Computed:            true,
+				},
+				"member_tenant_id": schema.StringAttribute{
+					MarkdownDescription: "Tenant whose accounts may use this provider. When empty, only accounts without a tenant may use it. Requires an Enterprise license.",
+					Computed:            true,
+				},
+				"room_name_length": schema.Int64Attribute{
+					MarkdownDescription: "Number of random characters in room names",
+					Computed:            true,
+				},
+				"room_prefix": schema.StringAttribute{
+					MarkdownDescription: "Text put before the random room name",
+					Computed:            true,
+				},
+				"token_url": schema.StringAttribute{
+					MarkdownDescription: "Address of the Zoom OAuth token endpoint",
+					Computed:            true,
+				},
+				"zoom_account_id": schema.StringAttribute{
+					MarkdownDescription: "Account ID of the Server-to-Server OAuth app",
+					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "video_providers",
+		JMAPType: "x:VideoProvider",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:VideoProvider` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
 				},
 			},
 		},

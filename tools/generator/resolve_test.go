@@ -101,21 +101,21 @@ func TestMergePrefersStructuredKindOnConflict(t *testing.T) {
 	}
 }
 
-func TestResolveMapOfObjectsIsDropped(t *testing.T) {
+func TestResolveMapOfObjects(t *testing.T) {
 	t.Parallel()
 
 	r := &resolver{file: testFile()}
 	node := r.resolveType("test", propertyType{
 		Type:       "map",
 		KeyClass:   &propertyType{Type: "enum", EnumName: "ServiceProtocol"},
-		ValueClass: &propertyType{Type: "object", ObjectName: "x:Service"},
+		ValueClass: &propertyType{Type: "object", ObjectName: "x:First"},
 	})
 
-	if node != nil {
-		t.Fatalf("expected map of objects to be dropped, got %+v", node)
+	if node == nil || attributeKind(node) != "schema.MapNestedAttribute" {
+		t.Fatalf("expected a nested map, got %+v", node)
 	}
-	if len(r.skipped) == 0 {
-		t.Fatal("expected drop to be reported")
+	if child := node.Children["only"]; child == nil || child.Kind != "bool" {
+		t.Fatalf("expected boolean child, got %+v", child)
 	}
 }
 

@@ -17,6 +17,7 @@ Defines an AI model endpoint used by AI-assisted features such as the spam class
 
 ### Required
 
+- `model` (String) Model identifier sent to the provider
 - `name` (String) Short name used to reference this model
 
 ### Optional
@@ -25,7 +26,6 @@ Defines an AI model endpoint used by AI-assisted features such as the spam class
 - `api_key` (Attributes) API key sent to the provider using its native authentication header (see [below for nested schema](#nestedatt--api_key))
 - `http_headers` (Map of String) Additional headers to include in requests to the provider
 - `max_concurrent_requests` (Number) Maximum number of requests sent to this model at the same time
-- `model` (String) Model identifier sent to the provider
 - `rate_limit` (Attributes) Maximum number of requests sent to this model within the rate period, spaced evenly. When empty, no rate limit is applied. (see [below for nested schema](#nestedatt--rate_limit))
 - `timeout` (Number) Maximum time to wait for a single response from the endpoint
 - `url` (String) Base URL of the provider API. When empty, the provider's default URL is used.

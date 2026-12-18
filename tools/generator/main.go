@@ -28,12 +28,16 @@ var excludedObjects = map[string]string{
 	"x:ArchivedItem":        "runtime data",
 	"x:ArfExternalReport":   "runtime data",
 	"x:AccountPassword":     "self-service credential change",
+	"x:BookingSlot":         "computed availability, creation not supported by the server",
 	"x:Bootstrap":           "one-time setup wizard",
 	"x:ClusterNode":         "runtime data, creation forbidden by the server",
 	"x:DmarcExternalReport": "runtime data",
 	"x:DmarcInternalReport": "runtime data",
+	"x:IndexQueueStatus":    "runtime data",
 	"x:Log":                 "runtime data",
 	"x:Metric":              "runtime data",
+	"x:OAuthGrant":          "issued by the authorization server",
+	"x:Passkey":             "requires an interactive WebAuthn registration",
 	"x:QueuedMessage":       "runtime data",
 	"x:SpamTrainingSample":  "runtime data",
 	"x:Task":                "runtime data",
@@ -45,7 +49,6 @@ var excludedObjects = map[string]string{
 var resourceNameOverrides = map[string]string{
 	"x:Account/User":  "user",
 	"x:Account/Group": "group",
-	"x:OAuthClient":   "oauth_client",
 }
 
 // overrideErrs collects every bad requiredOverrides entry so one run reports
@@ -53,11 +56,17 @@ var resourceNameOverrides = map[string]string{
 var overrideErrs []string
 
 var requiredOverrides = map[string][]string{
-	"acme_provider":                       {"contact"},
-	"ai_model":                            {"model", "name", "url"},
+	"account_resource":                    {"domainId", "name"},
+	"acme_provider":                       {"contact", "description"},
+	"ai_model_anthropic":                  {"model", "name"},
+	"ai_model_gemini":                     {"model", "name"},
+	"ai_model_ollama":                     {"model", "name"},
+	"ai_model_open_ai":                    {"model", "name"},
+	"ai_model_type_safe":                  {"model", "name"},
 	"allowed_ip":                          {"address"},
 	"application":                         {"description", "resourceUrl", "urlPrefix"},
 	"blocked_ip":                          {"address"},
+	"blocked_sender":                      {"address"},
 	"certificate":                         {"certificate", "privateKey"},
 	"directory_ldap":                      {"baseDn", "description"},
 	"directory_oidc":                      {"description", "issuerUrl"},
@@ -65,6 +74,7 @@ var requiredOverrides = map[string][]string{
 	"dkim_signature_dkim1_ed25519_sha256": {"privateKey"},
 	"dkim_signature_dkim1_rsa_sha256":     {"privateKey"},
 	"dkim_signature_dkim2_ed25519_sha256": {"privateKey"},
+	"dkim_signature_dkim2_ml_dsa44":       {"privateKey"},
 	"dkim_signature_dkim2_rsa_sha256":     {"privateKey"},
 	"dns_server_alidns":                   {"accessKeyId", "description", "secretKey"},
 	"dns_server_arvan_cloud":              {"description", "secret"},
@@ -94,6 +104,7 @@ var requiredOverrides = map[string][]string{
 	"dns_server_ovh":                      {"applicationKey", "applicationSecret", "description"},
 	"dns_server_plesk":                    {"apiKey", "description", "url"},
 	"dns_server_porkbun":                  {"apiKeyId", "description", "secret"},
+	"dns_server_power_dns":                {"apiKey", "description"},
 	"dns_server_route53":                  {"accessKeyId", "description", "secretKey"},
 	"dns_server_safedns":                  {"description", "secret"},
 	"dns_server_scaleway":                 {"description", "secret"},
@@ -119,8 +130,10 @@ var requiredOverrides = map[string][]string{
 	"oauth_client":                        {"clientId"},
 	"public_key":                          {"key"},
 	"role":                                {"description"},
+	"safe_sender":                         {"address"},
 	"sieve_system_script":                 {"contents", "name"},
 	"sieve_user_script":                   {"contents", "name"},
+	"smime_trust_anchor":                  {"certificate", "description"},
 	"spam_dnsbl_server_any":               {"name", "zone"},
 	"spam_dnsbl_server_body":              {"name", "zone"},
 	"spam_dnsbl_server_domain":            {"name", "zone"},
@@ -140,6 +153,7 @@ var requiredOverrides = map[string][]string{
 	"spam_tag_reject":                     {"tag"},
 	"spam_tag_score":                      {"tag"},
 	"store_lookup":                        {"namespace", "store"},
+	"symmetric_key":                       {"description", "key"},
 	"tracer_log":                          {"path"},
 	"tracer_otel_http":                    {"url"},
 	"user":                                {"domainId", "name"},
@@ -469,6 +483,8 @@ func (e *emitter) render(node *attrNode, indent string) string {
 		if node.Immutable {
 			e.writeModifiers(&b, kind, "RequiresReplace()", inner)
 		}
+	case node.OptionalOnly:
+		fmt.Fprintf(&b, "%sOptional: true,\n", inner)
 	default:
 		fmt.Fprintf(&b, "%sOptional: true,\n%sComputed: true,\n", inner, inner)
 		if node.Immutable {
@@ -510,7 +526,7 @@ func (e *emitter) render(node *attrNode, indent string) string {
 		}
 		fmt.Fprintf(&b, "%s},\n", inner)
 
-	case "list":
+	case "list", "objectMap":
 		fmt.Fprintf(&b, "%sNestedObject: schema.NestedAttributeObject{\n", inner)
 		fmt.Fprintf(&b, "%s\tAttributes: map[string]schema.Attribute{\n", inner)
 		if len(node.TypeValues) > 0 {
@@ -545,7 +561,7 @@ func (e *emitter) writeModifiers(b *strings.Builder, kind string, parts ...strin
 		planType, pkg = "Float64", "float64planmodifier"
 	case "Set":
 		planType, pkg = "Set", "setplanmodifier"
-	case "Map":
+	case "Map", "MapNested":
 		planType, pkg = "Map", "mapplanmodifier"
 	case "SingleNested":
 		planType, pkg = "Object", "objectplanmodifier"
@@ -581,6 +597,8 @@ func attributeKind(node *attrNode) string {
 		return "schema.SingleNestedAttribute"
 	case "list":
 		return "schema.ListNestedAttribute"
+	case "objectMap":
+		return "schema.MapNestedAttribute"
 	}
 
 	panic("unknown attribute kind " + node.Kind)

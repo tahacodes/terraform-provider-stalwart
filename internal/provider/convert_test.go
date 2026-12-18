@@ -281,7 +281,9 @@ func TestJMAPNameMapping(t *testing.T) {
 		"email_address":    "emailAddress",
 		"domain_id":        "domainId",
 		"name":             "name",
-		"use_x_forwarded":  "useXForwarded",
+		"client_ip_source": "clientIpSource",
+		"filter_recipient": "filterRecipient",
+		"dkim_sign_domain": "dkimSignDomain",
 		"member_group_ids": "memberGroupIds",
 	}
 

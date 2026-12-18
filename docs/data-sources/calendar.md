@@ -24,6 +24,7 @@ Configures calendar settings including iCalendar limits and default names. This 
 - `max_attachments_size` (Number) Maximum total size of the attachments embedded in a single calendar event
 - `max_attendees` (Number) Specifies the maximum number of attendees that can be included in a single iCalendar instance
 - `max_availability_duration` (Number) Maximum time span that can be requested when querying the availability (free/busy) of a principal
+- `max_booking_pages` (Number) The default maximum number of booking pages an account can create
 - `max_calendars` (Number) The default maximum number of calendars a user can create
 - `max_calendars_per_event` (Number) Maximum number of calendars a single calendar event can belong to
 - `max_event_notifications` (Number) The default maximum number of notifications a user can create for calendar events
@@ -31,6 +32,7 @@ Configures calendar settings including iCalendar limits and default names. This 
 - `max_expanded_query_duration` (Number) Maximum time span between the after and before arguments of a calendar event query that expands recurrences
 - `max_i_calendar_size` (Number) Specifies the maximum size of an iCalendar file that can be uploaded to the server
 - `max_participant_identities` (Number) The default maximum number of participant identities a user can create
+- `max_polls` (Number) The default maximum number of polls an account can own
 - `max_recurrence_expansions` (Number) Specifies the maximum number of instances that can be generated from a recurring iCalendar event
 - `share_free_busy` (Boolean) Lets every account see the free/busy time of the other accounts in its tenant, or of every account on the server when tenants are not used, without a share; event details still require a share
 

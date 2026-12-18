@@ -21,13 +21,13 @@ Defines a public key for email encryption (OpenPGP or S/MIME).
 
 ### Optional
 
-- `account_id` (String) Identifier for the account this public key belongs to
 - `authenticated_encryption` (Boolean) All mail clients holding the private key can read AES-GCM with RSA-OAEP. Applies to S/MIME RSA and elliptic-curve keys. Apple Mail and Thunderbird ESR cannot read it.
 - `description` (String) Description of the public key
 - `strict_key_wrap_encoding` (Boolean) Use the RFC 5753 key wrap encoding for elliptic-curve S/MIME certificates; required by gpgsm and KMail, may not be readable by Microsoft Outlook
 
 ### Read-Only
 
+- `account_id` (String) Identifier for the account this public key belongs to
 - `capabilities` (Set of String) Encryption features supported by the key
 - `created_at` (String) Creation date of the public key
 - `email_addresses` (Set of String) Email addresses bound to the key, taken from the key itself

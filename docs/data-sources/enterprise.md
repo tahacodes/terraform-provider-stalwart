@@ -3,12 +3,12 @@
 page_title: "stalwart_enterprise Data Source - stalwart"
 subcategory: ""
 description: |-
-  Configures enterprise licensing and branding settings. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.
+  Configures enterprise licensing. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.
 ---
 
 # stalwart_enterprise (Data Source)
 
-Configures enterprise licensing and branding settings. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.
+Configures enterprise licensing. This singleton object always exists: creating the resource adopts the current server settings and destroying it only removes the resource from state.
 
 
 
@@ -20,7 +20,6 @@ Configures enterprise licensing and branding settings. This singleton object alw
 - `api_key` (Attributes) API key for license retrieval and automatic renewals. Obtain your API key at https://license.stalw.art. (see [below for nested schema](#nestedatt--api_key))
 - `id` (String) Always `singleton`.
 - `license_key` (Attributes) Upgrade to the enterprise version of Stalwart by entering your license key here. Obtain your license at https://license.stalw.art/buy (see [below for nested schema](#nestedatt--license_key))
-- `logo` (String) URL or base64-encoded image used as the default logo in the Webadmin interface Requires an Enterprise license.
 
 <a id="nestedatt--api_key"></a>
 ### Nested Schema for `api_key`

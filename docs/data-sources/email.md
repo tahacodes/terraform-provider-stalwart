@@ -19,6 +19,7 @@ Configures email message limits, compression, and default folder settings. This 
 
 - `blob_encryption_key` (String) Key used to encrypt new email and Sieve script blobs; when empty, they are stored unencrypted
 - `compression_algorithm` (String) Algorithm to use to compress email and Sieve script data
+- `default_folders` (Attributes Map) Default special-use folders to create for new users (see [below for nested schema](#nestedatt--default_folders))
 - `id` (String) Always `singleton`.
 - `max_attachment_size` (Number) Specifies the maximum size for an email attachment
 - `max_flag_length` (Number) Maximum length in bytes of a single flag (keyword) name
@@ -35,3 +36,13 @@ Configures email message limits, compression, and default folder settings. This 
 - `max_messages` (Number) The default maximum number of emails a user can create
 - `max_public_keys` (Number) The default maximum number of encryption-at-rest public keys a user can create
 - `max_submissions` (Number) The default maximum number of email submissions a user can create
+
+<a id="nestedatt--default_folders"></a>
+### Nested Schema for `default_folders`
+
+Read-Only:
+
+- `aliases` (Set of String) List of folder aliases
+- `create` (Boolean) Whether to create the folder automatically
+- `name` (String) Default name for the folder
+- `subscribe` (Boolean) Whether to subscribe to the folder automatically

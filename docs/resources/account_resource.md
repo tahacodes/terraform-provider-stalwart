@@ -17,6 +17,7 @@ Defines a user or group account for authentication and email access. Manages the
 
 ### Required
 
+- `domain_id` (String) Identifier for the domain this resource belongs to. This is used to determine the email address of the resource, which is formed as name@domain.
 - `name` (String) Name of the resource, typically an email address local part.
 
 ### Optional
@@ -26,7 +27,6 @@ Defines a user or group account for authentication and email access. Manages the
 - `capacity` (Number) Number of people the room holds
 - `delegate_ids` (Set of String) Accounts that manage the resource calendar, seeing its bookings and answering booking requests
 - `description` (String) Display name of the resource
-- `domain_id` (String) Identifier for the domain this resource belongs to. This is used to determine the email address of the resource, which is formed as name@domain.
 - `external_id` (String) Identifier assigned by an external provisioning client such as a SCIM identity provider Requires an Enterprise license.
 - `kind` (String) Whether the resource is a room or a piece of equipment
 - `locale` (String) Preferred locale for the resource
