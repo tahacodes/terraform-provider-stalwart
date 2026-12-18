@@ -1,9 +1,11 @@
 package main
 
 import (
+	_ "embed"
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 )
 
 type attrNode struct {
@@ -244,6 +246,13 @@ func preferred(a, b *attrNode) *attrNode {
 	return a
 }
 
+// From stalwartlabs/stalwart v0.16.20, resources/schema/schema.json.gz,
+// extracted with jq -r '.enums.Locale[].name'. Some names changed beyond
+// punctuation (e.g. aa_ER@saaho became ssy-ER).
+//
+//go:embed locales-v0.16.20.txt
+var locales01620 string
+
 func (r *resolver) enumValues(name string) []string {
 	if name == "" {
 		return nil
@@ -252,6 +261,12 @@ func (r *resolver) enumValues(name string) []string {
 	values := make([]string, 0, len(r.file.Enums[name]))
 	for _, v := range r.file.Enums[name] {
 		values = append(values, v.Name)
+	}
+
+	// The v0.16.17 snapshot predates the new locale names. Import-generated
+	// configurations must validate with either spelling on the 0.16 line.
+	if name == "Locale" && slices.Contains(values, "en_US") {
+		return unionStrings(values, strings.Fields(locales01620))
 	}
 
 	return values

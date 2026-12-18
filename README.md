@@ -1,6 +1,6 @@
 # Terraform Provider for Stalwart
 
-Manages configuration of a [Stalwart](https://stalw.art) mail and collaboration server (v0.16+) through its JMAP management API.
+This branch maintains the 0.2.x provider for [Stalwart](https://stalw.art) 0.16.x. For Stalwart 1.x, see the [compatibility table](https://github.com/tahacodes/terraform-provider-stalwart#compatibility).
 
 Stalwart exposes its entire management surface as JMAP objects under the `x:` namespace, reached by `POST /jmap` with standard `get`, `set` and `query` methods. This provider speaks that protocol directly, so every resource supports real reads and therefore real drift detection.
 
@@ -43,7 +43,7 @@ Two mechanisms keep secret values out of the Terraform state file:
 
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.9
 - [Go](https://go.dev/doc/install) >= 1.24 to build from source
-- Stalwart >= 0.16
+- Stalwart 0.16.x
 
 ## Using the provider
 
@@ -52,7 +52,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "~> 0.1"
+      version = "~> 0.2.4"
     }
   }
 }
@@ -77,6 +77,12 @@ Credentials may also come from the environment, using the same variables as `sta
 | `STALWART_USER` | Basic-auth username |
 | `STALWART_PASSWORD` | Basic-auth password |
 | `STALWART_TOKEN` | Bearer token, instead of username and password |
+
+### Account locales on Stalwart 0.16
+
+Use the spelling returned by your server. Stalwart through v0.16.19 uses names such as `en_US`. Starting with v0.16.20 it uses `en-US`. Some names changed more substantially, such as `sr_RS@latin` becoming `sr-Latn-RS`.
+
+Provider v0.2.4 rejects the newer names during import. This branch validates both lists for users, groups, account settings and search. Each server accepts its own list. Keep the value in Terraform's generated import configuration and check these fields when upgrading Stalwart.
 
 ## Schema-driven design
 
