@@ -14,7 +14,9 @@ Choose the provider version for your Stalwart server. Branch names follow the St
 
 Each provider build uses one server schema. [Acceptance tests](https://github.com/tahacodes/terraform-provider-stalwart/actions/workflows/test.yml) exercise selected server versions and operations. Features added in later server releases require a server that supports them.
 
-This branch uses the v0.16.17 schema with both [account locale formats](#account-locales-on-stalwart-016). CI covers v0.16.17, v0.16.19, v0.16.20 and v0.16.27.
+This branch uses the v0.16.17 schema with both [account locale formats](#account-locales-on-stalwart-016). CI covers v0.16.0, v0.16.17, v0.16.19, v0.16.20 and v0.16.27.
+
+The `stalwart_http.redirect_root` setting requires Stalwart v0.16.10 or later. Omit it on earlier versions.
 
 ## Provider coverage
 
