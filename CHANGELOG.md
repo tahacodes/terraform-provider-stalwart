@@ -1,8 +1,8 @@
 # Changelog
 
-## v0.3.0
+## v1.0.0
 
-**Breaking change.** This release targets Stalwart 1.x and uses the v1.3.1 management schema. For Stalwart 0.16, stay on provider v0.2.x. Update resource arguments and data source references before running `terraform plan`.
+**Breaking change.** This release targets Stalwart 1.x and uses the v1.3.1 management schema. For Stalwart 0.16, use [provider v0.2.5](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.2.5). Update resource arguments and data source references before running `terraform plan`.
 
 ### Attribute changes
 

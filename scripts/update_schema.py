@@ -41,9 +41,23 @@ def proposed(tag):
     return False
 
 
+def latest_release(current):
+    # A new upstream major needs an explicit support decision. Keep finding
+    # updates to this line even when another line has the latest release.
+    major = version(current)[0]
+    tags = github("api", "--paginate", "repos/stalwartlabs/stalwart/releases?per_page=100",
+                  "--jq", ".[] | select(.draft == false and .prerelease == false) | .tag_name")
+    candidates = [tag for tag in tags.splitlines()
+                  if re.fullmatch(rf"v{major}\.[0-9]+\.[0-9]+", tag)]
+    if not candidates:
+        raise ValueError(f"No stable Stalwart v{major}.x release found")
+    return max(candidates, key=version)
+
+
 def check(preview):
-    tag = github("api", "repos/stalwartlabs/stalwart/releases/latest", "--jq", ".tag_name")
-    if version(tag) <= version(VERSION_FILE.read_text().strip()):
+    current = VERSION_FILE.read_text().strip()
+    tag = latest_release(current)
+    if version(tag) <= version(current):
         print("Already up to date.")
     elif not preview and proposed(tag):
         print(f"A PR already covers {tag}.")
@@ -169,18 +183,17 @@ def compare(base):
 
 def prepare(tag, output):
     current = VERSION_FILE.read_text().strip()
+    if version(tag)[0] != version(current)[0]:
+        raise ValueError(f"Expected the same Stalwart major version as {current}")
     if version(tag) <= version(current):
         raise ValueError(f"Expected a newer release than {current}")
     raw = download(tag)
     old = json.loads(Path(f"schema/{current}.json").read_bytes())
     before = provider_schema()
-    readme = Path("README.md").read_text()
-    row = f"| `main` | {current} |"
-    if readme.count(row) != 1:
-        raise ValueError("Check the main row in the README compatibility table")
+    # The README lists released provider versions. Only the development
+    # snapshot should advance when an upstream schema is proposed.
     Path(f"schema/{tag}.json").write_bytes(raw)
     VERSION_FILE.write_text(tag + "\n")
-    Path("README.md").write_text(readme.replace(row, f"| `main` | {tag} |"))
     subprocess.run(["make", "generate"], check=True)
     after = provider_schema()
     subprocess.run(["make", "docs"], check=True)

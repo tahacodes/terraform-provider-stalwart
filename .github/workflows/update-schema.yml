@@ -51,7 +51,7 @@ jobs:
           TAG: ${{ steps.release.outputs.tag }}
         run: |
           python3 scripts/update_schema.py prepare "$TAG" "$RUNNER_TEMP/update"
-          git add README.md schema/version "schema/$TAG.json" docs \
+          git add schema/version "schema/$TAG.json" docs \
             internal/provider/generated.go internal/provider/generated_datasources.go
           git diff --cached --binary > "$RUNNER_TEMP/update/schema.patch"
           cat "$RUNNER_TEMP/update/body.md" >> "$GITHUB_STEP_SUMMARY"
@@ -86,7 +86,7 @@ jobs:
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           branch="automation/stalwart-$TAG"
-          git apply --index --include=README.md --include=schema/version --include="schema/$TAG.json" \
+          git apply --index --include=schema/version --include="schema/$TAG.json" \
             --include='docs/*' --include=internal/provider/generated.go \
             --include=internal/provider/generated_datasources.go "$RUNNER_TEMP/update/schema.patch"
           git config user.name 'github-actions[bot]'
