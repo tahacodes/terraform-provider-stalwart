@@ -24,7 +24,7 @@ Configures email message limits, compression, and default folder settings. This 
 - `max_flag_length` (Number) Maximum length in bytes of a single flag (keyword) name
 - `max_flags_per_email` (Number) Maximum number of flags (keywords) that can be set on a single email
 - `max_header_count` (Number) Maximum number of header fields in the header section of a message
-- `max_header_size` (Number) Maximum size in bytes of the header section of a message
+- `max_header_size` (Number) Maximum size in bytes of the header section of a message. Values above 1 MiB count as 1 MiB
 - `max_identities` (Number) The default maximum number of identities a user can create
 - `max_mailbox_depth` (Number) Restricts the maximum depth of nested mailboxes a user can create
 - `max_mailbox_name_length` (Number) Establishes the maximum length of a mailbox name
