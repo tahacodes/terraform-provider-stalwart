@@ -15,7 +15,7 @@ Choose the provider that matches your Stalwart server.
 
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
-| 1.x | [v1.0.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.0/docs) | Active |
+| 1.x | [v1.0.1](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.1/docs) | Active |
 | 0.16.x | [v0.2.5](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
 
@@ -32,7 +32,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "1.0.0"
+      version = "1.0.1"
     }
   }
 }

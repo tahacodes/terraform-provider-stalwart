@@ -2,7 +2,7 @@
 
 Manage [Stalwart](https://stalw.art) domains, mailboxes, DNS, spam filters and server settings with Terraform. The provider reads the current configuration through Stalwart’s JMAP management API, so `terraform plan` shows changes made outside Terraform.
 
-[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.0/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.0.0)
+[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.1/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.0.1)
 
 ## Compatibility
 
@@ -10,11 +10,11 @@ Choose the provider that matches your Stalwart server.
 
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
-| 1.x | [v1.0.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.0/docs) | Active |
+| 1.x | [v1.0.1](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.1/docs) | Active |
 | 0.16.x | [v0.2.5](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
 
-Moving from provider 0.2.x to 1.0.0 requires configuration changes. See the [field mappings and permission changes](CHANGELOG.md#v100). The [release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases) list the server versions tested with each provider.
+Moving from provider 0.2.x to 1.x requires configuration changes. See the [field mappings and permission changes](CHANGELOG.md#v100). The [release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases) list the server versions tested with each provider.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "1.0.0"
+      version = "1.0.1"
     }
   }
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.1
+
+This release targets Stalwart 1.x and uses the v1.3.2 management schema. It has no configuration changes. The only schema change is a clearer `max_header_size` description on `stalwart_email`: values above 1 MiB count as 1 MiB. It is tested against Stalwart v1.0.0, v1.0.3, v1.1.1, v1.2.4 and v1.3.2.
+
 ## v1.0.0
 
 **Breaking change.** This release targets Stalwart 1.x and uses the v1.3.1 management schema. For Stalwart 0.16, use [provider v0.2.5](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.2.5). Update resource arguments and data source references before running `terraform plan`.
