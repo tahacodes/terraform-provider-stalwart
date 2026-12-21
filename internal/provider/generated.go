@@ -20811,7 +20811,7 @@ var generatedResources = []resourceDescriptor{
 					PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},
 				},
 				"max_header_size": schema.Int64Attribute{
-					MarkdownDescription: "Maximum size in bytes of the header section of a message",
+					MarkdownDescription: "Maximum size in bytes of the header section of a message. Values above 1 MiB count as 1 MiB",
 					Optional:            true,
 					Computed:            true,
 					PlanModifiers:       []planmodifier.Int64{int64planmodifier.UseStateForUnknown()},

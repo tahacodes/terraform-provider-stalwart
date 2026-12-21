@@ -16180,7 +16180,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 				},
 				"max_header_size": schema.Int64Attribute{
-					MarkdownDescription: "Maximum size in bytes of the header section of a message",
+					MarkdownDescription: "Maximum size in bytes of the header section of a message. Values above 1 MiB count as 1 MiB",
 					Computed:            true,
 				},
 				"max_identities": schema.Int64Attribute{
