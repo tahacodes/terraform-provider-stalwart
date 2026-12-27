@@ -65,21 +65,37 @@ func (d *genericDataSource) Configure(_ context.Context, req datasource.Configur
 }
 
 func (d *genericDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
-	if d.descriptor.Plural {
-		d.readPlural(ctx, resp)
-		return
-	}
-
 	var config types.Object
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	remote, id, err := d.lookup(ctx, config)
+	// Each read gets its own account scope, including concurrent lookups.
+	scoped := *d
+	accountID := attributeString(config, "account_id")
+	if d.descriptor.JMAPType == appPasswordType && accountID != "" {
+		scoped.client = d.client.ForAccount(accountID)
+	}
+	if d.descriptor.Plural {
+		scoped.readPlural(ctx, resp)
+		if accountID != "" && d.descriptor.JMAPType == appPasswordType {
+			resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("account_id"), accountID)...)
+		}
+		return
+	}
+
+	remote, id, err := scoped.lookup(ctx, config)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to read "+d.descriptor.Name, err.Error())
 		return
+	}
+
+	if d.descriptor.JMAPType == appPasswordType {
+		delete(remote, "secret")
+		if accountID != "" {
+			remote["accountId"] = accountID
+		}
 	}
 
 	state, err := remoteToObject(ctx, config.AttributeTypes(ctx), remote, id)

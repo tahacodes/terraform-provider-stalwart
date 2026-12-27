@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.0
+
+- [Manage app passwords](USAGE.md#user-passwords-and-app-passwords) with `stalwart_app_password` ([#15](https://github.com/tahacodes/terraform-provider-stalwart/issues/15)). Stalwart generates the secret once and Terraform stores it as sensitive state. Increment `rotation_version` to replace it. Import by `ACCOUNT_ID/CREDENTIAL_ID` without recovering the secret.
+- Both app password data sources accept an optional `account_id` and default to the authenticated account.
+- Fixed [#16](https://github.com/tahacodes/terraform-provider-stalwart/issues/16). Updating `stalwart_user` no longer resends masked secondary credentials or removes them when managing a login password. The resource now accepts only `Password` entries in `credentials`. Remove other credential types from that list before upgrading and import existing app passwords separately.
+
+This release uses the Stalwart v1.3.2 management schema. The password lifecycle was tested on Stalwart v1.0.0 and v1.3.2.
+
 ## v1.0.1
 
 This release targets Stalwart 1.x and uses the v1.3.2 management schema. It has no configuration changes. The only schema change is a clearer `max_header_size` description on `stalwart_email`: values above 1 MiB count as 1 MiB. It is tested against Stalwart v1.0.0, v1.0.3, v1.1.1, v1.2.4 and v1.3.2.

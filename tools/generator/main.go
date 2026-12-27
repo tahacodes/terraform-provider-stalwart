@@ -23,8 +23,8 @@ type resourceTarget struct {
 
 var excludedObjects = map[string]string{
 	"x:Action":              "imperative server actions, not declarative state",
-	"x:ApiKey":              "self-service credential view, creation not supported by the server",
-	"x:AppPassword":         "self-service credential view, creation not supported by the server",
+	"x:ApiKey":              "requires account-scoped requests and a one-time generated secret",
+	"x:AppPassword":         "custom resource in internal/provider/app_password.go",
 	"x:ArchivedItem":        "runtime data",
 	"x:ArfExternalReport":   "runtime data",
 	"x:AccountPassword":     "self-service credential change",

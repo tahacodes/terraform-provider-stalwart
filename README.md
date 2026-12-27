@@ -2,7 +2,7 @@
 
 Manage [Stalwart](https://stalw.art) domains, mailboxes, DNS, spam filters and server settings with Terraform. The provider reads the current configuration through Stalwart’s JMAP management API, so `terraform plan` shows changes made outside Terraform.
 
-[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.1/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.0.1)
+[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/1.1.0/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.1.0)
 
 ## Compatibility
 
@@ -10,7 +10,7 @@ Choose the provider that matches your Stalwart server.
 
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
-| 1.x | [v1.0.1](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.1/docs) | Active |
+| 1.x | [v1.1.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.1.0/docs) | Active |
 | 0.16.x | [v0.2.5](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
 
@@ -29,7 +29,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "1.0.1"
+      version = "1.1.0"
     }
   }
 }
@@ -61,6 +61,7 @@ Look for `domain_ids` in the plan. This example reads the server without creatin
 | Task | Example |
 | --- | --- |
 | Add a domain and a mailbox | [Domain](examples/resources/stalwart_domain/resource.tf) · [User](examples/resources/stalwart_user/resource.tf) |
+| Create and rotate an app password | [App password](examples/resources/stalwart_app_password/resource.tf) |
 | Manage access | [Group](examples/resources/stalwart_group/resource.tf) · [Role](examples/resources/stalwart_role/resource.tf) |
 | Configure network access | [HTTP](examples/resources/stalwart_http/resource.tf) · [Listener](examples/resources/stalwart_network_listener/resource.tf) |
 | Connect a directory or database | [LDAP](examples/resources/stalwart_directory_ldap/resource.tf) · [PostgreSQL](examples/resources/stalwart_data_store/resource.tf) |
@@ -68,7 +69,7 @@ Look for `domain_ids` in the plan. This example reads the server without creatin
 
 Review `terraform plan` before applying. If a domain or user already exists, the provider can adopt it and update it to match your configuration. Removing a singleton such as `stalwart_http` from Terraform leaves its server settings in place.
 
-See [Managing Stalwart](USAGE.md) for imports, automatic reloads and secrets. Browse all 230 [resources](docs/resources/) and 320 [data sources](docs/data-sources/).
+See [Managing Stalwart](USAGE.md) for imports, automatic reloads and secrets. Browse all 231 [resources](docs/resources/) and 320 [data sources](docs/data-sources/).
 
 ### Spam filter lists
 

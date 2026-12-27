@@ -1,0 +1,1 @@
+terraform import stalwart_app_password.mail_client ACCOUNT_ID/CREDENTIAL_ID

@@ -35,7 +35,7 @@ type Client struct {
 	password    string
 	token       string
 	autoReload  bool
-	reloadMutex sync.Mutex
+	reloadMutex *sync.Mutex
 	lastReload  map[string]time.Time
 }
 
@@ -94,13 +94,14 @@ func New(ctx context.Context, cfg Config) (*Client, error) {
 	}
 
 	c := &Client{
-		http:       &http.Client{Timeout: timeout, Transport: transport},
-		endpoint:   strings.TrimRight(cfg.Endpoint, "/"),
-		username:   cfg.Username,
-		password:   cfg.Password,
-		token:      cfg.Token,
-		autoReload: cfg.AutoReload,
-		lastReload: map[string]time.Time{},
+		http:        &http.Client{Timeout: timeout, Transport: transport},
+		endpoint:    strings.TrimRight(cfg.Endpoint, "/"),
+		username:    cfg.Username,
+		password:    cfg.Password,
+		token:       cfg.Token,
+		autoReload:  cfg.AutoReload,
+		reloadMutex: &sync.Mutex{},
+		lastReload:  map[string]time.Time{},
 	}
 
 	if err := c.discover(ctx); err != nil {
@@ -108,6 +109,14 @@ func New(ctx context.Context, cfg Config) (*Client, error) {
 	}
 
 	return c, nil
+}
+
+// ForAccount scopes requests without mutating the shared provider client.
+// The HTTP transport and reload coordination are shared between accounts.
+func (c *Client) ForAccount(id string) *Client {
+	scoped := *c
+	scoped.accountID = id
+	return &scoped
 }
 
 func (c *Client) AccountID() string {

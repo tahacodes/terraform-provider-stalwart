@@ -504,6 +504,10 @@ func createAccountOutsideTerraform(t *testing.T, domainID string) (string, error
 
 func TestAccUserPreservesAppPasswords(t *testing.T) {
 	config := func(description, secret string) string {
+		entries := "[]"
+		if secret != "" {
+			entries = fmt.Sprintf(`[{ type = "Password", secret = %q }]`, secret)
+		}
 		return fmt.Sprintf(`
 resource "stalwart_domain" "test" {
   name = "acctest-credentials.com"
@@ -518,9 +522,9 @@ resource "stalwart_user" "managed" {
   name = "managed"
   domain_id = stalwart_domain.test.id
   description = %q
-  credentials = [{ type = "Password", secret = %q }]
+  credentials = %s
 }
-`, description, description, secret)
+`, description, description, entries)
 	}
 	var c *client.Client
 	ids := map[string]string{}
@@ -532,15 +536,10 @@ resource "stalwart_user" "managed" {
 		}
 		for _, name := range []string{"plain", "managed"} {
 			id := s.RootModule().Resources["stalwart_user."+name].Primary.ID
-			responses, err := c.Call(t.Context(), []client.MethodCall{{Name: "x:AppPassword/set", CallID: "c", Args: map[string]any{"accountId": id, "create": map[string]any{"app": map[string]any{"description": "external"}}}}})
+			app, err := c.ForAccount(id).Create(t.Context(), appPasswordType, map[string]any{"description": "external"})
 			if err != nil {
 				return err
 			}
-			if len(responses) != 1 {
-				return fmt.Errorf("unexpected response count")
-			}
-			created, _ := responses[0].Args["created"].(map[string]any)
-			app, _ := created["app"].(map[string]any)
 			appID, _ := app["id"].(string)
 			if appID == "" {
 				return fmt.Errorf("failed to create app password for %s", name)
@@ -570,7 +569,7 @@ resource "stalwart_user" "managed" {
 				return fmt.Errorf("app password %s removed from %s", appID, id)
 			}
 		}
-		return resource.TestCheckResourceAttr("stalwart_user.managed", "credentials.#", "1")(s)
+		return nil
 	}
 	const original = "First-Example-5423-Zebra"
 	resource.Test(t, resource.TestCase{
@@ -580,6 +579,8 @@ resource "stalwart_user" "managed" {
 			{Config: config("before", original), Check: seed},
 			{Config: config("after", original), Check: check},
 			{Config: config("after", "Second-Example-7421-Zebra"), Check: check},
+			{Config: config("after", ""), Check: resource.ComposeAggregateTestCheckFunc(check, resource.TestCheckResourceAttr("stalwart_user.managed", "credentials.#", "0"))},
+			{Config: config("after", original), Check: resource.ComposeAggregateTestCheckFunc(check, resource.TestCheckResourceAttr("stalwart_user.managed", "credentials.#", "1"))},
 		},
 	})
 }

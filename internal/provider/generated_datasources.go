@@ -1299,8 +1299,12 @@ var generatedDataSources = []dataSourceDescriptor{
 		Name:     "app_password",
 		JMAPType: "x:AppPassword",
 		Schema: schema.Schema{
-			MarkdownDescription: "App password credential for programmatic access.",
+			MarkdownDescription: "Reads an app password by its account-local credential ID. The generated secret cannot be retrieved.",
 			Attributes: map[string]schema.Attribute{
+				"account_id": schema.StringAttribute{
+					Optional:            true,
+					MarkdownDescription: "User account ID. Defaults to the authenticated account.",
+				},
 				"id": schema.StringAttribute{
 					MarkdownDescription: "Identifier of the object.",
 					Required:            true,
@@ -1350,8 +1354,12 @@ var generatedDataSources = []dataSourceDescriptor{
 		JMAPType: "x:AppPassword",
 		Plural:   true,
 		Schema: schema.Schema{
-			MarkdownDescription: "Lists the identifiers of all `x:AppPassword` objects on the server.",
+			MarkdownDescription: "Lists app password IDs for one user account.",
 			Attributes: map[string]schema.Attribute{
+				"account_id": schema.StringAttribute{
+					Optional:            true,
+					MarkdownDescription: "User account ID. Defaults to the authenticated account.",
+				},
 				"ids": schema.SetAttribute{
 					MarkdownDescription: "Identifiers of all objects of this type.",
 					Computed:            true,

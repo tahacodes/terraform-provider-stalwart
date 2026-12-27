@@ -23,6 +23,24 @@ terraform plan
 
 **Backends.** Select a data store with the `type` attribute on [`stalwart_data_store`](examples/resources/stalwart_data_store/resource.tf). For backends with multiple instances, choose the matching resource, such as [`stalwart_directory_ldap`](examples/resources/stalwart_directory_ldap/resource.tf). Stalwart checks backend-specific rules when you apply.
 
+## User passwords and app passwords
+
+To change a user's login password, update the `secret` on their `Password` entry in `stalwart_user.credentials` and apply. Stalwart masks stored secrets, so Terraform cannot detect an external password change. Omit `credentials` to leave login passwords alone. Setting it to `[]` removes login passwords. App passwords, API keys and passkeys are separate from this list.
+
+Use a [stalwart_app_password](examples/resources/stalwart_app_password/resource.tf) resource per application. Set `account_id` to the user ID. Administrators managing another account need impersonation and permission to create, read, update and destroy app passwords.
+
+Stalwart generates the secret once. Reference `stalwart_app_password.mail_client.secret` from the consuming resource. Terraform marks this value sensitive and stores it in state. Restrict access to state and saved plans.
+
+Increment `rotation_version` to replace the credential. The default replacement order revokes the old password first. If you use `create_before_destroy`, leave room in the user's app password quota for both credentials. Edits to `description`, `allowed_ips`, `expires_at` and `permissions` preserve the secret.
+
+The [list data source](examples/data-sources/stalwart_app_passwords/) returns credential IDs within one account. Supply both IDs to import an existing app password.
+
+```sh
+terraform import stalwart_app_password.mail_client ACCOUNT_ID/CREDENTIAL_ID
+```
+
+Omit `rotation_version` when importing to keep the current password. The imported secret is null. Adding a rotation version generates a new password on apply.
+
 ## Reload settings
 
 The provider reloads changed settings automatically and combines redundant reloads during parallel operations. Users, domains and roles take effect immediately.
