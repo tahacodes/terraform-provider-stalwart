@@ -10,7 +10,7 @@ Choose the provider that matches your Stalwart server.
 
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
-| 1.x | [v1.0.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.0.0/docs) | Active |
+| 1.x | [v1.2.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.2.0/docs) | Active |
 | 0.16.x | [v0.2.5](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
 
@@ -18,7 +18,7 @@ For the locale and HTTP fixes in v0.2.5, see the [changelog](CHANGELOG.md). The 
 
 ## Quick start
 
-This read-only example lists domain IDs on Stalwart 0.16.x. For Stalwart 1.x, change `version` to `"1.0.0"`.
+This read-only example lists domain IDs on Stalwart 0.16.x. For Stalwart 1.x, change `version` to `"1.2.0"`.
 
 ### 1. Create `main.tf`
 
@@ -67,7 +67,15 @@ Look for `domain_ids` in the plan. This example reads the server without creatin
 
 Review `terraform plan` before applying. If a domain or user already exists, the provider can adopt it and update it to match your configuration. Removing a singleton such as `stalwart_http` from Terraform leaves its server settings in place.
 
-See [Managing Stalwart](USAGE.md) for imports, automatic reloads and secrets. Browse all 193 [resources](docs/resources/) and 264 [data sources](docs/data-sources/).
+See [Managing Stalwart](USAGE.md) for imports, automatic reloads and secrets. Browse all 194 [resources](docs/resources/) and 264 [data sources](docs/data-sources/).
+
+## Password changes on this branch
+
+These changes are unreleased. For provider v0.2.5, use the [examples from that release](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.5/examples).
+
+Stalwart 0.16 allows one login password and multiple app passwords per account. The [user example](examples/resources/stalwart_user/resource.tf) uses a write-only login password on Terraform 1.11 or later. The [app password example](examples/resources/stalwart_app_password/resource.tf) encrypts the generated password for an OpenPGP recipient.
+
+Read the [upgrade instructions](USAGE.md#upgrading-from-v025) if your configuration includes inline app passwords or API keys.
 
 ## Stalwart 0.16.x notes
 

@@ -173,6 +173,13 @@ func (e *dataSourceEmitter) need(path string) {
 }
 
 func (e *dataSourceEmitter) emitTarget(t dataSourceTarget) {
+	if t.JMAPType == "x:AppPassword" {
+		if t.Plural {
+			t.Description = "Lists app password IDs for one user account."
+		} else {
+			t.Description = "Reads an app password by its account-local credential ID. The generated secret cannot be retrieved."
+		}
+	}
 	fmt.Fprintf(&e.body, "\t{\n\t\tName: %q,\n\t\tJMAPType: %q,\n", t.Name, t.JMAPType)
 	if t.Variant != "" {
 		fmt.Fprintf(&e.body, "\t\tVariant: %q,\n", t.Variant)
@@ -190,6 +197,13 @@ func (e *dataSourceEmitter) emitTarget(t dataSourceTarget) {
 	fmt.Fprintf(&e.body, "\t\t\tMarkdownDescription: %q,\n", t.Description)
 	fmt.Fprintf(&e.body, "\t\t\tAttributes: map[string]schema.Attribute{\n")
 
+	if t.JMAPType == "x:AppPassword" {
+		e.body.WriteString(`"account_id": schema.StringAttribute{
+   Optional: true,
+   MarkdownDescription: "User account ID. Defaults to the authenticated account.",
+  },
+`)
+	}
 	if t.Plural {
 		e.need("github.com/hashicorp/terraform-plugin-framework/types")
 		fmt.Fprintf(&e.body, "\t\t\t\t\"ids\": schema.SetAttribute{\n")

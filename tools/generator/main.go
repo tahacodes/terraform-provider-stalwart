@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"go/format"
+	"maps"
 	"os"
 	"sort"
 	"strings"
@@ -23,8 +24,8 @@ type resourceTarget struct {
 
 var excludedObjects = map[string]string{
 	"x:Action":              "imperative server actions, not declarative state",
-	"x:ApiKey":              "self-service credential view, creation not supported by the server",
-	"x:AppPassword":         "self-service credential view, creation not supported by the server",
+	"x:ApiKey":              "requires account-scoped requests and a one-time generated secret",
+	"x:AppPassword":         "custom resource in internal/provider/app_password.go",
 	"x:ArchivedItem":        "runtime data",
 	"x:ArfExternalReport":   "runtime data",
 	"x:AccountPassword":     "self-service credential change",
@@ -394,6 +395,20 @@ func (e *emitter) emitTarget(t resourceTarget) {
 	for _, name := range sortedKeys(t.Attributes) {
 		node := t.Attributes[name]
 		node.Required = t.Required[name]
+		if t.ResourceName == "user" && name == "credentials" {
+			passwords := *node
+			passwords.TypeValues = []string{"Password"}
+			// Terraform forbids write-only children under a computed list.
+			passwords.OptionalOnly = true
+			// The data source shares the upstream nodes. Keep write-only inputs
+			// and the legacy secret's plan behavior specific to the resource.
+			passwords.Children = maps.Clone(node.Children)
+			passwords.Children["secret"] = &attrNode{Kind: "string", Sensitive: true, OptionalOnly: true, Description: "Login password stored in state. Prefer `secret_wo` for new configurations."}
+			passwords.Children["secretWo"] = &attrNode{Kind: "string", Sensitive: true, WriteOnly: true, Description: "Write-only login password. Supply an ephemeral value and set `secret_wo_version`. Conflicts with `secret`. Requires Terraform 1.11 or later."}
+			passwords.Children["secretWoVersion"] = &attrNode{Kind: "int", OptionalOnly: true, Description: "Change this version to apply the current `secret_wo` value to this password."}
+			passwords.Description = "Stalwart allows one login password per account. Set at most one `Password` entry, omit this list to leave the login password unmanaged, or set it to `[]` to remove the login password. App passwords and API keys are preserved. Use a separate `stalwart_app_password` resource for each application."
+			node = &passwords
+		}
 		fmt.Fprintf(&e.body, "\t\t\t\t%q: %s,\n", rootTerraformName(name), e.render(node, "\t\t\t\t"))
 		if writeOnlyCandidate(node) {
 			e.emitWriteOnlyPair(rootTerraformName(name))
@@ -456,6 +471,10 @@ func (e *emitter) render(node *attrNode, indent string) string {
 		if node.Immutable {
 			e.writeModifiers(&b, kind, "RequiresReplace()", inner)
 		}
+	case node.WriteOnly:
+		fmt.Fprintf(&b, "%sOptional: true,\n%sWriteOnly: true,\n", inner, inner)
+	case node.OptionalOnly:
+		fmt.Fprintf(&b, "%sOptional: true,\n", inner)
 	default:
 		fmt.Fprintf(&b, "%sOptional: true,\n%sComputed: true,\n", inner, inner)
 		if node.Immutable {

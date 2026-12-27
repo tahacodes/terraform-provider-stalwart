@@ -13,10 +13,23 @@ Defines a user or group account for authentication and email access. Manages the
 ## Example Usage
 
 ```terraform
+# Terraform 1.11 or later
+variable "alice_password" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 resource "stalwart_user" "alice" {
   name        = "alice"
   description = "Alice Example"
   domain_id   = stalwart_domain.example.id
+
+  credentials = [{
+    type              = "Password"
+    secret_wo         = var.alice_password
+    secret_wo_version = 1
+  }]
 }
 ```
 
@@ -31,7 +44,7 @@ resource "stalwart_user" "alice" {
 ### Optional
 
 - `aliases` (Attributes List) List of email aliases for the account (see [below for nested schema](#nestedatt--aliases))
-- `credentials` (Attributes List) List of credential objects representing authentication methods for the account (see [below for nested schema](#nestedatt--credentials))
+- `credentials` (Attributes List) Stalwart allows one login password per account. Set at most one `Password` entry, omit this list to leave the login password unmanaged, or set it to `[]` to remove the login password. App passwords and API keys are preserved. Use a separate `stalwart_app_password` resource for each application. (see [below for nested schema](#nestedatt--credentials))
 - `description` (String) Description of the account
 - `encryption_at_rest` (Attributes) Encryption-at-rest settings for the account (see [below for nested schema](#nestedatt--encryption_at_rest))
 - `locale` (String) Preferred locale for the account
@@ -74,7 +87,9 @@ Optional:
 - `expires_at` (String) Expiration date of the credential
 - `otp_auth` (String) OTP authentication URI for the account
 - `permissions` (Attributes) List of permissions assigned to this credential (see [below for nested schema](#nestedatt--credentials--permissions))
-- `secret` (String, Sensitive) Secret value of the account
+- `secret` (String, Sensitive) Login password stored in state. Prefer `secret_wo` for new configurations.
+- `secret_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only login password. Supply an ephemeral value and set `secret_wo_version`. Conflicts with `secret`. Requires Terraform 1.11 or later.
+- `secret_wo_version` (Number) Change this version to apply the current `secret_wo` value to this password.
 
 Read-Only:
 

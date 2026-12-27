@@ -85,6 +85,14 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
+	if r.descriptor.Name == "user" {
+		entries, _ := object["credentials"].(map[string]any)
+		if err := applyWriteOnlyPasswords(entries, config.Attributes()["credentials"], nil); err != nil {
+			resp.Diagnostics.AddError("Invalid user password configuration", err.Error())
+			return
+		}
+	}
+
 	var id string
 	if r.descriptor.Singleton {
 		id = singletonID
@@ -95,7 +103,7 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	} else {
 		id, err = r.createOrAdopt(ctx, plan, config, object, &resp.Diagnostics)
 		if err != nil {
-			resp.Diagnostics.AddError("Unable to create "+r.descriptor.Name, err.Error())
+			resp.Diagnostics.AddError("Unable to create "+r.descriptor.Name, r.requestError(config, err))
 			return
 		}
 	}
@@ -157,8 +165,8 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	if err := r.client.Update(ctx, r.descriptor.JMAPType, id, patch); err != nil {
-		resp.Diagnostics.AddError("Unable to update "+r.descriptor.Name, err.Error())
+	if err := r.applyPatch(ctx, id, patch); err != nil {
+		resp.Diagnostics.AddError("Unable to update "+r.descriptor.Name, r.requestError(config, err))
 		return
 	}
 
@@ -232,7 +240,7 @@ func (r *genericResource) createOrAdopt(ctx context.Context, plan, config types.
 		return "", err
 	}
 
-	if err := r.client.Update(ctx, r.descriptor.JMAPType, conflict.ID, patch); err != nil {
+	if err := r.applyPatch(ctx, conflict.ID, patch); err != nil {
 		return "", fmt.Errorf("adopting existing object %q: %w", conflict.ID, err)
 	}
 
@@ -250,6 +258,25 @@ func (r *genericResource) updatePayload(ctx context.Context, plan, prior, config
 	patch, err := r.payload(ctx, plan, prior, config, true)
 	if err != nil {
 		return nil, err
+	}
+
+	if r.descriptor.Name == "user" {
+		if !isSet(config.Attributes()["credentials"]) {
+			delete(patch, "credentials")
+		}
+		planned := plan.Attributes()
+		for name, value := range prior.Attributes() {
+			if value.Equal(planned[name]) {
+				delete(patch, rootFieldName(name))
+			}
+		}
+		if desired, ok := patch["credentials"].(map[string]any); ok {
+			old := prior.Attributes()["credentials"]
+			omitUnchangedPasswordFields(desired, old)
+			if err := applyWriteOnlyPasswords(desired, config.Attributes()["credentials"], old); err != nil {
+				return nil, err
+			}
+		}
 	}
 
 	for _, field := range r.descriptor.Immutable {
@@ -322,6 +349,21 @@ func (r *genericResource) read(ctx context.Context, id string, reference types.O
 		return types.ObjectNull(attrTypes), err
 	}
 
+	if r.descriptor.Name == "user" {
+		passwords, _, err := passwordEntries(remote["credentials"])
+		if err != nil {
+			return types.ObjectNull(attrTypes), err
+		}
+		remote["credentials"] = passwords
+		// The list is optional-only. Omission leaves existing passwords unmanaged.
+		old := reference.Attributes()["credentials"]
+		if !isSet(old) {
+			delete(remote, "credentials")
+		} else if len(passwords) == 0 && len(passwordItems(old)) == 0 {
+			remote["credentials"] = []any{}
+		}
+	}
+
 	object, err := remoteToObject(ctx, attrTypes, remote, id)
 	if err != nil {
 		return types.ObjectNull(attrTypes), err
@@ -333,7 +375,15 @@ func (r *genericResource) read(ctx context.Context, id string, reference types.O
 			elements[name] = referenceOrNull(reference, name, attrTypes[name])
 			continue
 		}
-		elements[name] = preserveMasked(reference.Attributes()[name], value)
+		old := reference.Attributes()[name]
+		if r.descriptor.Name == "user" && name == "credentials" {
+			old = passwordReference(old)
+			value, err = passwordState(ctx, old, value)
+			if err != nil {
+				return types.ObjectNull(attrTypes), err
+			}
+		}
+		elements[name] = preserveMasked(old, value)
 	}
 
 	merged, diags := types.ObjectValue(attrTypes, elements)

@@ -9,16 +9,18 @@ import (
 )
 
 type attrNode struct {
-	Kind        string
-	Description string
-	Sensitive   bool
-	Required    bool
-	ServerSet   bool
-	Immutable   bool
-	ElemKind    string
-	EnumValues  []string
-	TypeValues  []string
-	Children    map[string]*attrNode
+	Kind         string
+	Description  string
+	Sensitive    bool
+	Required     bool
+	ServerSet    bool
+	OptionalOnly bool
+	WriteOnly    bool
+	Immutable    bool
+	ElemKind     string
+	EnumValues   []string
+	TypeValues   []string
+	Children     map[string]*attrNode
 }
 
 type resolver struct {

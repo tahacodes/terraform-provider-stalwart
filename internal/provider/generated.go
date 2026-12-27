@@ -22910,16 +22910,14 @@ var generatedResources = []resourceDescriptor{
 					PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 				},
 				"credentials": schema.ListNestedAttribute{
-					MarkdownDescription: "List of credential objects representing authentication methods for the account",
+					MarkdownDescription: "Stalwart allows one login password per account. Set at most one `Password` entry, omit this list to leave the login password unmanaged, or set it to `[]` to remove the login password. App passwords and API keys are preserved. Use a separate `stalwart_app_password` resource for each application.",
 					Optional:            true,
-					Computed:            true,
-					PlanModifiers:       []planmodifier.List{listplanmodifier.UseStateForUnknown()},
 					NestedObject: schema.NestedAttributeObject{
 						Attributes: map[string]schema.Attribute{
 							"type": schema.StringAttribute{
 								MarkdownDescription: "Variant discriminator.",
 								Required:            true,
-								Validators:          []validator.String{stringvalidator.OneOf("Password", "AppPassword", "ApiKey")},
+								Validators:          []validator.String{stringvalidator.OneOf("Password")},
 							},
 							"allowed_ips": schema.SetAttribute{
 								MarkdownDescription: "List of allowed IP addresses or CIDR ranges for this credential",
@@ -22978,11 +22976,19 @@ var generatedResources = []resourceDescriptor{
 								},
 							},
 							"secret": schema.StringAttribute{
-								MarkdownDescription: "Secret value of the account",
+								MarkdownDescription: "Login password stored in state. Prefer `secret_wo` for new configurations.",
 								Optional:            true,
-								Computed:            true,
-								PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 								Sensitive:           true,
+							},
+							"secret_wo": schema.StringAttribute{
+								MarkdownDescription: "Write-only login password. Supply an ephemeral value and set `secret_wo_version`. Conflicts with `secret`. Requires Terraform 1.11 or later.",
+								Optional:            true,
+								WriteOnly:           true,
+								Sensitive:           true,
+							},
+							"secret_wo_version": schema.Int64Attribute{
+								MarkdownDescription: "Change this version to apply the current `secret_wo` value to this password.",
+								Optional:            true,
 							},
 						},
 					},

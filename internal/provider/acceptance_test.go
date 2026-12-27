@@ -522,3 +522,86 @@ func createAccountOutsideTerraform(t *testing.T, domainID string) (string, error
 
 	return id, nil
 }
+
+func TestAccUserPreservesAppPasswords(t *testing.T) {
+	config := func(description, secret string) string {
+		entries := "[]"
+		if secret != "" {
+			entries = fmt.Sprintf(`[{ type = "Password", secret = %q }]`, secret)
+		}
+		return fmt.Sprintf(`
+resource "stalwart_domain" "test" {
+  name = "acctest-credentials.com"
+  dkim_management = { type = "Manual" }
+}
+resource "stalwart_user" "plain" {
+  name = "plain"
+  domain_id = stalwart_domain.test.id
+  description = %q
+}
+resource "stalwart_user" "managed" {
+  name = "managed"
+  domain_id = stalwart_domain.test.id
+  description = %q
+  credentials = %s
+}
+`, description, description, entries)
+	}
+	var c *client.Client
+	ids := map[string]string{}
+	seed := func(s *terraform.State) error {
+		var err error
+		c, err = testAccClient(t.Context())
+		if err != nil {
+			return err
+		}
+		for _, name := range []string{"plain", "managed"} {
+			id := s.RootModule().Resources["stalwart_user."+name].Primary.ID
+			app, err := c.ForAccount(id).Create(t.Context(), appPasswordType, map[string]any{"description": "external"})
+			if err != nil {
+				return err
+			}
+			appID, _ := app["id"].(string)
+			if appID == "" {
+				return fmt.Errorf("failed to create app password for %s", name)
+			}
+			ids[id] = appID
+		}
+		return nil
+	}
+	check := func(s *terraform.State) error {
+		for id, appID := range ids {
+			objects, err := c.Get(t.Context(), "x:Account", []string{id})
+			if err != nil {
+				return err
+			}
+			if len(objects) != 1 {
+				return fmt.Errorf("missing account %s", id)
+			}
+			entries, _ := objects[0]["credentials"].(map[string]any)
+			found := false
+			for _, item := range entries {
+				entry, _ := item.(map[string]any)
+				if entry["@type"] == "AppPassword" && entry["credentialId"] == appID {
+					found = true
+				}
+			}
+			if !found {
+				return fmt.Errorf("app password %s removed from %s", appID, id)
+			}
+		}
+		return nil
+	}
+	const original = "First-Example-5423-Zebra"
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: config("before", original), Check: seed},
+			{Config: config("after", original), Check: check},
+			{Config: config("after", "Second-Example-7421-Zebra"), Check: check},
+			{Config: config("after", ""), Check: resource.ComposeAggregateTestCheckFunc(check, resource.TestCheckResourceAttr("stalwart_user.managed", "credentials.#", "0"))},
+			{Config: config("after", original), Check: resource.ComposeAggregateTestCheckFunc(check, resource.TestCheckResourceAttr("stalwart_user.managed", "credentials.#", "1"))},
+		},
+	})
+}

@@ -129,7 +129,8 @@ func (p *stalwartProvider) Configure(ctx context.Context, req provider.Configure
 }
 
 func (p *stalwartProvider) Resources(_ context.Context) []func() resource.Resource {
-	resources := make([]func() resource.Resource, 0, len(generatedResources))
+	resources := make([]func() resource.Resource, 0, len(generatedResources)+1)
+	resources = append(resources, newAppPasswordResource)
 	for _, descriptor := range generatedResources {
 		resources = append(resources, newGenericResource(descriptor))
 	}

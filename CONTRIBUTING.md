@@ -1,6 +1,6 @@
 # Contributing
 
-Use Go 1.26.6 or later and Terraform 1.9 or later. Live acceptance tests require Docker. Use a disposable server because the tests create objects and change server settings.
+Use Go 1.26.6 or later and Terraform 1.9 or later. Use Terraform 1.11 or later to validate all examples and run the write-only password tests. Live acceptance tests require Docker. Use a disposable server because the tests create objects and change server settings.
 
 ## Build and test
 
