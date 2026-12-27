@@ -3,20 +3,31 @@
 page_title: "stalwart_app_password Resource - stalwart"
 subcategory: ""
 description: |-
-  Manages an app password for one user. Stalwart generates the secret once and Terraform stores it in state. Protect access to state and saved plans. Change rotation_version to replace the password. Import with ACCOUNT_ID/CREDENTIAL_ID. Imported passwords have a null secret until replaced.
+  Manages an app password for one user. Stalwart generates the secret once. Set pgp_key to store only the encrypted password in state. Without a key, Terraform stores the plaintext password as sensitive data. Change rotation_version to replace the password. Import with ACCOUNT_ID/CREDENTIAL_ID. Both secret outputs are null after import until the credential is replaced.
 ---
 
 # stalwart_app_password (Resource)
 
-Manages an app password for one user. Stalwart generates the secret once and Terraform stores it in state. Protect access to state and saved plans. Change `rotation_version` to replace the password. Import with `ACCOUNT_ID/CREDENTIAL_ID`. Imported passwords have a null secret until replaced.
+Manages an app password for one user. Stalwart generates the secret once. Set `pgp_key` to store only the encrypted password in state. Without a key, Terraform stores the plaintext password as sensitive data. Change `rotation_version` to replace the password. Import with `ACCOUNT_ID/CREDENTIAL_ID`. Both secret outputs are null after import until the credential is replaced.
 
 ## Example Usage
 
 ```terraform
+variable "alice_public_key" {
+  description = "Alice's ASCII-armored OpenPGP public key"
+  type        = string
+  nullable    = false
+}
+
 resource "stalwart_app_password" "mail_client" {
   account_id       = stalwart_user.alice.id
   description      = "Alice's mail client"
   rotation_version = 1
+  pgp_key          = var.alice_public_key
+}
+
+output "encrypted_mail_password" {
+  value = stalwart_app_password.mail_client.encrypted_secret
 }
 ```
 
@@ -33,14 +44,16 @@ resource "stalwart_app_password" "mail_client" {
 - `allowed_ips` (Set of String) Allowed IP addresses or CIDR ranges. Omit for unrestricted access.
 - `expires_at` (String) UTC expiration timestamp, for example `2030-01-01T00:00:00Z`. Omit for no expiration.
 - `permissions` (Attributes) Permission policy. Omit to inherit the account permissions. (see [below for nested schema](#nestedatt--permissions))
+- `pgp_key` (String) Recipient's ASCII-armored or base64-encoded binary OpenPGP public key. Adding, removing or changing this value replaces the app password.
 - `rotation_version` (Number) Increment this value to generate a new app password and revoke the old one. Adding or removing it also triggers replacement.
 
 ### Read-Only
 
 - `created_at` (String) Creation time reported by Stalwart.
 - `credential_id` (String) Credential ID within the user account.
+- `encrypted_secret` (String) Base64-encoded OpenPGP ciphertext. Decrypt outside Terraform. Null when no key is configured or after import.
 - `id` (String) Composite identifier in the form `account_id/credential_id`.
-- `secret` (String, Sensitive) Generated password. Only available when Terraform created the credential.
+- `secret` (String, Sensitive) Generated password. Null when encrypted or imported.
 
 <a id="nestedatt--permissions"></a>
 ### Nested Schema for `permissions`

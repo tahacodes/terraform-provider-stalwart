@@ -82,7 +82,7 @@ Use one [`stalwart_memory_lookup_key`](examples/resources/stalwart_memory_lookup
 
 ## Unreleased password features
 
-The [user example](examples/resources/stalwart_user/resource.tf) on this branch uses Terraform 1.11 or later for write-only login passwords. See the [migration guide](USAGE.md#login-passwords) before switching from `secret`. For v1.1.0, use the [examples from that release](https://github.com/tahacodes/terraform-provider-stalwart/tree/v1.1.0/examples).
+The [user example](examples/resources/stalwart_user/resource.tf) on this branch uses Terraform 1.11 or later for write-only login passwords. The [app password example](examples/resources/stalwart_app_password/resource.tf) encrypts the generated password with the recipient’s OpenPGP public key. See the [migration guide](USAGE.md#user-passwords-and-app-passwords) before switching from `secret`. For v1.1.0, use the [examples from that release](https://github.com/tahacodes/terraform-provider-stalwart/tree/v1.1.0/examples).
 
 ## Development
 

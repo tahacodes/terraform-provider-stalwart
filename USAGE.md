@@ -37,7 +37,19 @@ Omit `credentials` to leave login passwords unmanaged. Setting it to `[]` remove
 
 Use a [stalwart_app_password](examples/resources/stalwart_app_password/resource.tf) resource per application. Set `account_id` to the user ID. Administrators managing another account need impersonation and permission to create, read, update and destroy app passwords.
 
-Stalwart generates the secret once. Reference `stalwart_app_password.mail_client.secret` from the consuming resource. Terraform marks this value sensitive and stores it in state. Restrict access to state and saved plans.
+Stalwart returns a new password only once. For encrypted delivery, set `pgp_key` to the recipient's ASCII-armored public key or a base64-encoded binary OpenPGP public key. Verify the key with the recipient before applying. Keep the private key with the recipient.
+
+The [encrypted delivery example](examples/resources/stalwart_app_password/resource.tf) exposes `encrypted_secret` as base64-encoded OpenPGP ciphertext. The `secret` attribute stays null. Export the ciphertext for the recipient with the following command.
+
+```sh
+terraform output -raw encrypted_mail_password | base64 --decode > mail-password.gpg
+```
+
+The recipient can decrypt `mail-password.gpg` with their OpenPGP client outside Terraform. For example, on a private terminal, `gpg --decrypt mail-password.gpg` prints the password.
+
+If you omit `pgp_key`, the provider retains the original behavior. Reference `stalwart_app_password.mail_client.secret` from the consuming resource. Terraform marks this value sensitive and stores it in state. Restrict access to state and saved plans.
+
+Adding, changing or removing `pgp_key` replaces the credential. When migrating, update consumers to use the new credential. Old state versions, backups and previously saved plans can still contain the old password.
 
 Increment `rotation_version` to replace the credential. The default replacement order revokes the old password first. If you use `create_before_destroy`, leave room in the user's app password quota for both credentials. Edits to `description`, `allowed_ips`, `expires_at` and `permissions` preserve the secret.
 
@@ -47,7 +59,7 @@ The [list data source](examples/data-sources/stalwart_app_passwords/) returns cr
 terraform import stalwart_app_password.mail_client ACCOUNT_ID/CREDENTIAL_ID
 ```
 
-Omit `rotation_version` when importing to keep the current password. The imported secret is null. Adding a rotation version generates a new password on apply.
+Omit both `rotation_version` and `pgp_key` when importing to keep the current password. Both secret outputs are null after import. Add a public key to issue a new encrypted password on the next apply.
 
 ## Reload settings
 

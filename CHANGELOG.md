@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added [optional OpenPGP delivery](USAGE.md#app-passwords) for `stalwart_app_password` ([#17](https://github.com/tahacodes/terraform-provider-stalwart/issues/17)). Set `pgp_key` to receive `encrypted_secret` and keep the new plaintext password out of state. Changing the key replaces the credential.
 - Added [write-only login passwords](USAGE.md#login-passwords) to `stalwart_user` for Terraform 1.11 and later ([#18](https://github.com/tahacodes/terraform-provider-stalwart/issues/18)). Use an ephemeral input for `secret_wo` and increment `secret_wo_version` when rotating. Existing `secret` configurations remain supported.
 
 ## v1.1.0

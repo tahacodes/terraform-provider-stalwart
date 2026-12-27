@@ -33,7 +33,7 @@ func newAppPasswordResource() resource.Resource {
 
 func appPasswordSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "Manages an app password for one user. Stalwart generates the secret once and Terraform stores it in state. Protect access to state and saved plans. Change `rotation_version` to replace the password. Import with `ACCOUNT_ID/CREDENTIAL_ID`. Imported passwords have a null secret until replaced.",
+		MarkdownDescription: "Manages an app password for one user. Stalwart generates the secret once. Set `pgp_key` to store only the encrypted password in state. Without a key, Terraform stores the plaintext password as sensitive data. Change `rotation_version` to replace the password. Import with `ACCOUNT_ID/CREDENTIAL_ID`. Both secret outputs are null after import until the credential is replaced.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{Computed: true, MarkdownDescription: "Composite identifier in the form `account_id/credential_id`."},
 			"account_id": schema.StringAttribute{
@@ -44,7 +44,13 @@ func appPasswordSchema() schema.Schema {
 			"credential_id": schema.StringAttribute{Computed: true, MarkdownDescription: "Credential ID within the user account."},
 			"description":   schema.StringAttribute{Required: true, MarkdownDescription: "Label for the application or device."},
 			"created_at":    schema.StringAttribute{Computed: true, MarkdownDescription: "Creation time reported by Stalwart."},
-			"secret":        schema.StringAttribute{Computed: true, Sensitive: true, MarkdownDescription: "Generated password. Only available when Terraform created the credential."},
+			"secret":        schema.StringAttribute{Computed: true, Sensitive: true, MarkdownDescription: "Generated password. Null when encrypted or imported."},
+			"pgp_key": schema.StringAttribute{
+				Optional:            true,
+				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				MarkdownDescription: "Recipient's ASCII-armored or base64-encoded binary OpenPGP public key. Adding, removing or changing this value replaces the app password.",
+			},
+			"encrypted_secret": schema.StringAttribute{Computed: true, MarkdownDescription: "Base64-encoded OpenPGP ciphertext. Decrypt outside Terraform. Null when no key is configured or after import."},
 			"rotation_version": schema.Int64Attribute{
 				Optional:            true,
 				PlanModifiers:       []planmodifier.Int64{int64planmodifier.RequiresReplace()},
@@ -107,6 +113,11 @@ func (r *appPasswordResource) Create(ctx context.Context, req resource.CreateReq
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	recipient, err := appPasswordRecipient(plan)
+	if err != nil {
+		resp.Diagnostics.AddAttributeError(path.Root("pgp_key"), "Invalid app password recipient", err.Error())
+		return
+	}
 	account := attributeString(plan, "account_id")
 	payload, err := appPasswordPayload(ctx, plan, types.ObjectNull(plan.AttributeTypes(ctx)))
 	if err != nil {
@@ -116,7 +127,7 @@ func (r *appPasswordResource) Create(ctx context.Context, req resource.CreateReq
 	c := r.client.ForAccount(account)
 	created, err := c.Create(ctx, appPasswordType, payload)
 	if err != nil {
-		resp.Diagnostics.AddError("Unable to create app password", err.Error())
+		resp.Diagnostics.AddError("Unable to create app password", appPasswordError(plan, err))
 		return
 	}
 	id, _ := created["id"].(string)
@@ -125,22 +136,29 @@ func (r *appPasswordResource) Create(ctx context.Context, req resource.CreateReq
 		resp.Diagnostics.AddError("Missing credential ID", "Stalwart returned no app password ID.")
 		return
 	}
+	plain, encrypted, err := deliverAppPassword(ctx, recipient, secret, id, func(cleanup context.Context) error {
+		return c.Destroy(cleanup, appPasswordType, id)
+	})
+	if err != nil {
+		resp.Diagnostics.AddError("Unable to deliver app password", err.Error())
+		return
+	}
 	// Record the one-time response even if reading the timestamp fails.
 	attrs := plan.Attributes()
 	attrs["id"] = types.StringValue(account + "/" + id)
 	attrs["credential_id"] = types.StringValue(id)
-	attrs["secret"] = types.StringValue(secret)
+	attrs["secret"] = plain
+	attrs["encrypted_secret"] = encrypted
 	attrs["created_at"] = types.StringNull()
 	state, diags := types.ObjectValue(plan.AttributeTypes(ctx), attrs)
 	resp.Diagnostics.Append(diags...)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
-	if secret == "" || secret == maskedSecret {
-		resp.Diagnostics.AddError("Missing generated secret", "Stalwart did not return a usable app password.")
+	if resp.Diagnostics.HasError() {
 		return
 	}
 	remote, err := r.lookup(ctx, state)
 	if err != nil {
-		resp.Diagnostics.AddError("Unable to read new app password", err.Error())
+		resp.Diagnostics.AddError("Unable to read new app password", appPasswordError(state, err))
 		return
 	}
 	if remote == nil {
@@ -180,7 +198,7 @@ func (r *appPasswordResource) Read(ctx context.Context, req resource.ReadRequest
 	}
 	remote, err := r.lookup(ctx, prior)
 	if err != nil {
-		resp.Diagnostics.AddError("Unable to read app password", err.Error())
+		resp.Diagnostics.AddError("Unable to read app password", appPasswordError(prior, err))
 		return
 	}
 	if remote == nil {
@@ -190,7 +208,7 @@ func (r *appPasswordResource) Read(ctx context.Context, req resource.ReadRequest
 	// Never put Stalwart's mask into state. Imported secrets remain null.
 	state, err := appPasswordState(ctx, prior, remote)
 	if err != nil {
-		resp.Diagnostics.AddError("Unable to read app password", err.Error())
+		resp.Diagnostics.AddError("Unable to read app password", appPasswordError(prior, err))
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
@@ -241,7 +259,7 @@ func (r *appPasswordResource) Update(ctx context.Context, req resource.UpdateReq
 	}
 	remote, err := r.lookup(ctx, prior)
 	if err != nil {
-		resp.Diagnostics.AddError("Unable to read app password", err.Error())
+		resp.Diagnostics.AddError("Unable to read app password", appPasswordError(prior, err))
 		return
 	}
 	if remote == nil {
@@ -255,7 +273,7 @@ func (r *appPasswordResource) Update(ctx context.Context, req resource.UpdateReq
 	}
 	c := r.client.ForAccount(attributeString(prior, "account_id"))
 	if err := c.Update(ctx, appPasswordType, attributeString(prior, "credential_id"), patch); err != nil {
-		resp.Diagnostics.AddError("Unable to update app password", err.Error())
+		resp.Diagnostics.AddError("Unable to update app password", appPasswordError(prior, err))
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, fillUnknowns(plan, prior))...)
@@ -269,7 +287,7 @@ func (r *appPasswordResource) Delete(ctx context.Context, req resource.DeleteReq
 	}
 	remote, err := r.lookup(ctx, prior)
 	if err != nil {
-		resp.Diagnostics.AddError("Unable to read app password", err.Error())
+		resp.Diagnostics.AddError("Unable to read app password", appPasswordError(prior, err))
 		return
 	}
 	if remote == nil {
@@ -277,6 +295,6 @@ func (r *appPasswordResource) Delete(ctx context.Context, req resource.DeleteReq
 	}
 	c := r.client.ForAccount(attributeString(prior, "account_id"))
 	if err := c.Destroy(ctx, appPasswordType, attributeString(prior, "credential_id")); err != nil {
-		resp.Diagnostics.AddError("Unable to delete app password", err.Error())
+		resp.Diagnostics.AddError("Unable to delete app password", appPasswordError(prior, err))
 	}
 }
