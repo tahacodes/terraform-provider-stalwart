@@ -2,7 +2,7 @@
 
 Manage [Stalwart](https://stalw.art) domains, mailboxes, DNS, spam filters and server settings with Terraform. The provider reads the current configuration through Stalwart’s JMAP management API, so `terraform plan` shows changes made outside Terraform.
 
-[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.2.5)
+[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/0.3.0/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v0.3.0)
 
 ## Compatibility
 
@@ -11,10 +11,10 @@ Choose the provider that matches your Stalwart server.
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
 | 1.x | [v1.2.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.2.0/docs) | Active |
-| 0.16.x | [v0.2.5](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) | Legacy maintenance |
+| 0.16.x | [v0.3.0](https://registry.terraform.io/providers/tahacodes/stalwart/0.3.0/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
 
-For the locale and HTTP fixes in v0.2.5, see the [changelog](CHANGELOG.md). The [release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases) list the server versions tested with each provider.
+Upgrading from v0.2.5? Read the [credential migration guide](USAGE.md#upgrading-from-v025) before applying. The [release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases) list the server versions tested with each provider.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "0.2.5"
+      version = "0.3.0"
     }
   }
 }
@@ -61,6 +61,7 @@ Look for `domain_ids` in the plan. This example reads the server without creatin
 | Task | Example |
 | --- | --- |
 | Add a domain and a mailbox | [Domain](examples/resources/stalwart_domain/resource.tf) · [User](examples/resources/stalwart_user/resource.tf) |
+| Create and rotate an app password | [App password](examples/resources/stalwart_app_password/resource.tf) |
 | Manage access | [Group](examples/resources/stalwart_group/resource.tf) · [Role](examples/resources/stalwart_role/resource.tf) |
 | Configure network access | [HTTP](examples/resources/stalwart_http/resource.tf) · [Listener](examples/resources/stalwart_network_listener/resource.tf) |
 | Connect a directory or database | [LDAP](examples/resources/stalwart_directory_ldap/resource.tf) · [PostgreSQL](examples/resources/stalwart_data_store/resource.tf) |
@@ -69,18 +70,16 @@ Review `terraform plan` before applying. If a domain or user already exists, the
 
 See [Managing Stalwart](USAGE.md) for imports, automatic reloads and secrets. Browse all 194 [resources](docs/resources/) and 264 [data sources](docs/data-sources/).
 
-## Password changes on this branch
-
-These changes are unreleased. For provider v0.2.5, use the [examples from that release](https://github.com/tahacodes/terraform-provider-stalwart/tree/v0.2.5/examples).
+### Login and app passwords
 
 Stalwart 0.16 allows one login password and multiple app passwords per account. The [user example](examples/resources/stalwart_user/resource.tf) uses a write-only login password on Terraform 1.11 or later. The [app password example](examples/resources/stalwart_app_password/resource.tf) encrypts the generated password for an OpenPGP recipient.
 
-Read the [upgrade instructions](USAGE.md#upgrading-from-v025) if your configuration includes inline app passwords or API keys.
+Use only a `Password` entry in `stalwart_user.credentials`. Import existing [app passwords](USAGE.md#app-passwords) separately if you want Terraform to manage them. User updates preserve app passwords and API keys.
 
 ## Stalwart 0.16.x notes
 
 - **HTTP redirects** require Stalwart 0.16.10 or later. Omit `redirect_root` on earlier releases.
-- **Account locales** use names such as `en_US` through 0.16.19 and `en-US` from 0.16.20 onward. Provider v0.2.5 accepts both formats. Keep the spelling returned by your server.
+- **Account locales** use names such as `en_US` through 0.16.19 and `en-US` from 0.16.20 onward. This provider accepts both formats. Keep the spelling returned by your server.
 
 ## Development
 

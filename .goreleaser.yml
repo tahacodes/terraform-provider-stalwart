@@ -56,6 +56,8 @@ signs:
       - "${artifact}"
 
 release:
+  # Keep the active provider line marked as latest on GitHub.
+  make_latest: "false"
   extra_files:
     - glob: "terraform-registry-manifest.json"
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"

@@ -87,7 +87,7 @@ Set `auto_reload = false` on the provider to manage reloads yourself. Run the ma
 
 ## Account locales
 
-Keep the locale spelling returned by your server. Stalwart 0.16.20 switched many names from underscores to hyphens, and some names changed further. For instance, `sr_RS@latin` became `sr-Latn-RS`. Provider v0.2.5 validates both lists when managing users, groups, account settings and search.
+Keep the locale spelling returned by your server. Stalwart 0.16.20 switched many names from underscores to hyphens, and some names changed further. For instance, `sr_RS@latin` became `sr-Latn-RS`. The provider validates both lists when managing users, groups, account settings and search.
 
 ## Keep secrets out of state
 

@@ -16,7 +16,7 @@ Choose the provider that matches your Stalwart server.
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
 | 1.x | [v1.2.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.2.0/docs) | Active |
-| 0.16.x | [v0.2.5](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) | Legacy maintenance |
+| 0.16.x | [v0.3.0](https://registry.terraform.io/providers/tahacodes/stalwart/0.3.0/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
 
 ## Authentication
