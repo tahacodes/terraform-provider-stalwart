@@ -36799,8 +36799,6 @@ var generatedResources = []resourceDescriptor{
 				"credentials": schema.ListNestedAttribute{
 					MarkdownDescription: "Manages Password entries only. App passwords, API keys and passkeys are managed separately and preserved on update.",
 					Optional:            true,
-					Computed:            true,
-					PlanModifiers:       []planmodifier.List{listplanmodifier.UseStateForUnknown()},
 					NestedObject: schema.NestedAttributeObject{
 						Attributes: map[string]schema.Attribute{
 							"type": schema.StringAttribute{
@@ -36881,11 +36879,19 @@ var generatedResources = []resourceDescriptor{
 								PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 							},
 							"secret": schema.StringAttribute{
-								MarkdownDescription: "Secret value of the account",
+								MarkdownDescription: "Login password stored in state. Prefer `secret_wo` for new configurations.",
 								Optional:            true,
-								Computed:            true,
-								PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 								Sensitive:           true,
+							},
+							"secret_wo": schema.StringAttribute{
+								MarkdownDescription: "Write-only login password. Supply an ephemeral value and set `secret_wo_version`. Conflicts with `secret`. Requires Terraform 1.11 or later.",
+								Optional:            true,
+								WriteOnly:           true,
+								Sensitive:           true,
+							},
+							"secret_wo_version": schema.Int64Attribute{
+								MarkdownDescription: "Change this version to apply the current `secret_wo` value to this password.",
+								Optional:            true,
 							},
 						},
 					},

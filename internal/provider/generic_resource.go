@@ -85,6 +85,14 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
+	if r.descriptor.Name == "user" {
+		entries, _ := object["credentials"].(map[string]any)
+		if err := applyWriteOnlyPasswords(entries, config.Attributes()["credentials"], nil); err != nil {
+			resp.Diagnostics.AddError("Invalid user password configuration", err.Error())
+			return
+		}
+	}
+
 	var id string
 	if r.descriptor.Singleton {
 		id = singletonID
@@ -95,7 +103,7 @@ func (r *genericResource) Create(ctx context.Context, req resource.CreateRequest
 	} else {
 		id, err = r.createOrAdopt(ctx, plan, config, object, &resp.Diagnostics)
 		if err != nil {
-			resp.Diagnostics.AddError("Unable to create "+r.descriptor.Name, err.Error())
+			resp.Diagnostics.AddError("Unable to create "+r.descriptor.Name, r.requestError(config, err))
 			return
 		}
 	}
@@ -158,7 +166,7 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 
 	if err := r.applyPatch(ctx, id, patch); err != nil {
-		resp.Diagnostics.AddError("Unable to update "+r.descriptor.Name, err.Error())
+		resp.Diagnostics.AddError("Unable to update "+r.descriptor.Name, r.requestError(config, err))
 		return
 	}
 
@@ -263,7 +271,11 @@ func (r *genericResource) updatePayload(ctx context.Context, plan, prior, config
 			}
 		}
 		if desired, ok := patch["credentials"].(map[string]any); ok {
-			omitUnchangedPasswordFields(desired, prior.Attributes()["credentials"])
+			old := prior.Attributes()["credentials"]
+			omitUnchangedPasswordFields(desired, old)
+			if err := applyWriteOnlyPasswords(desired, config.Attributes()["credentials"], old); err != nil {
+				return nil, err
+			}
 		}
 	}
 
@@ -343,7 +355,11 @@ func (r *genericResource) read(ctx context.Context, id string, reference types.O
 			return types.ObjectNull(attrTypes), err
 		}
 		remote["credentials"] = passwords
-		if old, ok := reference.Attributes()["credentials"].(types.List); ok && isSet(old) && len(old.Elements()) == 0 && len(passwords) == 0 {
+		// The list is optional-only. Omission leaves existing passwords unmanaged.
+		old := reference.Attributes()["credentials"]
+		if !isSet(old) {
+			delete(remote, "credentials")
+		} else if len(passwords) == 0 && len(passwordItems(old)) == 0 {
 			remote["credentials"] = []any{}
 		}
 	}
@@ -362,6 +378,10 @@ func (r *genericResource) read(ctx context.Context, id string, reference types.O
 		old := reference.Attributes()[name]
 		if r.descriptor.Name == "user" && name == "credentials" {
 			old = passwordReference(old)
+			value, err = passwordState(ctx, old, value)
+			if err != nil {
+				return types.ObjectNull(attrTypes), err
+			}
 		}
 		elements[name] = preserveMasked(old, value)
 	}

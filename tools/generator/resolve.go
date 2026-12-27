@@ -13,6 +13,7 @@ type attrNode struct {
 	Required     bool
 	ServerSet    bool
 	OptionalOnly bool
+	WriteOnly    bool
 	Immutable    bool
 	ElemKind     string
 	EnumValues   []string

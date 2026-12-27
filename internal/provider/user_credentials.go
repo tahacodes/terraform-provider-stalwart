@@ -7,6 +7,8 @@ import (
 	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -129,4 +131,124 @@ func omitUnchangedPasswordFields(desired map[string]any, prior attr.Value) {
 			}
 		}
 	}
+}
+
+func (r *genericResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	if r.descriptor.Name != "user" {
+		return
+	}
+	var config types.Object
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if err := validatePasswords(config.Attributes()["credentials"]); err != nil {
+		resp.Diagnostics.AddAttributeError(path.Root("credentials"), "Invalid user password configuration", err.Error())
+	}
+}
+
+func passwordItems(v attr.Value) []attr.Value {
+	list, ok := v.(types.List)
+	if !ok || !isSet(list) {
+		return nil
+	}
+	return list.Elements()
+}
+
+func validatePasswords(v attr.Value) error {
+	for i, item := range passwordItems(v) {
+		if !isSet(item) {
+			continue
+		}
+		fields := item.(types.Object).Attributes()
+		wo, version := fields["secret_wo"], fields["secret_wo_version"]
+		if isSet(wo) && isSet(fields["secret"]) {
+			return fmt.Errorf("credentials[%d]: choose either secret or secret_wo", i)
+		}
+		if wo != nil && version != nil && !wo.IsUnknown() && !version.IsUnknown() && wo.IsNull() != version.IsNull() {
+			return fmt.Errorf("credentials[%d]: set secret_wo and secret_wo_version together", i)
+		}
+	}
+	return nil
+}
+
+// Terraform strips write-only values from the plan. Consult configuration
+// for a new password or a version change, never for a metadata-only edit.
+func applyWriteOnlyPasswords(entries map[string]any, config, prior attr.Value) error {
+	if err := validatePasswords(config); err != nil {
+		return err
+	}
+	old := passwordItems(passwordReference(prior))
+	for i, item := range passwordItems(config) {
+		if !isSet(item) {
+			continue
+		}
+		fields := item.(types.Object).Attributes()
+		version := fields["secret_wo_version"]
+		if !isSet(version) {
+			continue
+		}
+		entry, ok := entries[strconv.Itoa(i)].(map[string]any)
+		if !ok {
+			return fmt.Errorf("missing planned credential at index %d", i)
+		}
+		delete(entry, "secret")
+		if i < len(old) && version.Equal(old[i].(types.Object).Attributes()["secret_wo_version"]) {
+			continue
+		}
+		secret := attributeString(item.(types.Object), "secret_wo")
+		if secret == "" || secret == maskedSecret {
+			return fmt.Errorf("credentials[%d]: a new password is required", i)
+		}
+		entry["secret"] = secret
+	}
+	return nil
+}
+
+// Neither a mask nor a returned password hash belongs in the state. Only
+// preserve the configured legacy secret or the non-secret rotation version.
+func passwordState(ctx context.Context, reference, fresh attr.Value) (attr.Value, error) {
+	if !isSet(fresh) {
+		return fresh, nil
+	}
+	list := fresh.(types.List)
+	items := list.Elements()
+	old := passwordItems(reference)
+	for i, item := range items {
+		current := item.(types.Object)
+		fields := current.Attributes()
+		fields["secret"] = types.StringNull()
+		fields["secret_wo"] = types.StringNull()
+		fields["secret_wo_version"] = types.Int64Null()
+		if i < len(old) && isSet(old[i]) {
+			previous := old[i].(types.Object)
+			if id := attributeString(previous, "credential_id"); id == "" || id == attributeString(current, "credential_id") {
+				if version := previous.Attributes()["secret_wo_version"]; isSet(version) {
+					fields["secret_wo_version"] = version
+				} else if secret := previous.Attributes()["secret"]; isSet(secret) {
+					fields["secret"] = secret
+				}
+			}
+		}
+		obj, diags := types.ObjectValue(current.AttributeTypes(ctx), fields)
+		if diags.HasError() {
+			return nil, diagsError(diags)
+		}
+		items[i] = obj
+	}
+	state, diags := types.ListValue(list.ElementType(ctx), items)
+	return state, diagsError(diags)
+}
+
+// Error responses may echo submitted values. Never forward a server response
+// from a write-only password request to Terraform diagnostics.
+func (r *genericResource) requestError(config types.Object, err error) string {
+	if r.descriptor.Name == "user" {
+		for _, item := range passwordItems(config.Attributes()["credentials"]) {
+			if isSet(item) && isSet(item.(types.Object).Attributes()["secret_wo"]) {
+				return "Could not apply the user configuration. Check the password policy and account permissions. Server details were withheld to protect the write-only password."
+			}
+		}
+	}
+	return err.Error()
 }

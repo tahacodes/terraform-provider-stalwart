@@ -13,10 +13,23 @@ Defines a user or group account for authentication and email access. Manages the
 ## Example Usage
 
 ```terraform
+# Terraform 1.11 or later
+variable "alice_password" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 resource "stalwart_user" "alice" {
   name        = "alice"
   description = "Alice Example"
   domain_id   = stalwart_domain.example.id
+
+  credentials = [{
+    type              = "Password"
+    secret_wo         = var.alice_password
+    secret_wo_version = 1
+  }]
 }
 ```
 
@@ -75,7 +88,9 @@ Optional:
 - `expires_at` (String) Expiration date of the credential
 - `otp_url` (String) OTP authentication URI for the account
 - `permissions` (Attributes) List of permissions assigned to this credential (see [below for nested schema](#nestedatt--credentials--permissions))
-- `secret` (String, Sensitive) Secret value of the account
+- `secret` (String, Sensitive) Login password stored in state. Prefer `secret_wo` for new configurations.
+- `secret_wo` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Write-only login password. Supply an ephemeral value and set `secret_wo_version`. Conflicts with `secret`. Requires Terraform 1.11 or later.
+- `secret_wo_version` (Number) Change this version to apply the current `secret_wo` value to this password.
 
 Read-Only:
 

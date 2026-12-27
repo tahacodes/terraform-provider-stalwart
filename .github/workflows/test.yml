@@ -82,6 +82,10 @@ jobs:
       fail-fast: false
       matrix:
         stalwart: ["v1.0.0", "v1.0.3", "v1.1.1", "v1.2.4", "${{ needs.build.outputs.schema }}"]
+        terraform: ["latest"]
+        include:
+          - stalwart: ${{ needs.build.outputs.schema }}
+            terraform: "1.11.*"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -90,6 +94,7 @@ jobs:
           cache: true
       - uses: hashicorp/setup-terraform@v4
         with:
+          terraform_version: ${{ matrix.terraform }}
           terraform_wrapper: false
       - run: ./scripts/acceptance-server.sh
         env:

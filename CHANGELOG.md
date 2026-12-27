@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added [write-only login passwords](USAGE.md#login-passwords) to `stalwart_user` for Terraform 1.11 and later ([#18](https://github.com/tahacodes/terraform-provider-stalwart/issues/18)). Use an ephemeral input for `secret_wo` and increment `secret_wo_version` when rotating. Existing `secret` configurations remain supported.
+
 ## v1.1.0
 
 - [Manage app passwords](USAGE.md#user-passwords-and-app-passwords) with `stalwart_app_password` ([#15](https://github.com/tahacodes/terraform-provider-stalwart/issues/15)). Stalwart generates the secret once and Terraform stores it as sensitive state. Increment `rotation_version` to replace it. Import by `ACCOUNT_ID/CREDENTIAL_ID` without recovering the secret.

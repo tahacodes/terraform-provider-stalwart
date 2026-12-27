@@ -80,6 +80,10 @@ Use one [`stalwart_memory_lookup_key`](examples/resources/stalwart_memory_lookup
 - **HTTP redirects** require Stalwart 0.16.10 or later. Omit `redirect_root` on earlier releases.
 - **Account locales** use names such as `en_US` through 0.16.19 and `en-US` from 0.16.20 onward. Provider v0.2.5 accepts both formats. Keep the spelling returned by your server.
 
+## Unreleased password features
+
+The [user example](examples/resources/stalwart_user/resource.tf) on this branch uses Terraform 1.11 or later for write-only login passwords. See the [migration guide](USAGE.md#login-passwords) before switching from `secret`. For v1.1.0, use the [examples from that release](https://github.com/tahacodes/terraform-provider-stalwart/tree/v1.1.0/examples).
+
 ## Development
 
 See [Contributing](CONTRIBUTING.md) to build the provider, generate docs and run tests against a disposable server.

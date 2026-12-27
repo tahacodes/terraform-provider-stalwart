@@ -47,7 +47,7 @@ func encodeNested(ctx context.Context, nested map[string]schema.Attribute, value
 		out := make(map[string]any, len(typed.Attributes()))
 		for name, item := range typed.Attributes() {
 			attribute, declared := nested[name]
-			if declared && serverSet(attribute) {
+			if writeOnlyBookkeeping(name) || (declared && serverSet(attribute)) {
 				continue
 			}
 

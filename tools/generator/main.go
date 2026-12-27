@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"go/format"
+	"maps"
 	"os"
 	"sort"
 	"strings"
@@ -424,6 +425,14 @@ func (e *emitter) emitTarget(t resourceTarget) {
 		if t.ResourceName == "user" && name == "credentials" {
 			passwords := *node
 			passwords.TypeValues = []string{"Password"}
+			// Terraform forbids write-only children under a computed list.
+			passwords.OptionalOnly = true
+			// The data source shares the upstream nodes. Keep write-only inputs
+			// and the legacy secret's plan behavior specific to the resource.
+			passwords.Children = maps.Clone(node.Children)
+			passwords.Children["secret"] = &attrNode{Kind: "string", Sensitive: true, OptionalOnly: true, Description: "Login password stored in state. Prefer `secret_wo` for new configurations."}
+			passwords.Children["secretWo"] = &attrNode{Kind: "string", Sensitive: true, WriteOnly: true, Description: "Write-only login password. Supply an ephemeral value and set `secret_wo_version`. Conflicts with `secret`. Requires Terraform 1.11 or later."}
+			passwords.Children["secretWoVersion"] = &attrNode{Kind: "int", OptionalOnly: true, Description: "Change this version to apply the current `secret_wo` value to this password."}
 			passwords.Description = "Manages Password entries only. App passwords, API keys and passkeys are managed separately and preserved on update."
 			node = &passwords
 		}
@@ -489,6 +498,8 @@ func (e *emitter) render(node *attrNode, indent string) string {
 		if node.Immutable {
 			e.writeModifiers(&b, kind, "RequiresReplace()", inner)
 		}
+	case node.WriteOnly:
+		fmt.Fprintf(&b, "%sOptional: true,\n%sWriteOnly: true,\n", inner, inner)
 	case node.OptionalOnly:
 		fmt.Fprintf(&b, "%sOptional: true,\n", inner)
 	default:
