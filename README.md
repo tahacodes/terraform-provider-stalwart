@@ -11,14 +11,14 @@ Choose the provider that matches your Stalwart server.
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
 | 1.x | [v1.2.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.2.0/docs) | Active |
-| 0.16.x | [v0.2.5](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) | Legacy maintenance |
+| 0.16.x | [v0.3.0](https://registry.terraform.io/providers/tahacodes/stalwart/0.3.0/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
 
-Moving from provider 0.2.x to 1.x requires configuration changes. See the [field mappings and permission changes](CHANGELOG.md#v100). The [release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases) list the server versions tested with each provider.
+Moving from provider 0.x to 1.x requires configuration changes. See the [field mappings and permission changes](CHANGELOG.md#v100). The [release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases) list the server versions tested with each provider.
 
 ## Quick start
 
-This read-only example lists domain IDs on Stalwart 1.x. For Stalwart 0.16.x, change `version` to `"0.2.5"`.
+This read-only example lists domain IDs on Stalwart 1.x. For Stalwart 0.16.x, change `version` to `"0.3.0"`.
 
 ### 1. Create `main.tf`
 
@@ -83,8 +83,9 @@ Use one [`stalwart_memory_lookup_key`](examples/resources/stalwart_memory_lookup
 
 ## Stalwart 0.16.x notes
 
+- **Upgrading from v0.2.5** requires removing inline `AppPassword` and `ApiKey` entries from `stalwart_user.credentials` if present. See the [v0.3.0 migration guide](https://github.com/tahacodes/terraform-provider-stalwart/blob/v0.3.0/USAGE.md#upgrading-from-v025).
 - **HTTP redirects** require Stalwart 0.16.10 or later. Omit `redirect_root` on earlier releases.
-- **Account locales** use names such as `en_US` through 0.16.19 and `en-US` from 0.16.20 onward. Provider v0.2.5 accepts both formats. Keep the spelling returned by your server.
+- **Account locales** use names such as `en_US` through 0.16.19 and `en-US` from 0.16.20 onward. Provider v0.3.0 accepts both formats. Keep the spelling returned by your server.
 
 ## Development
 
