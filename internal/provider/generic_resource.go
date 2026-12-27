@@ -157,7 +157,7 @@ func (r *genericResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	if err := r.client.Update(ctx, r.descriptor.JMAPType, id, patch); err != nil {
+	if err := r.applyPatch(ctx, id, patch); err != nil {
 		resp.Diagnostics.AddError("Unable to update "+r.descriptor.Name, err.Error())
 		return
 	}
@@ -232,7 +232,7 @@ func (r *genericResource) createOrAdopt(ctx context.Context, plan, config types.
 		return "", err
 	}
 
-	if err := r.client.Update(ctx, r.descriptor.JMAPType, conflict.ID, patch); err != nil {
+	if err := r.applyPatch(ctx, conflict.ID, patch); err != nil {
 		return "", fmt.Errorf("adopting existing object %q: %w", conflict.ID, err)
 	}
 
@@ -250,6 +250,21 @@ func (r *genericResource) updatePayload(ctx context.Context, plan, prior, config
 	patch, err := r.payload(ctx, plan, prior, config, true)
 	if err != nil {
 		return nil, err
+	}
+
+	if r.descriptor.Name == "user" {
+		if !isSet(config.Attributes()["credentials"]) {
+			delete(patch, "credentials")
+		}
+		planned := plan.Attributes()
+		for name, value := range prior.Attributes() {
+			if value.Equal(planned[name]) {
+				delete(patch, rootFieldName(name))
+			}
+		}
+		if desired, ok := patch["credentials"].(map[string]any); ok {
+			omitUnchangedPasswordFields(desired, prior.Attributes()["credentials"])
+		}
 	}
 
 	for _, field := range r.descriptor.Immutable {
@@ -322,6 +337,17 @@ func (r *genericResource) read(ctx context.Context, id string, reference types.O
 		return types.ObjectNull(attrTypes), err
 	}
 
+	if r.descriptor.Name == "user" {
+		passwords, _, err := passwordEntries(remote["credentials"])
+		if err != nil {
+			return types.ObjectNull(attrTypes), err
+		}
+		remote["credentials"] = passwords
+		if old, ok := reference.Attributes()["credentials"].(types.List); ok && isSet(old) && len(old.Elements()) == 0 && len(passwords) == 0 {
+			remote["credentials"] = []any{}
+		}
+	}
+
 	object, err := remoteToObject(ctx, attrTypes, remote, id)
 	if err != nil {
 		return types.ObjectNull(attrTypes), err
@@ -333,7 +359,11 @@ func (r *genericResource) read(ctx context.Context, id string, reference types.O
 			elements[name] = referenceOrNull(reference, name, attrTypes[name])
 			continue
 		}
-		elements[name] = preserveMasked(reference.Attributes()[name], value)
+		old := reference.Attributes()[name]
+		if r.descriptor.Name == "user" && name == "credentials" {
+			old = passwordReference(old)
+		}
+		elements[name] = preserveMasked(old, value)
 	}
 
 	merged, diags := types.ObjectValue(attrTypes, elements)

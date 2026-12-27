@@ -36797,7 +36797,7 @@ var generatedResources = []resourceDescriptor{
 					PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 				},
 				"credentials": schema.ListNestedAttribute{
-					MarkdownDescription: "List of credential objects representing authentication methods for the account",
+					MarkdownDescription: "Manages Password entries only. App passwords, API keys and passkeys are managed separately and preserved on update.",
 					Optional:            true,
 					Computed:            true,
 					PlanModifiers:       []planmodifier.List{listplanmodifier.UseStateForUnknown()},
@@ -36806,7 +36806,7 @@ var generatedResources = []resourceDescriptor{
 							"type": schema.StringAttribute{
 								MarkdownDescription: "Variant discriminator.",
 								Required:            true,
-								Validators:          []validator.String{stringvalidator.OneOf("Password", "AppPassword", "ApiKey", "Passkey")},
+								Validators:          []validator.String{stringvalidator.OneOf("Password")},
 							},
 							"algorithm": schema.StringAttribute{
 								MarkdownDescription: "Signature algorithm of the credential public key",

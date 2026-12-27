@@ -31,7 +31,7 @@ resource "stalwart_user" "alice" {
 ### Optional
 
 - `aliases` (Attributes List) List of email aliases for the account (see [below for nested schema](#nestedatt--aliases))
-- `credentials` (Attributes List) List of credential objects representing authentication methods for the account (see [below for nested schema](#nestedatt--credentials))
+- `credentials` (Attributes List) Manages Password entries only. App passwords, API keys and passkeys are managed separately and preserved on update. (see [below for nested schema](#nestedatt--credentials))
 - `description` (String) Description of the account
 - `encryption_at_rest` (Attributes) Encryption-at-rest settings for the account (see [below for nested schema](#nestedatt--encryption_at_rest))
 - `external_id` (String) Identifier assigned by an external provisioning client such as a SCIM identity provider Requires an Enterprise license.

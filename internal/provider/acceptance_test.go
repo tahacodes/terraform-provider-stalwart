@@ -501,3 +501,85 @@ func createAccountOutsideTerraform(t *testing.T, domainID string) (string, error
 
 	return id, nil
 }
+
+func TestAccUserPreservesAppPasswords(t *testing.T) {
+	config := func(description, secret string) string {
+		return fmt.Sprintf(`
+resource "stalwart_domain" "test" {
+  name = "acctest-credentials.com"
+  dkim_management = { type = "Manual" }
+}
+resource "stalwart_user" "plain" {
+  name = "plain"
+  domain_id = stalwart_domain.test.id
+  description = %q
+}
+resource "stalwart_user" "managed" {
+  name = "managed"
+  domain_id = stalwart_domain.test.id
+  description = %q
+  credentials = [{ type = "Password", secret = %q }]
+}
+`, description, description, secret)
+	}
+	var c *client.Client
+	ids := map[string]string{}
+	seed := func(s *terraform.State) error {
+		var err error
+		c, err = client.New(t.Context(), client.Config{Endpoint: os.Getenv("STALWART_URL"), Username: os.Getenv("STALWART_USER"), Password: os.Getenv("STALWART_PASSWORD")})
+		if err != nil {
+			return err
+		}
+		for _, name := range []string{"plain", "managed"} {
+			id := s.RootModule().Resources["stalwart_user."+name].Primary.ID
+			responses, err := c.Call(t.Context(), []client.MethodCall{{Name: "x:AppPassword/set", CallID: "c", Args: map[string]any{"accountId": id, "create": map[string]any{"app": map[string]any{"description": "external"}}}}})
+			if err != nil {
+				return err
+			}
+			if len(responses) != 1 {
+				return fmt.Errorf("unexpected response count")
+			}
+			created, _ := responses[0].Args["created"].(map[string]any)
+			app, _ := created["app"].(map[string]any)
+			appID, _ := app["id"].(string)
+			if appID == "" {
+				return fmt.Errorf("failed to create app password for %s", name)
+			}
+			ids[id] = appID
+		}
+		return nil
+	}
+	check := func(s *terraform.State) error {
+		for id, appID := range ids {
+			objects, err := c.Get(t.Context(), "x:Account", []string{id})
+			if err != nil {
+				return err
+			}
+			if len(objects) != 1 {
+				return fmt.Errorf("missing account %s", id)
+			}
+			entries, _ := objects[0]["credentials"].(map[string]any)
+			found := false
+			for _, item := range entries {
+				entry, _ := item.(map[string]any)
+				if entry["@type"] == "AppPassword" && entry["credentialId"] == appID {
+					found = true
+				}
+			}
+			if !found {
+				return fmt.Errorf("app password %s removed from %s", appID, id)
+			}
+		}
+		return resource.TestCheckResourceAttr("stalwart_user.managed", "credentials.#", "1")(s)
+	}
+	const original = "First-Example-5423-Zebra"
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: config("before", original), Check: seed},
+			{Config: config("after", original), Check: check},
+			{Config: config("after", "Second-Example-7421-Zebra"), Check: check},
+		},
+	})
+}

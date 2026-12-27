@@ -421,6 +421,12 @@ func (e *emitter) emitTarget(t resourceTarget) {
 	for _, name := range sortedKeys(t.Attributes) {
 		node := t.Attributes[name]
 		node.Required = t.Required[name]
+		if t.ResourceName == "user" && name == "credentials" {
+			passwords := *node
+			passwords.TypeValues = []string{"Password"}
+			passwords.Description = "Manages Password entries only. App passwords, API keys and passkeys are managed separately and preserved on update."
+			node = &passwords
+		}
 		fmt.Fprintf(&e.body, "\t\t\t\t%q: %s,\n", rootTerraformName(name), e.render(node, "\t\t\t\t"))
 		if writeOnlyCandidate(node) {
 			e.emitWriteOnlyPair(rootTerraformName(name))
