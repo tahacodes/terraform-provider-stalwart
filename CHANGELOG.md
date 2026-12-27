@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## v1.2.0
 
 - Added [optional OpenPGP delivery](USAGE.md#app-passwords) for `stalwart_app_password` ([#17](https://github.com/tahacodes/terraform-provider-stalwart/issues/17)). Set `pgp_key` to receive `encrypted_secret` and keep the new plaintext password out of state. Changing the key replaces the credential.
 - Added [write-only login passwords](USAGE.md#login-passwords) to `stalwart_user` for Terraform 1.11 and later ([#18](https://github.com/tahacodes/terraform-provider-stalwart/issues/18)). Use an ephemeral input for `secret_wo` and increment `secret_wo_version` when rotating. Existing `secret` configurations remain supported.
+
+Stalwart allows one login password per account and multiple app passwords. Use a separate `stalwart_app_password` resource for each application. See [password migration](USAGE.md#user-passwords-and-app-passwords) before switching from plaintext storage. Older plans and state snapshots can retain previous passwords.
+
+This release uses the Stalwart v1.3.2 management schema. We tested the password lifecycle on Stalwart v1.0.0, v1.0.3, v1.1.1, v1.2.4 and v1.3.2 with Terraform 1.11.4 and 1.17.3. Upgrading from provider v1.1.0 with the existing password configuration produced an empty plan on Terraform 1.9.8.
 
 ## v1.1.0
 

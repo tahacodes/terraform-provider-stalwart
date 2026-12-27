@@ -433,7 +433,7 @@ func (e *emitter) emitTarget(t resourceTarget) {
 			passwords.Children["secret"] = &attrNode{Kind: "string", Sensitive: true, OptionalOnly: true, Description: "Login password stored in state. Prefer `secret_wo` for new configurations."}
 			passwords.Children["secretWo"] = &attrNode{Kind: "string", Sensitive: true, WriteOnly: true, Description: "Write-only login password. Supply an ephemeral value and set `secret_wo_version`. Conflicts with `secret`. Requires Terraform 1.11 or later."}
 			passwords.Children["secretWoVersion"] = &attrNode{Kind: "int", OptionalOnly: true, Description: "Change this version to apply the current `secret_wo` value to this password."}
-			passwords.Description = "Manages Password entries only. App passwords, API keys and passkeys are managed separately and preserved on update."
+			passwords.Description = "Stalwart allows one login password per account. Set at most one `Password` entry, omit this list to leave the login password unmanaged, or set it to `[]` to remove the login password. App passwords, API keys and passkeys are preserved. Use a separate `stalwart_app_password` resource for each application."
 			node = &passwords
 		}
 		fmt.Fprintf(&e.body, "\t\t\t\t%q: %s,\n", rootTerraformName(name), e.render(node, "\t\t\t\t"))

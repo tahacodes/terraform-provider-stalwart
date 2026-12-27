@@ -33,7 +33,7 @@ func newAppPasswordResource() resource.Resource {
 
 func appPasswordSchema() schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "Manages an app password for one user. Stalwart generates the secret once. Set `pgp_key` to store only the encrypted password in state. Without a key, Terraform stores the plaintext password as sensitive data. Change `rotation_version` to replace the password. Import with `ACCOUNT_ID/CREDENTIAL_ID`. Both secret outputs are null after import until the credential is replaced.",
+		MarkdownDescription: "Manages one app password. A user can have multiple app passwords alongside a single login password. Create one resource per application or device. Stalwart generates the secret once. Set `pgp_key` to store only the encrypted password in state. Without a key, Terraform stores the plaintext password as sensitive data. Change `rotation_version` to replace the password. Import with `ACCOUNT_ID/CREDENTIAL_ID`. Both secret outputs are null after import until the credential is replaced.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{Computed: true, MarkdownDescription: "Composite identifier in the form `account_id/credential_id`."},
 			"account_id": schema.StringAttribute{

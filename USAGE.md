@@ -27,11 +27,15 @@ terraform plan
 
 ### Login passwords
 
-On Terraform 1.11 or later, use [an ephemeral variable and a write-only password](examples/resources/stalwart_user/resource.tf). Supply the value to both plan and apply, including when applying a saved plan. Set `secret_wo` and `secret_wo_version` together on each `Password` entry. Terraform retains the version and discards the password. To rotate one password, supply the new value and increment its version. Changing only the input value does not trigger rotation.
+Stalwart allows **one login password per account**. Use at most one `Password` entry in `stalwart_user.credentials`. For additional devices or applications, create separate [app passwords](#app-passwords) so you can revoke each one independently.
+
+On Terraform 1.11 or later, use [an ephemeral variable and a write-only password](examples/resources/stalwart_user/resource.tf). Set `secret_wo` and `secret_wo_version` together. Supply the password at both plan and apply, including when applying a saved plan. Terraform retains only the version. To rotate the password, supply the new value and increment the version. Changing only the input value leaves the current password in place.
 
 The legacy `secret` argument stores the configured login password in state. To migrate, replace `secret` with `secret_wo`, use a fresh password from an ephemeral variable and set `secret_wo_version = 1`. Apply once to rotate the password and remove the old value from current state. Earlier state snapshots, backups and plans can still contain the old password.
 
-Omit `credentials` to leave login passwords unmanaged. Setting it to `[]` removes login passwords. Import cannot recover passwords or version counters. The first apply with a write-only password after import sets the supplied password. Stalwart masks stored passwords, so Terraform cannot detect an external password change. App passwords, API keys and passkeys are separate from this list.
+Omit `credentials` to leave the login password unmanaged. Set `credentials = []` to remove it. Both choices preserve app passwords, API keys and passkeys.
+
+Import leaves `credentials` unset. The first apply with a write-only password after import sets the supplied password. Stalwart masks stored passwords, so Terraform cannot detect an external password change.
 
 ### App passwords
 

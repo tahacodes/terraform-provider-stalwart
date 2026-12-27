@@ -36797,7 +36797,7 @@ var generatedResources = []resourceDescriptor{
 					PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 				},
 				"credentials": schema.ListNestedAttribute{
-					MarkdownDescription: "Manages Password entries only. App passwords, API keys and passkeys are managed separately and preserved on update.",
+					MarkdownDescription: "Stalwart allows one login password per account. Set at most one `Password` entry, omit this list to leave the login password unmanaged, or set it to `[]` to remove the login password. App passwords, API keys and passkeys are preserved. Use a separate `stalwart_app_password` resource for each application.",
 					Optional:            true,
 					NestedObject: schema.NestedAttributeObject{
 						Attributes: map[string]schema.Attribute{

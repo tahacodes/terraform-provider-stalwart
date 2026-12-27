@@ -2,7 +2,7 @@
 
 Manage [Stalwart](https://stalw.art) domains, mailboxes, DNS, spam filters and server settings with Terraform. The provider reads the current configuration through Stalwart’s JMAP management API, so `terraform plan` shows changes made outside Terraform.
 
-[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/1.1.0/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.1.0)
+[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/1.2.0/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.2.0)
 
 ## Compatibility
 
@@ -10,7 +10,7 @@ Choose the provider that matches your Stalwart server.
 
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
-| 1.x | [v1.1.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.1.0/docs) | Active |
+| 1.x | [v1.2.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.2.0/docs) | Active |
 | 0.16.x | [v0.2.5](https://registry.terraform.io/providers/tahacodes/stalwart/0.2.5/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
 
@@ -29,7 +29,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "1.1.0"
+      version = "1.2.0"
     }
   }
 }
@@ -71,6 +71,12 @@ Review `terraform plan` before applying. If a domain or user already exists, the
 
 See [Managing Stalwart](USAGE.md) for imports, automatic reloads and secrets. Browse all 231 [resources](docs/resources/) and 320 [data sources](docs/data-sources/).
 
+### Login and app passwords
+
+A Stalwart account can have **one login password** and multiple app passwords. On Terraform 1.11 or later, use an [ephemeral variable with `secret_wo`](examples/resources/stalwart_user/resource.tf) to keep the login password out of plans and state. Increment `secret_wo_version` to change it.
+
+Create a separate [app password](examples/resources/stalwart_app_password/resource.tf) for each application or device. Set `pgp_key` to encrypt the generated password before Terraform saves it. See [password rotation and migration](USAGE.md#user-passwords-and-app-passwords) for existing credentials.
+
 ### Spam filter lists
 
 Use one [`stalwart_memory_lookup_key`](examples/resources/stalwart_memory_lookup_key/resource.tf) per entry. The namespace selects `spam-traps`, `trusted-domains` or `blocked-domains`. A spam trap needs an existing deliverable address.
@@ -79,10 +85,6 @@ Use one [`stalwart_memory_lookup_key`](examples/resources/stalwart_memory_lookup
 
 - **HTTP redirects** require Stalwart 0.16.10 or later. Omit `redirect_root` on earlier releases.
 - **Account locales** use names such as `en_US` through 0.16.19 and `en-US` from 0.16.20 onward. Provider v0.2.5 accepts both formats. Keep the spelling returned by your server.
-
-## Unreleased password features
-
-The [user example](examples/resources/stalwart_user/resource.tf) on this branch uses Terraform 1.11 or later for write-only login passwords. The [app password example](examples/resources/stalwart_app_password/resource.tf) encrypts the generated password with the recipient’s OpenPGP public key. See the [migration guide](USAGE.md#user-passwords-and-app-passwords) before switching from `secret`. For v1.1.0, use the [examples from that release](https://github.com/tahacodes/terraform-provider-stalwart/tree/v1.1.0/examples).
 
 ## Development
 
