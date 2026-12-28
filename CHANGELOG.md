@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## v1.3.0
 
 - Updated the management schema to Stalwart v1.4.0. Existing configurations need no migration. The new fields cover calendar publishing, Web Key Directory publishing and TLS key exchange groups.
 - Added the `stalwart_calendar_link` resource and the `stalwart_calendar_link` and `stalwart_calendar_links` data sources. Authenticate as the calendar owner. Protect Terraform state because the subscription URL and secret grant access to the calendar.
+
+Acceptance tests passed on Stalwart v1.0.0, v1.0.3, v1.1.1, v1.2.4 and v1.4.0. The new features require Stalwart v1.4.0 or later.
 
 ## v1.2.0
 

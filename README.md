@@ -2,7 +2,7 @@
 
 Manage [Stalwart](https://stalw.art) domains, mailboxes, DNS, spam filters and server settings with Terraform. The provider reads the current configuration through Stalwart’s JMAP management API, so `terraform plan` shows changes made outside Terraform.
 
-[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/1.2.0/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.2.0)
+[Provider reference](https://registry.terraform.io/providers/tahacodes/stalwart/1.3.0/docs) · [Examples](examples/) · [Release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases/tag/v1.3.0)
 
 ## Compatibility
 
@@ -10,9 +10,13 @@ Choose the provider that matches your Stalwart server.
 
 | Stalwart server | Provider on the Terraform Registry | Support |
 | --- | --- | --- |
-| 1.x | [v1.2.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.2.0/docs) | Active |
+| 1.x | [v1.3.0](https://registry.terraform.io/providers/tahacodes/stalwart/1.3.0/docs) | Active |
 | 0.16.x | [v0.3.0](https://registry.terraform.io/providers/tahacodes/stalwart/0.3.0/docs) | Legacy maintenance |
 | 0.15.x and earlier | — | Unsupported |
+
+Provider v1.3.0 adds calendar subscription links, OpenPGP Web Key Directory publishing and TLS key exchange group settings for Stalwart v1.4.0 or later. Existing configurations need no migration from provider v1.2.0.
+
+To manage a [calendar link](https://registry.terraform.io/providers/tahacodes/stalwart/1.3.0/docs/resources/calendar_link), authenticate as the calendar owner. Anyone with the subscription URL can read the published calendar. Terraform marks the URL and secret as sensitive and stores both in state. Restrict access to state and its backups.
 
 Moving from provider 0.x to 1.x requires configuration changes. See the [field mappings and permission changes](CHANGELOG.md#v100). The [release notes](https://github.com/tahacodes/terraform-provider-stalwart/releases) list the server versions tested with each provider.
 
@@ -29,7 +33,7 @@ terraform {
   required_providers {
     stalwart = {
       source  = "tahacodes/stalwart"
-      version = "1.2.0"
+      version = "1.3.0"
     }
   }
 }
