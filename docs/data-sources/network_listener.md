@@ -37,6 +37,7 @@ Defines a network listener for accepting incoming connections.
 - `socket_ttl` (Number) Time-to-live (TTL) value for the socket, which determines how many hops a packet can make before it is discarded
 - `tls_client_auth` (Attributes) Whether clients must present a TLS certificate issued by a trusted certificate authority before the connection is accepted (see [below for nested schema](#nestedatt--tls_client_auth))
 - `tls_disable_cipher_suites` (Set of String) Which cipher suites to disable
+- `tls_disable_groups` (Set of String) Which key exchange groups to disable
 - `tls_disable_protocols` (Set of String) Which TLS protocols to disable
 - `tls_ignore_client_order` (Boolean) Whether to ignore the client's cipher order
 - `tls_timeout` (Number) TLS handshake timeout

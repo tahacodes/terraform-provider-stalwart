@@ -23,6 +23,7 @@ Defines a public key for email encryption (OpenPGP or S/MIME).
 
 - `authenticated_encryption` (Boolean) All mail clients holding the private key can read AES-GCM with RSA-OAEP. Applies to S/MIME RSA and elliptic-curve keys. Apple Mail and Thunderbird ESR cannot read it.
 - `description` (String) Description of the public key
+- `publish` (Boolean) Whether anyone may download this OpenPGP key from the Web Key Directory of the domain. Only the addresses of this account are published, and only when the domain has its directory enabled
 - `strict_key_wrap_encoding` (Boolean) Use the RFC 5753 key wrap encoding for elliptic-curve S/MIME certificates; required by gpgsm and KMail, may not be readable by Microsoft Outlook
 
 ### Read-Only

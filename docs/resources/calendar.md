@@ -24,6 +24,7 @@ Configures calendar settings including iCalendar limits and default names. This 
 - `max_attendees` (Number) Specifies the maximum number of attendees that can be included in a single iCalendar instance
 - `max_availability_duration` (Number) Maximum time span that can be requested when querying the availability (free/busy) of a principal
 - `max_booking_pages` (Number) The default maximum number of booking pages an account can create
+- `max_calendar_links` (Number) The default maximum number of calendar links an account can create
 - `max_calendars` (Number) The default maximum number of calendars a user can create
 - `max_calendars_per_event` (Number) Maximum number of calendars a single calendar event can belong to
 - `max_event_notifications` (Number) The default maximum number of notifications a user can create for calendar events
@@ -33,6 +34,9 @@ Configures calendar settings including iCalendar limits and default names. This 
 - `max_participant_identities` (Number) The default maximum number of participant identities a user can create
 - `max_polls` (Number) The default maximum number of polls an account can own
 - `max_recurrence_expansions` (Number) Specifies the maximum number of instances that can be generated from a recurring iCalendar event
+- `publish_enable` (Boolean) Lets accounts publish calendars as read-only links that anyone holding the link can subscribe to. When off, every existing link stops working; turning it on again restores them.
+- `publish_history` (Number) How far back calendar links go: events that ended earlier are left out. When empty, links contain every past event.
+- `publish_rate_limit` (Attributes) Maximum rate at which the contents of one calendar link can be downloaded. Checks that find nothing new do not count. (see [below for nested schema](#nestedatt--publish_rate_limit))
 - `share_free_busy` (Boolean) Lets every account see the free/busy time of the other accounts in its tenant, or of every account on the server when tenants are not used, without a share; event details still require a share
 
 ### Read-Only
@@ -41,6 +45,15 @@ Configures calendar settings including iCalendar limits and default names. This 
 
 <a id="nestedatt--availability_rate_limit"></a>
 ### Nested Schema for `availability_rate_limit`
+
+Optional:
+
+- `count` (Number) Count
+- `period` (Number) Period
+
+
+<a id="nestedatt--publish_rate_limit"></a>
+### Nested Schema for `publish_rate_limit`
 
 Optional:
 

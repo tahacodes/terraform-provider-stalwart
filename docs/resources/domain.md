@@ -52,6 +52,7 @@ resource "stalwart_domain" "example" {
 - `public_hostname` (String) Host name that serves this domain's public pages, such as booking and poll pages, for example pages.example.com. Links on it omit the domain.
 - `report_address_uri` (String) Email address to receive DMARC, TLS-RPT and CAA reports for this domain, or null to not receive reports
 - `sub_addressing` (Attributes) Whether sub-addressing (plus addressing) is enabled for the domain (see [below for nested schema](#nestedatt--sub_addressing))
+- `web_key_directory` (Boolean) Whether to serve the published OpenPGP keys of this domain's accounts through a Web Key Directory. Requires an openpgpkey subdomain that points to this server and is covered by its TLS certificate
 
 ### Read-Only
 
