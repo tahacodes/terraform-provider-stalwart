@@ -6842,7 +6842,7 @@ var generatedDataSources = []dataSourceDescriptor{
 		Name:     "calendar_link",
 		JMAPType: "x:CalendarLink",
 		Schema: schema.Schema{
-			MarkdownDescription: "Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS).",
+			MarkdownDescription: "Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS). Use Stalwart v1.4.0 or later and authenticate as the calendar owner. The recovery administrator cannot own links. Terraform stores the sensitive subscription URL and secret in state.",
 			Attributes: map[string]schema.Attribute{
 				"id": schema.StringAttribute{
 					MarkdownDescription: "Identifier of the object.",
@@ -6880,17 +6880,15 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "When the link was last opened, accurate to about one hour",
 					Computed:            true,
 				},
-				"regenerate": schema.BoolAttribute{
-					MarkdownDescription: "Set to true to replace the address of the link. The previous address stops working at once. Never returned.",
-					Computed:            true,
-				},
 				"secret": schema.StringAttribute{
 					MarkdownDescription: "Random part of the address of the link",
 					Computed:            true,
+					Sensitive:           true,
 				},
 				"url": schema.StringAttribute{
 					MarkdownDescription: "Address to give to subscribers. Anyone who has it can read the calendar.",
 					Computed:            true,
+					Sensitive:           true,
 				},
 			},
 		},

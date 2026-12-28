@@ -3,12 +3,12 @@
 page_title: "stalwart_calendar_link Data Source - stalwart"
 subcategory: ""
 description: |-
-  Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS).
+  Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS). Use Stalwart v1.4.0 or later and authenticate as the calendar owner. The recovery administrator cannot own links. Terraform stores the sensitive subscription URL and secret in state.
 ---
 
 # stalwart_calendar_link (Data Source)
 
-Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS).
+Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS). Use Stalwart v1.4.0 or later and authenticate as the calendar owner. The recovery administrator cannot own links. Terraform stores the sensitive subscription URL and secret in state.
 
 
 
@@ -29,6 +29,5 @@ Read-only link to a calendar for people without an account. Calendar application
 - `expires_at` (String) When the link stops working
 - `label` (String) Private note that tells the links of a calendar apart, such as who received it. Never shown to people who open the link.
 - `last_used_at` (String) When the link was last opened, accurate to about one hour
-- `regenerate` (Boolean) Set to true to replace the address of the link. The previous address stops working at once. Never returned.
-- `secret` (String) Random part of the address of the link
-- `url` (String) Address to give to subscribers. Anyone who has it can read the calendar.
+- `secret` (String, Sensitive) Random part of the address of the link
+- `url` (String, Sensitive) Address to give to subscribers. Anyone who has it can read the calendar.

@@ -147,3 +147,23 @@ func TestResolveMapWithoutValueClassIsStrings(t *testing.T) {
 		t.Fatalf("expected map of strings, got %+v", node)
 	}
 }
+
+func TestCalendarLinkTarget(t *testing.T) {
+	target := newTarget("calendar_link", "x:CalendarLink", "", false, objectEntry{}, map[string]*attrNode{
+		"calendarId": {Kind: "string", Immutable: true},
+		"regenerate": {Kind: "bool"},
+		"secret":     {Kind: "string", ServerSet: true},
+		"url":        {Kind: "string", ServerSet: true},
+	}, nil)
+	if !target.Required["calendarId"] {
+		t.Error("creating a calendar link requires a calendar ID")
+	}
+	if _, ok := target.Attributes["regenerate"]; ok {
+		t.Error("regenerate cannot be read back as state")
+	}
+	for _, field := range []string{"secret", "url"} {
+		if node := target.Attributes[field]; node == nil || !node.Sensitive {
+			t.Errorf("%s must be sensitive", field)
+		}
+	}
+}

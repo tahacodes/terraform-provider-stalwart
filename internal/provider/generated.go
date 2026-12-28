@@ -8894,7 +8894,7 @@ var generatedResources = []resourceDescriptor{
 		ReloadAction: "ReloadSettings",
 		Immutable:    []string{"calendarId"},
 		Schema: schema.Schema{
-			MarkdownDescription: "Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS).",
+			MarkdownDescription: "Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS). Use Stalwart v1.4.0 or later and authenticate as the calendar owner. The recovery administrator cannot own links. Terraform stores the sensitive subscription URL and secret in state.",
 			Attributes: map[string]schema.Attribute{
 				"id": schema.StringAttribute{
 					MarkdownDescription: "Server-assigned identifier.",
@@ -8908,9 +8908,8 @@ var generatedResources = []resourceDescriptor{
 				},
 				"calendar_id": schema.StringAttribute{
 					MarkdownDescription: "Calendar the link publishes",
-					Optional:            true,
-					Computed:            true,
-					PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown(), stringplanmodifier.RequiresReplace()},
+					Required:            true,
+					PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
 				},
 				"created_at": schema.StringAttribute{
 					MarkdownDescription: "When the link was created",
@@ -8947,21 +8946,17 @@ var generatedResources = []resourceDescriptor{
 					Computed:            true,
 					PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 				},
-				"regenerate": schema.BoolAttribute{
-					MarkdownDescription: "Set to true to replace the address of the link. The previous address stops working at once. Never returned.",
-					Optional:            true,
-					Computed:            true,
-					PlanModifiers:       []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
-				},
 				"secret": schema.StringAttribute{
 					MarkdownDescription: "Random part of the address of the link",
 					Computed:            true,
 					PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+					Sensitive:           true,
 				},
 				"url": schema.StringAttribute{
 					MarkdownDescription: "Address to give to subscribers. Anyone who has it can read the calendar.",
 					Computed:            true,
 					PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+					Sensitive:           true,
 				},
 			},
 		},
