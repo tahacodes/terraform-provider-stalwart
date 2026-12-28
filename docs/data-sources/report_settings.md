@@ -23,7 +23,7 @@ Configures inbound report analysis and outbound report settings. This singleton 
 - `max_inbound_report_entries` (Number) Maximum number of entries in an inbound report: records, extensions and results in a DMARC report, or policies, failure details, policy strings and MX hosts in a TLS report. Reports with more entries are rejected
 - `max_inbound_report_size` (Number) Maximum size of inbound reports to be intercepted and analyzed, in bytes. Reports larger than this size will be ignored
 - `outbound_report_domain` (String) Domain name used by default in the sender address and organization name of DSNs and outbound reports, available in expressions as `system('report_domain')`. If left empty, the default domain is used.
-- `outbound_report_submitter` (Attributes) Report submitter address or leave empty to use the default hostname (see [below for nested schema](#nestedatt--outbound_report_submitter))
+- `outbound_report_submitter` (Attributes) Domain name that identifies this server as the submitter of DMARC and TLS aggregate reports. When a TLS report has no contact address, `postmaster` at this domain is used (see [below for nested schema](#nestedatt--outbound_report_submitter))
 
 <a id="nestedatt--outbound_report_submitter"></a>
 ### Nested Schema for `outbound_report_submitter`

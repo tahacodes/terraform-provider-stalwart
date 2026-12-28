@@ -68,6 +68,7 @@ var requiredOverrides = map[string][]string{
 	"application":                         {"description", "resourceUrl", "urlPrefix"},
 	"blocked_ip":                          {"address"},
 	"blocked_sender":                      {"address"},
+	"calendar_link":                       {"calendarId"},
 	"certificate":                         {"certificate", "privateKey"},
 	"directory_ldap":                      {"baseDn", "description"},
 	"directory_oidc":                      {"description", "issuerUrl"},
@@ -295,6 +296,18 @@ func buildTargets(r *resolver) []resourceTarget {
 }
 
 func newTarget(name, jmapType, variantName string, singleton bool, object objectEntry, attributes map[string]*attrNode, typeValues []string) resourceTarget {
+	if jmapType == "x:CalendarLink" {
+		object.Description += " Use Stalwart v1.4.0 or later and authenticate as the calendar owner. The recovery administrator cannot own links. Terraform stores the sensitive subscription URL and secret in state."
+		// Regeneration is a one-shot action that the server never returns.
+		delete(attributes, "regenerate")
+		// The schema labels these as ordinary strings, but either grants access.
+		for _, field := range []string{"secret", "url"} {
+			if node := attributes[field]; node != nil {
+				node.Sensitive = true
+			}
+		}
+	}
+
 	required := map[string]bool{}
 	for _, field := range requiredOverrides[name] {
 		node, ok := attributes[field]

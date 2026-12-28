@@ -17,7 +17,7 @@ Configures TLS aggregate report generation. This singleton object always exists:
 
 ### Optional
 
-- `contact_info` (Attributes) Contact information to be included in the report (see [below for nested schema](#nestedatt--contact_info))
+- `contact_info` (Attributes) Contact email address included in the report, on the same domain as the report submitter. When it is not set, `postmaster` at the report submitter is used (see [below for nested schema](#nestedatt--contact_info))
 - `dkim_sign_domain` (Attributes) Which domain's DKIM signatures to use when signing the TLS aggregate report (see [below for nested schema](#nestedatt--dkim_sign_domain))
 - `from_address` (Attributes) Email address that will be used in the From header of the TLS aggregate report email (see [below for nested schema](#nestedatt--from_address))
 - `from_name` (Attributes) Name that will be used in the From header of the TLS aggregate report email (see [below for nested schema](#nestedatt--from_name))

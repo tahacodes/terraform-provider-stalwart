@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Updated the management schema to Stalwart v1.4.0. Existing configurations need no migration. The new fields cover calendar publishing, Web Key Directory publishing and TLS key exchange groups.
+- Added the `stalwart_calendar_link` resource and the `stalwart_calendar_link` and `stalwart_calendar_links` data sources. Authenticate as the calendar owner. Protect Terraform state because the subscription URL and secret grant access to the calendar.
+
 ## v1.2.0
 
 - Added [optional OpenPGP delivery](USAGE.md#app-passwords) for `stalwart_app_password` ([#17](https://github.com/tahacodes/terraform-provider-stalwart/issues/17)). Set `pgp_key` to receive `encrypted_secret` and keep the new plaintext password out of state. Changing the key replaces the credential.

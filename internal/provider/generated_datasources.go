@@ -6735,6 +6735,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "The default maximum number of booking pages an account can create",
 					Computed:            true,
 				},
+				"max_calendar_links": schema.Int64Attribute{
+					MarkdownDescription: "The default maximum number of calendar links an account can create",
+					Computed:            true,
+				},
 				"max_calendars": schema.Int64Attribute{
 					MarkdownDescription: "The default maximum number of calendars a user can create",
 					Computed:            true,
@@ -6770,6 +6774,28 @@ var generatedDataSources = []dataSourceDescriptor{
 				"max_recurrence_expansions": schema.Int64Attribute{
 					MarkdownDescription: "Specifies the maximum number of instances that can be generated from a recurring iCalendar event",
 					Computed:            true,
+				},
+				"publish_enable": schema.BoolAttribute{
+					MarkdownDescription: "Lets accounts publish calendars as read-only links that anyone holding the link can subscribe to. When off, every existing link stops working; turning it on again restores them.",
+					Computed:            true,
+				},
+				"publish_history": schema.Int64Attribute{
+					MarkdownDescription: "How far back calendar links go: events that ended earlier are left out. When empty, links contain every past event.",
+					Computed:            true,
+				},
+				"publish_rate_limit": schema.SingleNestedAttribute{
+					MarkdownDescription: "Maximum rate at which the contents of one calendar link can be downloaded. Checks that find nothing new do not count.",
+					Computed:            true,
+					Attributes: map[string]schema.Attribute{
+						"count": schema.Int64Attribute{
+							MarkdownDescription: "Count",
+							Computed:            true,
+						},
+						"period": schema.Int64Attribute{
+							MarkdownDescription: "Period",
+							Computed:            true,
+						},
+					},
 				},
 				"share_free_busy": schema.BoolAttribute{
 					MarkdownDescription: "Lets every account see the free/busy time of the other accounts in its tenant, or of every account on the server when tenants are not used, without a share; event details still require a share",
@@ -6808,6 +6834,76 @@ var generatedDataSources = []dataSourceDescriptor{
 				"min_trigger_interval": schema.Int64Attribute{
 					MarkdownDescription: "Specifies the minimum interval for calendar alarms, ensuring that alarms are not triggered too frequently",
 					Computed:            true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "calendar_link",
+		JMAPType: "x:CalendarLink",
+		Schema: schema.Schema{
+			MarkdownDescription: "Read-only link to a calendar for people without an account. Calendar applications subscribe to it as an internet calendar (ICS). Use Stalwart v1.4.0 or later and authenticate as the calendar owner. The recovery administrator cannot own links. Terraform stores the sensitive subscription URL and secret in state.",
+			Attributes: map[string]schema.Attribute{
+				"id": schema.StringAttribute{
+					MarkdownDescription: "Identifier of the object.",
+					Required:            true,
+				},
+				"account_id": schema.StringAttribute{
+					MarkdownDescription: "User or group account that owns the calendar",
+					Computed:            true,
+				},
+				"calendar_id": schema.StringAttribute{
+					MarkdownDescription: "Calendar the link publishes",
+					Computed:            true,
+				},
+				"created_at": schema.StringAttribute{
+					MarkdownDescription: "When the link was created",
+					Computed:            true,
+				},
+				"detail": schema.StringAttribute{
+					MarkdownDescription: "What people who open the link can see. Guests are never shown. Private events and all bookings except group sessions show only their time, and secret events are left out.",
+					Computed:            true,
+				},
+				"enable": schema.BoolAttribute{
+					MarkdownDescription: "Whether the link works. A disabled link answers as not found and can be turned on again.",
+					Computed:            true,
+				},
+				"expires_at": schema.StringAttribute{
+					MarkdownDescription: "When the link stops working",
+					Computed:            true,
+				},
+				"label": schema.StringAttribute{
+					MarkdownDescription: "Private note that tells the links of a calendar apart, such as who received it. Never shown to people who open the link.",
+					Computed:            true,
+				},
+				"last_used_at": schema.StringAttribute{
+					MarkdownDescription: "When the link was last opened, accurate to about one hour",
+					Computed:            true,
+				},
+				"secret": schema.StringAttribute{
+					MarkdownDescription: "Random part of the address of the link",
+					Computed:            true,
+					Sensitive:           true,
+				},
+				"url": schema.StringAttribute{
+					MarkdownDescription: "Address to give to subscribers. Anyone who has it can read the calendar.",
+					Computed:            true,
+					Sensitive:           true,
+				},
+			},
+		},
+	},
+	{
+		Name:     "calendar_links",
+		JMAPType: "x:CalendarLink",
+		Plural:   true,
+		Schema: schema.Schema{
+			MarkdownDescription: "Lists the identifiers of all `x:CalendarLink` objects on the server.",
+			Attributes: map[string]schema.Attribute{
+				"ids": schema.SetAttribute{
+					MarkdownDescription: "Identifiers of all objects of this type.",
+					Computed:            true,
+					ElementType:         types.StringType,
 				},
 			},
 		},
@@ -16017,6 +16113,10 @@ var generatedDataSources = []dataSourceDescriptor{
 						},
 					},
 				},
+				"web_key_directory": schema.BoolAttribute{
+					MarkdownDescription: "Whether to serve the published OpenPGP keys of this domain's accounts through a Web Key Directory. Requires an openpgpkey subdomain that points to this server and is covered by its TLS certificate",
+					Computed:            true,
+				},
 			},
 		},
 	},
@@ -22293,6 +22393,11 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 					ElementType:         types.StringType,
 				},
+				"tls_disable_groups": schema.SetAttribute{
+					MarkdownDescription: "Which key exchange groups to disable",
+					Computed:            true,
+					ElementType:         types.StringType,
+				},
 				"tls_disable_protocols": schema.SetAttribute{
 					MarkdownDescription: "Which TLS protocols to disable",
 					Computed:            true,
@@ -23333,6 +23438,10 @@ var generatedDataSources = []dataSourceDescriptor{
 					MarkdownDescription: "Type of key, taken from the key itself",
 					Computed:            true,
 				},
+				"publish": schema.BoolAttribute{
+					MarkdownDescription: "Whether anyone may download this OpenPGP key from the Web Key Directory of the domain. Only the addresses of this account are published, and only when the domain has its directory enabled",
+					Computed:            true,
+				},
 				"strict_key_wrap_encoding": schema.BoolAttribute{
 					MarkdownDescription: "Use the RFC 5753 key wrap encoding for elliptic-curve S/MIME certificates; required by gpgsm and KMail, may not be readable by Microsoft Outlook",
 					Computed:            true,
@@ -23603,7 +23712,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 				},
 				"outbound_report_submitter": schema.SingleNestedAttribute{
-					MarkdownDescription: "Report submitter address or leave empty to use the default hostname",
+					MarkdownDescription: "Domain name that identifies this server as the submitter of DMARC and TLS aggregate reports. When a TLS report has no contact address, `postmaster` at this domain is used",
 					Computed:            true,
 					Attributes: map[string]schema.Attribute{
 						"else": schema.StringAttribute{
@@ -28419,7 +28528,7 @@ var generatedDataSources = []dataSourceDescriptor{
 					Computed:            true,
 				},
 				"contact_info": schema.SingleNestedAttribute{
-					MarkdownDescription: "Contact information to be included in the report",
+					MarkdownDescription: "Contact email address included in the report, on the same domain as the report submitter. When it is not set, `postmaster` at the report submitter is used",
 					Computed:            true,
 					Attributes: map[string]schema.Attribute{
 						"else": schema.StringAttribute{
